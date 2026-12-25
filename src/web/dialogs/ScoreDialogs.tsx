@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
 
+import { cx } from '../../styled-system/css';
 import { achievements, at, scoreDeal } from '../../engine';
 import { BUYER, SELLER } from '../../engine/codes';
 import { useT } from '../../i18n';
@@ -34,6 +35,7 @@ import { common, sideNames } from '../texts/common';
 import { storyTitle } from '../texts/stories';
 import { Frame } from './Frame';
 import { text, boardNames, PODIUM } from './ScoreDialogs.config';
+import * as styles from './ScoreDialogs.styles';
 
 const winsOf = (games: readonly GameSummary[]): GameSummary[] =>
   games.filter(({ points }) => points !== null).sort((a, b) => (b.points ?? 0) - (a.points ?? 0));
@@ -47,8 +49,8 @@ function MyStats({ wins }: { wins: readonly GameSummary[] }): ReactElement {
   const badges = allBadges(wins);
   const earned = awardNames.filter((_, award) => hasAward(badges, award)).length;
   return (
-    <div className="myStats">
-      <b>
+    <div className={styles.stats}>
+      <b className={styles.best}>
         <Trophy /> {t(text.yourBest)} {best ? `${best.points ?? 0}/100` : '—'}
       </b>
       <span>
@@ -74,42 +76,50 @@ function StandingRow({ row, rank, onRemove, onHide }: StandingRowProps): ReactEl
   const { t } = useT();
   const { alias, scenario, mode, seat, cards, split, badges, points, watchid, mine } = row;
   return (
-    <article className="result">
-      <div className="rank">
+    <article className={styles.row}>
+      <div className={styles.rank}>
         {rank <= PODIUM && <Trophy />}
         {rank}
       </div>
-      <div>
+      <div className={styles.about}>
         <b>{safeAlias(alias)}</b> · {storyTitle(t, scenario)}
-        <small>
+        <small className={styles.details}>
           {t(at(boardNames, mode))}
           {isSeated(mode) && ` · ${t(sideNames[seat])}`} · {cards} {t(text.cards)} ·{' '}
           {t(sideNames[SELLER])} {split}% / {t(sideNames[BUYER])} {100 - split}%
         </small>
         <Ribbons badges={badges} />
         {watchid && (
-          <div className="filmLinks">
+          <div className={styles.replayActions}>
             <button
               data-act="viewPublic"
-              className="gold"
+              className={cx('gold', styles.watchButton)}
               onClick={() => void watchShared(watchid)}
             >
               <Icon name="play" size={14} />
               {t(common.watchReplay)}
             </button>
             {mine && (
-              <button data-act="hideFilm" className="gold" onClick={() => onHide(mine)}>
+              <button
+                data-act="hideFilm"
+                className={cx('gold', styles.withdrawButton)}
+                onClick={() => onHide(mine)}
+              >
                 {t(text.withdraw)}
               </button>
             )}
           </div>
         )}
       </div>
-      <div className="rankscore">
+      <div className={styles.score}>
         {points}
-        <small>/100</small>
+        <small className={styles.outOf}>/100</small>
         {mine && (
-          <button data-act="unpost" className="gold" onClick={() => onRemove(mine)}>
+          <button
+            data-act="unpost"
+            className={cx('gold', styles.removeButton)}
+            onClick={() => onRemove(mine)}
+          >
             {t(text.remove)}
           </button>
         )}
@@ -153,9 +163,9 @@ function useStandings(board: number, onlyWithReplay: boolean): StandingsState {
 function NoScores({ onlyWithReplay }: { onlyWithReplay: boolean }): ReactElement {
   const { t } = useT();
   return (
-    <div className="emptyRanks">
+    <div className={styles.empty}>
       <Trophy />
-      <h3>{t(onlyWithReplay ? text.noReplays : text.firstPlace)}</h3>
+      <h3 className={styles.emptyTitle}>{t(onlyWithReplay ? text.noReplays : text.firstPlace)}</h3>
       <p>{t(text.howToShare)}</p>
     </div>
   );
@@ -215,9 +225,10 @@ export function ScoresDialog({ board: firstBoard }: { board: number }): ReactEle
     <Frame title={t(common.leaderboard)}>
       <MyStats wins={wins} />
       <p>{t(text.explain)}</p>
-      <div className="standToolbar">
+      <div className={styles.toolbar}>
         <select
           data-dpick="rank"
+          className={styles.boardPicker}
           aria-label={t(common.leaderboard)}
           value={board}
           onChange={(event) => setBoard(Number(event.target.value))}
@@ -231,7 +242,7 @@ export function ScoresDialog({ board: firstBoard }: { board: number }): ReactEle
         </select>
         <button
           data-act="filterFilm"
-          className="filterFilm"
+          className={styles.replayFilter}
           aria-pressed={onlyWithReplay}
           onClick={() => setOnlyWithReplay(!onlyWithReplay)}
         >
@@ -239,7 +250,7 @@ export function ScoresDialog({ board: firstBoard }: { board: number }): ReactEle
           {t(text.withReplay)}
         </button>
       </div>
-      <button data-act="sampleFilm" className="sampleFilm" onClick={watchExample}>
+      <button data-act="sampleFilm" className={styles.exampleButton} onClick={watchExample}>
         <Icon name="play" size={15} />
         {t(exampleName)}
       </button>
@@ -344,21 +355,23 @@ export function ShareDialog({ state }: { state: AppState }): ReactElement | null
       <p>{t(text.everyoneSees)}</p>
       <input
         id="alias"
+        className={styles.nickname}
         maxLength={ALIAS_LENGTH}
         aria-label={t(text.nickname)}
         value={alias}
         onChange={(event) => setAlias(event.target.value)}
       />
-      <label className="shareReplay">
+      <label className={styles.replayChoice}>
         <input
           type="checkbox"
           id="shareReplay"
+          className={styles.replayCheckbox}
           checked={withReplay}
           onChange={(event) => setWithReplay(event.target.checked)}
         />
         <span>
           <b>{t(text.letWatch)}</b>
-          <small>{t(text.theyWillSee)}</small>
+          <small className={styles.replayHint}>{t(text.theyWillSee)}</small>
         </span>
       </label>
       <p id="rankError" role="alert">

@@ -103,7 +103,7 @@ function sizeOf(dialog: Dialog | null): string {
   switch (dialog?.kind) {
     case 'archive':
     case 'scores':
-      return 'rankDialog';
+      return styles.listDialog;
     case 'guide':
       return styles.guideDialog;
     default:

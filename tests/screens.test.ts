@@ -203,7 +203,7 @@ describe('the first turn of the buyer', () => {
     reply();
     app.set({ isPlanning: true });
     const unscored = drawPage();
-    assert.ok(unscored.includes(control('forecastHelp')) && unscored.includes('treeStage'));
+    assert.ok(unscored.includes(control('forecastHelp')) && unscored.includes('data-part="tree"'));
     assert.ok(!unscored.includes(control('bestLine')) && unscored.includes('disabled'));
 
     const answer: PlanNode = { k: 0, id: 0, share: 1, v: 60, lights: [1, 1, 1, 1], kids: [] };

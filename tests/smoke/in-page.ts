@@ -257,7 +257,7 @@ export interface PlanCard {
 }
 
 export const readPlanCards = (): PlanCard[] =>
-  [...document.querySelectorAll<HTMLElement>('.treeNode')].map((card) => ({
+  [...document.querySelectorAll<HTMLElement>('[data-act=node]')].map((card) => ({
     n: Number(card.dataset['n']),
     isChosen: card.getAttribute('aria-pressed') === 'true',
     score: card.querySelector<HTMLElement>('.score')?.innerText ?? '',
@@ -266,7 +266,7 @@ export const readPlanCards = (): PlanCard[] =>
 
 /** The text of every What if? card that sticks out of the map or cuts off its own title. */
 export function findSpilledPlanCards(): string[] {
-  const stage = document.querySelector('.treeStage')?.getBoundingClientRect();
+  const stage = document.querySelector('[data-part=tree]')?.getBoundingClientRect();
   if (!stage) {
     return ['the map is missing'];
   }
@@ -281,7 +281,7 @@ export function findSpilledPlanCards(): string[] {
       title.scrollWidth > title.clientWidth + 1
     );
   };
-  return [...document.querySelectorAll<HTMLElement>('.treeNode')]
+  return [...document.querySelectorAll<HTMLElement>('[data-act=node]')]
     .filter(isSpilled)
     .map((card) => card.innerText.replace(/\s+/g, ' '));
 }

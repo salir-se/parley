@@ -8,3 +8,6 @@ export const guideDialog = css({
   boxShadow: '0 40px 120px #010c11bb',
   scrollbarWidth: 'thin',
 });
+
+/** Lists of matches. */
+export const listDialog = css({ width: 'min(760px, 95vw)' });

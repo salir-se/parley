@@ -2,6 +2,7 @@
 import { useEffect } from 'react';
 import type { ReactElement } from 'react';
 
+import { cx } from '../../styled-system/css';
 import { at, canAgree, ownSecret, SIGN, visible, which } from '../../engine';
 import type { MatchView, PlanNode, Reaction, Side } from '../../engine';
 import { BUYER, Clue, Kind, Light, Reply } from '../../engine/codes';
@@ -27,6 +28,7 @@ import { common, firstNames } from '../texts/common';
 import { cardLine, lastMessage } from '../texts/dialogue';
 import { optionName, PlanTree, sideAt } from './PlanTree';
 import { text, answerOdds, LIKELY_PRICE, CLOSE_ENOUGH, REPLIES } from './Planner.config';
+import * as styles from './Planner.styles';
 
 /** The player knows the other side's price limit, and it leaves no room for a deal. */
 function knowsNothingFits(match: MatchView, side: Side): boolean {
@@ -145,35 +147,35 @@ export function Planner({ state }: { state: AppState }): ReactElement {
   const opening = plannedOpening(plan);
   const canSign = Boolean(match.canAccept);
   return (
-    <section className="planpane forecast">
-      <div className="planhead flex line">
-        <h2>{t(text.heading)}</h2>
+    <section className={styles.pane}>
+      <div className={cx('flex line', styles.head)}>
+        <h2 className={styles.heading}>{t(text.heading)}</h2>
         <button
           data-act="forecastHelp"
-          className="gold"
+          className={cx('gold', styles.helpButton)}
           onClick={() => openDialog({ kind: 'planHelp' })}
         >
           <Icon name="help" size={16} />
           {t(text.howDoesItWork)}
         </button>
       </div>
-      <p className="planSaid">
-        {firstNames[sideAt(side, 1)]}: <q>{lastMessage(t, match)}</q>
+      <p className={styles.said}>
+        {firstNames[sideAt(side, 1)]}: <q className={styles.quote}>{lastMessage(t, match)}</q>
       </p>
       {knowsNothingFits(match, side) && (
-        <div className="planVerdict">
+        <div className={styles.verdict}>
           <strong>{t(text.nothingFits)}</strong>
         </div>
       )}
       {match.log.length > 0 && !canSign && (
-        <div className="planReply">
-          <b>{t(text.yourReply)}</b>
+        <div className={styles.replies}>
+          <b className={styles.repliesLabel}>{t(text.yourReply)}</b>
           {REPLIES.map(({ reply, name }) => (
             <button
               key={reply}
               data-act="planRx"
               data-n={reply}
-              className="option"
+              className={cx('option', styles.reply)}
               aria-pressed={draft.reply === reply}
               onClick={() => chooseReply(reply)}
             >
@@ -183,29 +185,33 @@ export function Planner({ state }: { state: AppState }): ReactElement {
         </div>
       )}
       <PlanTree match={match} side={side} plan={plan} />
-      <div className="planVerdict" role="status">
+      <div className={styles.verdict} role="status">
         <Verdict match={match} side={side} draft={draft} plan={plan} />
       </div>
       {opening?.stack === Kind.price && (
-        <div className="terms flex">
+        <div className={cx('flex', styles.terms)}>
           <PricePicker match={match} draft={draft} label={t(common.pricePerYear)} />
           <TermsPicker draft={draft} />
         </div>
       )}
-      <div className="planEnd">
-        <div>
+      <div className={styles.end}>
+        <div className={styles.lightRules}>
           <LightRules />
         </div>
-        <div className="planGo">
+        <div className={styles.actions}>
           {opening && plan.tree && (
-            <button data-act="bestLine" className="secondary" onClick={showBestLine}>
+            <button
+              data-act="bestLine"
+              className={cx('secondary', styles.action)}
+              onClick={showBestLine}
+            >
               <Icon name="star" size={15} />
               {t(text.bestLine)}
             </button>
           )}
           <button
             data-act="newPlan"
-            className="primary"
+            className={cx('primary', styles.action)}
             disabled={!opening}
             onClick={takePlannedCard}
           >

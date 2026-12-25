@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactElement, RefObject } from 'react';
 
+import { cx } from '../../styled-system/css';
 import { at, LISTEN, planPiles, SIGN, visible, WALK_AWAY } from '../../engine';
 import type { MatchView, PlanNode, Side } from '../../engine';
 import { BUYER, Kind, SELLER } from '../../engine/codes';
@@ -16,6 +17,7 @@ import { cardName } from '../texts/dialogue';
 import { gradeOf, isTall, layOut } from './tree-layout';
 import type { Place } from './tree-layout';
 import { text, LISTEN_OPTION, LEAVE_OPTION } from './PlanTree.config';
+import * as styles from './PlanTree.styles';
 
 export function optionName(t: Translate, side: Side, option: number): string {
   switch (option) {
@@ -37,9 +39,20 @@ export const sideAt = (side: Side, level: number): Side =>
   (side + level) % 2 === 0 ? SELLER : BUYER;
 
 /** Signing uses the picture of the closing stack. Options without a stack show the person. */
-function OptionArt({ side, option }: { side: Side; option: number }): ReactElement {
+interface OptionArtProps {
+  side: Side;
+  option: number;
+  isTall: boolean;
+}
+function OptionArt({ side, option, isTall: isTallCard }: OptionArtProps): ReactElement {
   const stack = option === SIGN ? Kind.sign : option;
-  return stack > Kind.sign ? <PersonArt side={side} /> : <StackArt side={side} stack={stack} />;
+  const isPerson = stack > Kind.sign;
+  const className = styles.picture({ isTall: isTallCard, isPerson });
+  return isPerson ? (
+    <PersonArt side={side} className={className} />
+  ) : (
+    <StackArt side={side} stack={stack} className={className} />
+  );
 }
 
 /** Before the tree has grown, only the stacks to choose from are known. */
@@ -59,23 +72,30 @@ function TreeCard(props: TreeCardProps): ReactElement {
   const { t } = useT();
   const { level, index, option, side, isOpen, isScored, isPhone, place } = props;
   const { k, v = 0, share = 0, lights = [] } = option;
+  const look = { isTall: isPhone };
   return (
     <button
       data-act="node"
       // The turn in the tens, the option in the ones.
       data-n={10 * level + index}
       aria-pressed={isOpen}
-      className={`treeNode ${isPhone ? 'tall ' : ''}${isOpen ? 'on' : ''}`}
+      className={styles.card(look)}
       style={{ left: place.x, top: place.y, width: place.width }}
       onClick={() => followBranch(level, index)}
     >
-      <OptionArt side={side} option={k} />
-      <span className="treeText">
-        <b>{optionName(t, side, k)}</b>
-        {isAnswer(level) && <small>{t(text.percent, { share: Math.round(100 * share) })}</small>}
-        {isScored && <Lamps values={lights} />}
+      <OptionArt side={side} option={k} isTall={isPhone} />
+      <span className={styles.words(look)}>
+        <b className={styles.name(look)}>{optionName(t, side, k)}</b>
+        {isAnswer(level) && (
+          <small className={styles.share(look)}>
+            {t(text.percent, { share: Math.round(100 * share) })}
+          </small>
+        )}
+        {isScored && <Lamps values={lights} className={styles.lights(look)} />}
       </span>
-      <em className={`score${isScored ? ` ${gradeOf({ v })}` : ''}`}>{isScored ? v : '?'}</em>
+      <em className={cx('score', isScored && gradeOf({ v }), styles.score(look))}>
+        {isScored ? v : '?'}
+      </em>
     </button>
   );
 }
@@ -124,13 +144,19 @@ export function PlanTree({ match, side, plan }: PlanTreeProps): ReactElement {
 
   const isReady = String(tree !== null);
   if (width === 0) {
-    return <div ref={stage} className="treeStage" data-ready={isReady} />;
+    return <div ref={stage} data-part="tree" className={styles.stage} data-ready={isReady} />;
   }
   const layout = layOut(levels, width);
   const they = firstNames[sideAt(side, 1)];
   return (
-    <div ref={stage} className="treeStage" data-ready={isReady} style={{ height: layout.height }}>
-      <svg className="treeLines" aria-hidden="true">
+    <div
+      ref={stage}
+      data-part="tree"
+      className={styles.stage}
+      data-ready={isReady}
+      style={{ height: layout.height }}
+    >
+      <svg className={styles.lines} aria-hidden="true">
         {levels.slice(1).map((options, before) =>
           options.map((option, index) => {
             const level = before + 1;
@@ -139,7 +165,7 @@ export function PlanTree({ match, side, plan }: PlanTreeProps): ReactElement {
               <path
                 key={`${level}/${index}`}
                 d={layout.line(level, path[before] ?? 0, index)}
-                className={open ? 'on' : ''}
+                className={styles.line({ isOpen: open })}
                 style={{ strokeWidth: lineWidth(level, option, open) }}
               />
             );
@@ -147,7 +173,7 @@ export function PlanTree({ match, side, plan }: PlanTreeProps): ReactElement {
         )}
       </svg>
       {levels.map((options, level) => [
-        <div key={`title ${level}`} className="treeTurn" style={layout.title(level)}>
+        <div key={`title ${level}`} className={styles.turn} style={layout.title(level)}>
           {level + 1} · {isAnswer(level) ? `${they} ${t(text.answers)}` : t(text.youSay)}
         </div>,
         ...options.map((option, index) => (

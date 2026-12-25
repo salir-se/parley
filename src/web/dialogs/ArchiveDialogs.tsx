@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
 
+import { cx } from '../../styled-system/css';
 import { SELLER } from '../../engine/codes';
 import { languageOf, useT } from '../../i18n';
 import type { Text, Translate } from '../../i18n';
@@ -32,6 +33,7 @@ import { endingOf } from '../texts/results';
 import { storyTitle } from '../texts/stories';
 import { Frame } from './Frame';
 import { text, deviceText } from './ArchiveDialogs.config';
+import * as styles from './ArchiveDialogs.styles';
 
 function dateOf(t: Translate, date: number): string {
   return new Date(date).toLocaleString(languageOf(t), {
@@ -51,23 +53,23 @@ function GameRow({ game }: { game: GameSummary }): ReactElement {
     <button
       data-act="openFilm"
       data-id={id}
-      className="filmRow"
+      className={styles.game}
       onClick={() => void openRecording(id)}
     >
-      <div className="filmArt">
-        <StackArt side={SELLER} stack={story % 5} />
+      <div className={styles.gamePicture}>
+        <StackArt side={SELLER} stack={story % 5} className={styles.gameArt} />
       </div>
       <div>
         <b>{challenge ? t(common.puzzle) : storyTitle(t, story)}</b>
-        <small>
+        <small className={styles.gameDetails}>
           {dateOf(t, date)} · {t(modeText)}
           {mode === Mode.watchAi && ` · ${t(playedBy)}`}
         </small>
-        <small>
+        <small className={styles.gameDetails}>
           {t(endingOf(result))} · {turns} {t(turns === 1 ? common.turnOne : common.turnMany)}
         </small>
       </div>
-      <strong>{points !== null && `${points}/100`}</strong>
+      <strong className={styles.gamePoints}>{points !== null && `${points}/100`}</strong>
       <Icon name="play" size={18} />
     </button>
   );
@@ -89,7 +91,7 @@ function SyncStatus(): ReactElement {
     return saving > 0 ? `${t(text.syncing)}…` : t(text.synced);
   };
   return (
-    <span id="cloudStatus" role="status">
+    <span id="cloudStatus" className={styles.status} role="status">
       {words()}
     </span>
   );
@@ -105,8 +107,8 @@ export function ArchiveDialog(): ReactElement {
   useEffect(refresh, []);
   return (
     <Frame title={t(common.pastGames)}>
-      <div className="libraryTop flex line">
-        <b>
+      <div className={cx('flex line', styles.top)}>
+        <b className={styles.topName}>
           <Icon name="history" size={17} />
           {t(text.archive)}
         </b>
@@ -116,13 +118,17 @@ export function ArchiveDialog(): ReactElement {
         </button>
       </div>
       <p>{t(text.explain)}</p>
-      <div className="flex line archiveTools">
-        <button data-act="history" className="gold" onClick={() => openDialog({ kind: 'chat' })}>
+      <div className={cx('flex line', styles.tools)}>
+        <button
+          data-act="history"
+          className={cx('gold', styles.tool)}
+          onClick={() => openDialog({ kind: 'chat' })}
+        >
           <Icon name="chat" size={16} />
           {t(text.currentMoves)}
         </button>
         <SyncStatus />
-        <button data-act="archive" className="gold" onClick={refresh}>
+        <button data-act="archive" className={cx('gold', styles.tool)} onClick={refresh}>
           <Icon name="restart" size={16} />
           {t(text.refresh)}
         </button>
@@ -131,7 +137,7 @@ export function ArchiveDialog(): ReactElement {
         {games.map((game) => (
           <GameRow key={game.id} game={game} />
         ))}
-        {games.length === 0 && <p className="emptyRanks">{t(text.noGames)}</p>}
+        {games.length === 0 && <p className={styles.empty}>{t(text.noGames)}</p>}
       </div>
     </Frame>
   );
@@ -215,7 +221,7 @@ export function DevicesDialog(): ReactElement {
           <div id="pinDisplay">
             {pin && (
               <>
-                <div className="pairKey">{pin.replace(/(.{4})(?=.)/g, '$1 ')}</div>
+                <div className={styles.linkCode}>{pin.replace(/(.{4})(?=.)/g, '$1 ')}</div>
                 <small>{t(deviceText.privateCode)}</small>
               </>
             )}
@@ -227,6 +233,7 @@ export function DevicesDialog(): ReactElement {
               autoComplete="off"
               spellCheck={false}
               id="pairCode"
+              className={styles.codeInput}
               maxLength={24}
               placeholder="XXXX XXXX XXXX XXXX"
               aria-label={t(text.linkDevices)}
@@ -244,7 +251,7 @@ export function DevicesDialog(): ReactElement {
         </>
       )}
       <p>{t(deviceText.switches)}</p>
-      <div id="linkMsg" role="status">
+      <div id="linkMsg" className={styles.message} role="status">
         {isBusy ? '…' : message && t(message)}
       </div>
       <div className="actions flex">

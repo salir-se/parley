@@ -69,9 +69,9 @@ async function takeFrame(page: Page, seconds: number): Promise<Frame> {
 
 async function showTree(page: Page): Promise<Frame> {
   await press(page, 'map');
-  await page.waitForSelector('.treeNode');
+  await page.waitForSelector('[data-act=node]');
   await press(page, 'node', 0);
-  await page.waitForSelector('.treeStage[data-ready=true] .score:is(.good,.fair,.poor)', {
+  await page.waitForSelector('[data-part=tree][data-ready=true] .score:is(.good,.fair,.poor)', {
     timeout: 20_000,
   });
   const frame = await takeFrame(page, 2.4);

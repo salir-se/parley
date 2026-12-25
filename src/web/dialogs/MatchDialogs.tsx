@@ -40,6 +40,7 @@ import {
   PUZZLE_RISK,
   PUZZLE_LIMIT,
 } from './MatchDialogs.config';
+import * as styles from './MatchDialogs.styles';
 
 export function LimitsDialog({ state }: { state: AppState }): ReactElement {
   const { t } = useT();
@@ -200,7 +201,7 @@ export function PlanHelpDialog({ state }: { state: AppState }): ReactElement {
   ];
   return (
     <Frame title={t(common.whatIf)}>
-      <div className="mapRules">
+      <div className={styles.planRules}>
         {rules.map(([heading, words], k) => [
           <h3 key={`heading ${k}`}>{heading}</h3>,
           <p key={`words ${k}`}>{words}</p>,
