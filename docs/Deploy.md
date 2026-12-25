@@ -16,6 +16,7 @@ Setup follows the salir repo: mise pins the tools and loads sops-encrypted secre
 ```sh
 cp -a ~/github/salir/.secrets .secrets   # new machine only
 mise trust && mise install
+bun install
 mise run start    # http://localhost:3000
 mise run test     # three quick suites
 mise run smoke    # plays 35 matches in Chromium, checking every turn

@@ -2,24 +2,11 @@
 // can only use its own arguments and the global names of the page, never an import or a helper
 // from this file. Those that check something return a list of problems in words.
 import type * as Engine from '../../src/engine';
-import type { MatchState, MatchView, Move } from '../../src/engine';
+import type { MatchState, MatchView, Move, Reaction } from '../../src/engine';
+import type { PageTools } from './page-tools';
 
-// The page's own rules and texts, from the scripts it loaded.
-declare const aiMove: typeof Engine.aiMove;
-declare const canAgree: typeof Engine.canAgree;
-declare const cash: typeof Engine.cash;
-declare const catalog: typeof Engine.catalog;
-declare const gates: typeof Engine.gates;
-declare const goodWalk: typeof Engine.goodWalk;
-declare const LEAVE: typeof Engine.LEAVE;
-declare const lights: typeof Engine.lights;
-declare const moveDeal: typeof Engine.moveDeal;
-declare const ownSecret: typeof Engine.ownSecret;
-declare const scoreDeal: typeof Engine.scoreDeal;
-declare const stories: typeof Engine.stories;
-declare const visible: typeof Engine.visible;
-declare const money: (amount: number) => string;
-declare const t: (texts: string) => string;
+/** The rules, which page-tools.ts puts in every page. */
+declare const parley: PageTools;
 
 /** The match as the page keeps it in the browser tab. */
 export interface StoredGame {
@@ -133,11 +120,11 @@ export function findBoardProblems(): string[] {
   const ONLINE = 1;
   const COMPUTER = 2;
   const side = mode === ONLINE || mode === COMPUTER ? seat : match.turn;
-  const secret = ownSecret(match, side);
+  const secret = parley.ownSecret(match, side);
 
   const title = document.querySelector<HTMLElement>('.dealTitle')?.innerText ?? '';
-  if (!title.includes(money(cash(match)))) {
-    problems.push('title price is not ' + money(cash(match)));
+  if (!title.includes(parley.money(parley.cash(match)))) {
+    problems.push('title price is not ' + parley.money(parley.cash(match)));
   }
   const round = Math.min(match.limit, 1 + Math.floor(match.log.length / 2));
   if (!tidy(title).includes(`${round} / ${match.limit}`)) {
@@ -147,22 +134,22 @@ export function findBoardProblems(): string[] {
     return problems;
   }
 
-  const atMost = t('max |max |до ');
-  const atLeast = t('min |minst |от ');
   const isBuyer = side === 1;
   const isPriceBad = isBuyer ? match.rate > secret.money : match.rate < secret.money;
   const risk = match.risk[side];
   const trust = match.trust[side];
   const expected = [
     {
-      value: money(cash(match)),
-      limit: (isBuyer ? atMost : atLeast) + money(cash(match, secret.money)),
+      value: parley.money(parley.cash(match)),
+      limit: (isBuyer ? parley.atMost : parley.atLeast)(
+        parley.money(parley.cash(match, secret.money)),
+      ),
       isInDanger: isPriceBad,
     },
-    { value: String(risk), limit: atMost + String(secret.risk), isInDanger: risk > secret.risk },
+    { value: String(risk), limit: parley.atMost(secret.risk), isInDanger: risk > secret.risk },
     {
       value: String(trust),
-      limit: atLeast + String(secret.trust),
+      limit: parley.atLeast(secret.trust),
       isInDanger: trust < secret.trust,
     },
   ];
@@ -180,12 +167,12 @@ export function findBoardProblems(): string[] {
   compare(
     'four lights',
     lamps.map((lamp) => lamp.className.slice(-1)).join(''),
-    lights(visible(match, side)).join(''),
+    parley.lights(parley.visible(match, side)).join(''),
   );
   const canSign =
     mode === ONLINE
       ? Boolean(match.canAccept)
-      : match.log.at(-1)?.kind === 4 && gates(match).length === 0;
+      : match.log.at(-1)?.kind === 4 && parley.gates(match).length === 0;
   compare(
     'sign offered',
     String(document.querySelector('[data-act=sign]') !== null),
@@ -195,7 +182,7 @@ export function findBoardProblems(): string[] {
   compare(
     'cards in piles',
     String(piles.reduce((total, pile) => total + Number(pile.innerText), 0)),
-    String(catalog(secret).length),
+    String(parley.catalog(secret).length),
   );
   return problems;
 }
@@ -250,7 +237,7 @@ export function findEngineDisagreements({
   }
 
   const draws = (after.rollTape?.[turn] ?? []).slice();
-  const replayed = moveDeal(before, move, () => draws.shift() ?? Number.NaN);
+  const replayed = parley.moveDeal(before, move, () => draws.shift() ?? Number.NaN);
   const fields = [
     ...(['turn', 'risk', 'trust', 'crisis', 'rate'] as const),
     ...(['term', 'seen', 'over', 'count', 'signed'] as const),
@@ -312,14 +299,14 @@ export function chooseMove(style: Style): Move {
   const turn = match.log.length;
   const secret = match.secret[match.turn];
   const previous = match.log.at(-1);
-  if (previous?.kind === 4 && gates(match).length === 0) {
+  if (previous?.kind === 4 && parley.gates(match).length === 0) {
     return { id: ACCEPT, rx: -1 };
   }
 
   const [seller, buyer] = match.secret;
   const knowsPrice = secret.intel.includes(0);
-  const isLeaveStory = Boolean(match.story) && stories[match.c]?.[0] === LEAVE;
-  if (isLeaveStory && knowsPrice && !canAgree(seller.money, buyer.money)) {
+  const isLeaveStory = Boolean(match.story) && parley.stories[match.c]?.[0] === parley.LEAVE;
+  if (isLeaveStory && knowsPrice && !parley.canAgree(seller.money, buyer.money)) {
     return { id: WALK_AWAY, rx: -1 };
   }
 
@@ -339,7 +326,7 @@ export function chooseMove(style: Style): Move {
   if (style === 'listener' && previous && previous.id !== LISTEN && turn % 4 === 2) {
     return { id: LISTEN, rx: 1 };
   }
-  const move = aiMove(match);
+  const move = parley.aiMove(match);
   return previous ? move : { ...move, rx: -1 };
 }
 
@@ -351,7 +338,7 @@ export function findResultProblems(): string[] {
   }
 
   const problems: string[] = [];
-  const { points, share, gain, total } = scoreDeal(match);
+  const { points, share, gain, total } = parley.scoreDeal(match);
   const showsPoints = summary.includes(`${points}/100`);
   if (match.signed && !showsPoints) {
     problems.push(`result does not show ${points}/100`);
@@ -359,7 +346,7 @@ export function findResultProblems(): string[] {
   if (!document.querySelector<HTMLElement>('.takeaway')?.innerText.trim()) {
     problems.push('result has no takeaway');
   }
-  if (goodWalk(match) && !showsPoints) {
+  if (parley.goodWalk(match) && !showsPoints) {
     problems.push('a good walk-away shows no points');
   }
   if (!match.signed) {
@@ -370,12 +357,113 @@ export function findResultProblems(): string[] {
     problems.push('shares do not add up to 100');
   }
   for (const amount of [...gain, total]) {
-    if (!summary.includes(money(amount))) {
-      problems.push('result is missing ' + money(amount));
+    if (!summary.includes(parley.money(amount))) {
+      problems.push('result is missing ' + parley.money(amount));
     }
   }
   if (gain[0] + gain[1] !== total) {
     problems.push('gains do not add up');
+  }
+  return problems;
+}
+
+/** Presses the buttons on one page of the help. React shows each change before the next step. */
+export async function findGuideProblems(
+  page: 'goal' | 'tour' | 'practice' | 'plan' | 'finish',
+): Promise<string[]> {
+  const problems: string[] = [];
+  const check = (isRight: boolean, problem: string): void => {
+    if (!isRight) {
+      problems.push(`help: ${problem}`);
+    }
+  };
+  const guide = (): HTMLElement => {
+    const element = document.querySelector<HTMLElement>('.gGuide');
+    if (!element) {
+      throw new Error('the help is not open');
+    }
+    return element;
+  };
+  const press = async (action: string, n?: number): Promise<void> => {
+    const number = n === undefined ? '' : `[data-n="${n}"]`;
+    guide().querySelector<HTMLButtonElement>(`[data-act="${action}"]${number}`)?.click();
+    await Promise.resolve();
+  };
+  const { money, plus, mission, intentEffect } = parley;
+
+  if (page === 'goal') {
+    for (const price of [0, 2, 1]) {
+      await press('lessonPrice', price);
+      const isPraised = guide().querySelector('.gGood') !== null;
+      check(isPraised === (price === 1), `price ${price} is judged wrongly`);
+    }
+  }
+
+  if (page === 'tour') {
+    for (const seat of [0, 1]) {
+      await press('lessonSeat', seat);
+      const limit = money(seat === 1 ? 45_600 : 42_240);
+      check(guide().innerText.includes(limit), `seat ${seat} does not show ${limit}`);
+      for (let spot = 0; spot < 9; spot += 1) {
+        await press('lessonSpot', spot);
+        const info = guide().querySelector<HTMLElement>('.gInfo')?.innerText ?? '';
+        check(info.includes(`${spot + 1} / 9`) && info.length > 80, `stop ${spot + 1} is empty`);
+      }
+    }
+  }
+
+  if (page === 'practice') {
+    // The lesson plays the seller's answer to a price, with the rules of the first cards.
+    const match = mission(0, 10, Math.random, true);
+    const outcome = { ...match, over: '' as const };
+    const price = {
+      i: 1,
+      id: 30,
+      kind: 3,
+      rx: -1,
+      event: 0,
+      before: outcome,
+      after: outcome,
+    } as const;
+    const lesson = { ...match, seen: [false, false, false, true, false], log: [price] };
+    const playButton = (): HTMLButtonElement | null =>
+      guide().querySelector('[data-act=lessonPlay]');
+    for (const reply of [0, 1, 2] satisfies Reaction[]) {
+      for (const [n, card] of [0, 20, 40].entries()) {
+        check(playButton()?.disabled === true, 'the turn can be played before choosing');
+        await press('lessonReply', reply);
+        await press('lessonCard', n);
+        await press('lessonPlay');
+        const { trust } = intentEffect(lesson, 0, card, reply);
+        const result = guide().querySelector<HTMLElement>('.gResult b')?.innerText ?? '';
+        check(
+          result.includes(` ${plus(trust)} `),
+          `reply ${reply} and card ${card} show ${result}`,
+        );
+        await press('lessonAgain');
+      }
+    }
+  }
+
+  if (page === 'plan') {
+    const scores = (): string[] =>
+      [...guide().querySelectorAll<HTMLElement>('.gOption .score')].map((e) => e.innerText);
+    check(scores().join('') === '?????', 'scores are shown before the player picks');
+    for (let plan = 0; plan < 5; plan += 1) {
+      await press('lessonPlan', plan);
+      check(
+        scores().every((score) => Number(score) > 0),
+        `plan ${plan} has no scores`,
+      );
+    }
+  }
+
+  if (page === 'finish') {
+    check(guide().querySelectorAll('.gFinish > div').length === 4, 'the ending has not four steps');
+    check(
+      guide().querySelector('[data-act=quick]') !== null,
+      'the last page does not lead to a match',
+    );
   }
   return problems;
 }

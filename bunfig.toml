@@ -9,11 +9,9 @@ ignorePatterns = ["*.md", "*.yml", "*.yaml", "*.toml", "promo/", ".claude/workfl
 
 [lint]
 typeAware = true
-# Not converted to TypeScript yet. Take a file off this list when it is. See docs/TypeScript.md.
 ignorePatterns = [
   ".claude/workflows/", # Claude Code runs these with a top-level return.
   "promo/",
-  "src/web/*.js",
 ]
 
 [lint.rules]

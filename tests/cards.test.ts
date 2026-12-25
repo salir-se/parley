@@ -26,8 +26,10 @@ import {
   which,
 } from '../src/engine';
 import type { LogEntry, MatchState, Side } from '../src/engine';
+import { LANGUAGES, r, setLanguage } from '../src/i18n';
+import { cardPicture } from '../src/web/parts/card-art';
+import { cardName } from '../src/web/texts/dialogue';
 import { logOf } from './support/log';
-import { loadCardFile, loadTexts, LANGUAGE_INDEXES } from './support/plain-scripts';
 import { ROOT } from './support/root';
 
 /** 50 cards in five stacks, and 6 luck cards. */
@@ -49,14 +51,13 @@ test('no two cards in a stack have the same rule', () => {
 });
 
 test('every card has its own name in every language', () => {
-  const texts = loadTexts();
-  for (const language of LANGUAGE_INDEXES) {
-    texts.lang = language;
+  for (const language of LANGUAGES) {
+    setLanguage(language);
     for (const side of SIDES) {
-      const names = ALL_CARDS.map((card) => texts.nameDeal(side, card));
+      const names = ALL_CARDS.map((card) => cardName(r, side, card));
       const repeated = names.filter((name, n) => names.indexOf(name) !== n);
       assert.equal(new Set(names).size, CARDS_PER_SIDE, `names repeat: ${repeated.join(', ')}`);
-      assert(names.every((name) => name && !/undefined|[;|#]/.test(name)));
+      assert(names.every((name) => name && !/undefined|[;|#{}]/.test(name)));
     }
   }
 });
@@ -170,16 +171,16 @@ test.each([
 
 test('every card has its own picture, with a smaller AVIF twin', () => {
   const PICTURES = join(ROOT, 'src/web/assets');
-  const cardFile = loadCardFile();
   const names = [
-    ...SIDES.flatMap((side) => ALL_CARDS.map((card) => cardFile(side, card))),
-    cardFile(0, LISTEN),
-    cardFile(0, WALK_AWAY),
+    ...SIDES.flatMap((side) => ALL_CARDS.map((card) => cardPicture(side, card))),
+    cardPicture(0, LISTEN),
+    cardPicture(0, WALK_AWAY),
   ];
+  assert(!names.includes(null));
   assert.equal(names.length, 114);
   assert.equal(new Set(names).size, 114);
   const pictures = names.map((name) =>
-    readFileSync(join(PICTURES, name + '.webp')).toString('base64'),
+    readFileSync(join(PICTURES, `${name}.webp`)).toString('base64'),
   );
   assert.equal(new Set(pictures).size, 114);
 

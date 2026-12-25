@@ -2,52 +2,48 @@
 import assert from 'node:assert/strict';
 import { test } from 'bun:test';
 
-import { DECK, mission, SIDES, suits } from '../src/engine';
-import type { MatchState } from '../src/engine';
-import { LANGUAGE_INDEXES, loadTexts } from './support/plain-scripts';
+import { DECK, mission, SIDES, stories, suits } from '../src/engine';
+import type { MatchState, Reaction } from '../src/engine';
+import { LANGUAGES, r, setLanguage } from '../src/i18n';
+import { cardLine, cardName, reactionLine, spokenCard } from '../src/web/texts/dialogue';
+import { openLine, storyFacts, storyTitle } from '../src/web/texts/stories';
 
-const STORIES = 30;
-const REPLIES = [0, 1, 2];
-const RATE = 90;
+const REPLIES: readonly Reaction[] = [0, 1, 2];
 const START_SMALL = 1;
-
-const texts = loadTexts();
+const OFFER = { rate: 90, term: START_SMALL };
+/** Leftovers of a text that was not filled in. */
+const BROKEN = /undefined|NaN|[|#{}]/;
 
 /** Checks the words around every card of one match. */
 function checkLines(match: MatchState): void {
   for (const side of SIDES) {
     for (const kind of suits) {
       for (let n = 0; n < DECK; n += 1) {
-        const card = 10 * kind + n;
-        const heard = { i: side, id: card, kind };
-        const replies = REPLIES.map((reaction) =>
-          texts.reactionLine({ ...heard, after: { rate: RATE } }, reaction, match),
-        );
-        assert.equal(new Set(replies).size, 3);
+        const id = 10 * kind + n;
+        const card = { id, ...OFFER };
+        const heard = { i: side, id, kind, after: OFFER };
+        const replies = REPLIES.map((reply) => reactionLine(r, match, heard, reply));
+        assert.equal(new Set(replies).size, REPLIES.length);
         for (const line of [
           ...replies,
-          texts.spokenCard(match, side, card, RATE, START_SMALL, true),
+          spokenCard(r, match, side, card, true),
+          cardLine(r, match, side, card),
+          cardName(r, side, id),
         ]) {
-          assert.ok(line && !/undefined|NaN|@target|@proof|@value|[|#]/.test(line), line);
-        }
-        for (const line of [
-          texts.lineDeal(match, side, card, RATE, START_SMALL),
-          texts.nameDeal(side, card),
-          texts.reactionLine(heard, n % 3),
-        ]) {
-          assert.ok(line && !/undefined|NaN|[|]/.test(line), `side ${side} card ${card}: ${line}`);
+          assert.ok(line && !BROKEN.test(line), `side ${side} card ${id}: ${line}`);
         }
       }
     }
   }
 }
 
-test.each(LANGUAGE_INDEXES)(
-  'language %i has a complete line for every card and story',
-  (language) => {
-    texts.lang = language;
-    for (let story = 0; story < STORIES; story += 1) {
-      checkLines(mission(story));
+test.each(LANGUAGES)('language %s has a complete line for every card and story', (language) => {
+  setLanguage(language);
+  for (const story of stories.keys()) {
+    const match = mission(story);
+    checkLines(match);
+    for (const line of [openLine(r, story), storyTitle(r, story), storyFacts(r, story)]) {
+      assert.ok(line && !BROKEN.test(line), line);
     }
-  },
-);
+  }
+});

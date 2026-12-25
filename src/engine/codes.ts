@@ -1,5 +1,4 @@
 // What the numbers in a saved match mean. The numbers themselves are stored, so they never change.
-// Not part of index.ts: everything there becomes a global name for the plain scripts in src/web.
 
 export const SELLER = 0;
 export const BUYER = 1;

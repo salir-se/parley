@@ -17,13 +17,14 @@ Please don't describe a security problem in a public issue. Open an issue that o
 You need [Bun](https://bun.sh) 1.5 or later.
 
 ```sh
+bun install
 bun run dev      # http://127.0.0.1:3000, forgets everything when it stops
 bun run start    # http://localhost:3000, keeps games in data/
 ```
 
-With `dev`, changes in `src/web/` appear when you reload the page. For any other change, restart it.
+With `dev`, a change in `src/` appears when you reload the page.
 
-Parley is [moving to TypeScript](../docs/TypeScript.md) step by step. Before you send a `.ts` change, run `bun run verify`: it type checks, lints and checks the formatting with Bun's own tools. `bun fmt` and `bun lint --fix` repair most problems.
+[How the code is organised](../docs/Code.md) shows where things belong. Before you send a change, run `bun run verify`: it type checks, lints and checks the formatting with Bun's own tools. `bun fmt` and `bun lint --fix` repair most problems.
 
 ## Run the tests
 
@@ -36,10 +37,9 @@ Parley is [moving to TypeScript](../docs/TypeScript.md) step by step. Before you
 
 `bun test ./tests/cards.test.ts` runs one part of the first suite. Run `bun run build` before it.
 
-The browser test needs two extra steps the first time:
+The browser test needs one extra step the first time:
 
 ```sh
-bun install
 bunx playwright-core install chromium
 ```
 
