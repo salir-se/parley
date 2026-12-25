@@ -7,11 +7,9 @@ import { finishSignIn } from './game/ai-match';
 import { syncGames } from './game/library';
 import { keepSaved } from './game/persistence';
 import { fetchSheets } from './parts/card-art';
+import { SHEETS_DELAY } from './main.config';
 import { isWholeRelease } from './release';
 import { App } from './screens/App';
-
-/** The start screen uses small pictures. The full sheets can wait until it has settled. */
-const SHEETS_DELAY = 2500;
 
 function start(): void {
   const root = document.querySelector('#root');

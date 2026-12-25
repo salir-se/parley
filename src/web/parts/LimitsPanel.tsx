@@ -4,7 +4,7 @@ import { cash } from '../../engine';
 import type { MatchView, Secret, Side } from '../../engine';
 import { BUYER } from '../../engine/codes';
 import { at, priceFits } from '../../engine';
-import { d, useT } from '../../i18n';
+import { useT } from '../../i18n';
 import type { Translate } from '../../i18n';
 import {
   atLeast,
@@ -17,12 +17,7 @@ import {
   trustNames,
 } from '../texts/common';
 import { Icon } from './Icon';
-
-const text = {
-  priceNow: d({ en: 'Price now', sv: 'Pris nu', ru: 'Цена сейчас' }),
-  theirLimits: d({ en: 'Secret limits', sv: 'Hemliga gränser', ru: 'Тайные границы' }),
-  wish: d({ en: 'Wish', sv: 'Önskar', ru: 'Желание' }),
-};
+import { text } from './LimitsPanel.config';
 
 interface Limit {
   name: string;

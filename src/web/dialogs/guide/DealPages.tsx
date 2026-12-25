@@ -5,94 +5,33 @@ import type { ReactElement } from 'react';
 import { ACCEPT } from '../../../engine';
 import type { Side } from '../../../engine';
 import { BUYER, Kind, SELLER } from '../../../engine/codes';
-import { d, useT } from '../../../i18n';
+import { useT } from '../../../i18n';
 import type { Text } from '../../../i18n';
 import { PersonArt, StackArt } from '../../parts/Art';
 import { Icon } from '../../parts/Icon';
 import { Rich } from '../../parts/Rich';
 import { fullNames, money, sideNames, stackName } from '../../texts/common';
-import type { BySide } from '../../texts/common';
 import { cardName } from '../../texts/dialogue';
+import * as styles from './DealPages.styles';
+import { smallText } from './shared.styles';
+import { goal, quotes, offers, finish, steps } from './DealPages.config';
 
 export function PageTitle({ heading, lead }: { heading: Text; lead: Text }): ReactElement {
   const { t } = useT();
   return (
     <>
-      <h3>{t(heading)}</h3>
-      <p className="gLead">
+      <h3 className={styles.title}>{t(heading)}</h3>
+      <p className={styles.lead}>
         <Rich>{t(lead)}</Rich>
       </p>
     </>
   );
 }
 
-const goal = {
-  heading: d({
-    en: 'What price works for both players?',
-    sv: 'Hittar du ett pris som passar båda?',
-    ru: 'Какая цена устроит обоих?',
-  }),
-  lead: d({
-    en: 'Play as the seller or the buyer. Each card is something you can say. Take turns to find a deal you can both sign. No deal, no points for anyone.',
-    sv: 'Spela som säljare eller köpare. Varje kort är något du kan säga. Turas om tills ni hittar en affär som båda vill skriva på. Utan avtal får båda noll poäng.',
-    ru: 'Играйте за продавца или покупателя. Каждая карта — ваша реплика. Ходите по очереди и ищите условия, на которые согласятся оба. Без сделки у обоих ноль очков.',
-  }),
-  pickPrice: d({
-    en: 'Pick a price for one shirt',
-    sv: 'Välj priset för en tröja',
-    ru: 'Выберите цену одной футболки',
-  }),
-  hint: d({
-    en: 'Here you can see both limits. In a match you only know yours. Ask questions to uncover the other player’s clues.',
-    sv: 'Här ser du bådas gränser. I spelet ser du bara dina egna. Ställ frågor för att hitta ledtrådar.',
-    ru: 'Здесь видны оба предела. В игре вы знаете только свой. Задавайте вопросы, чтобы получить подсказки.',
-  }),
-};
-const quotes: BySide = [
-  d({
-    en: 'I print shirts. I need at least <b>$8</b> for each one to pay for cloth and ink.',
-    sv: 'Jag trycker tröjor. Jag behöver minst <b>8 dollar</b> per tröja för tyg och färg.',
-    ru: 'Я печатаю рисунки на футболках. На ткань и краску нужно хотя бы <b>8 долларов</b> за штуку.',
-  }),
-  d({
-    en: 'I need shirts for my team. We can spend up to <b>$12</b> per shirt.',
-    sv: 'Mitt lag behöver tröjor. Vi har högst <b>12 dollar</b> per tröja.',
-    ru: 'Я покупаю футболки для команды. У нас есть до <b>12 долларов</b> на каждую.',
-  }),
-];
-const offers = [
-  {
-    price: 7,
-    isFair: false,
-    result: d({
-      en: 'Alex would lose $1 on every shirt. Try a higher price.',
-      sv: 'Alex skulle förlora en dollar per tröja. Prova ett högre pris.',
-      ru: 'Алекс потеряет по доллару на каждой футболке. Попробуйте цену повыше.',
-    }),
-  },
-  {
-    price: 10,
-    isFair: true,
-    result: d({
-      en: 'Both can say yes! Alex earns $2 per shirt and Maya keeps $2 for the team. Now check the delivery date.',
-      sv: 'Båda kan säga ja! Alex tjänar 2 dollar per tröja och Maya har 2 dollar kvar per tröja. Kolla nu leveransdagen.',
-      ru: 'Оба могут согласиться! Алекс заработает 2 доллара с футболки, а Майя сэкономит столько же. Теперь уточните срок доставки.',
-    }),
-  },
-  {
-    price: 13,
-    isFair: false,
-    result: d({
-      en: 'Maya is $1 short for every shirt. Try a lower price.',
-      sv: 'Maya saknar en dollar per tröja. Prova ett lägre pris.',
-      ru: 'Майе не хватает доллара на каждую футболку. Попробуйте цену пониже.',
-    }),
-  },
-];
 function Shirt(): ReactElement {
   return (
     <svg
-      className="gTee"
+      className={styles.shirt}
       aria-hidden="true"
       viewBox="0 0 100 96"
       fill="none"
@@ -112,12 +51,12 @@ function Shirt(): ReactElement {
 function Player({ side }: { side: Side }): ReactElement {
   const { t } = useT();
   return (
-    <div className="gPlayer">
-      <PersonArt side={side} />
+    <div className={styles.player}>
+      <PersonArt side={side} className={styles.playerPicture} />
       <div>
-        <small>{t(sideNames[side])}</small>
-        <strong>{fullNames[side]}</strong>
-        <p>
+        <small className={smallText}>{t(sideNames[side])}</small>
+        <strong className={styles.playerName}>{fullNames[side]}</strong>
+        <p className={styles.playerWords}>
           <Rich>{t(quotes[side])}</Rich>
         </p>
       </div>
@@ -132,19 +71,20 @@ export function GoalPage(): ReactElement {
   return (
     <>
       <PageTitle heading={goal.heading} lead={goal.lead} />
-      <div className="gSides">
+      <div className={styles.players}>
         <Player side={SELLER} />
         <Shirt />
         <Player side={BUYER} />
       </div>
-      <div className="gPrice">
-        <b>{t(goal.pickPrice)}</b>
-        <div>
+      <div className={styles.priceRow}>
+        <b className={styles.priceQuestion}>{t(goal.pickPrice)}</b>
+        <div className={styles.prices}>
           {offers.map(({ price }, k) => (
             <button
               key={price}
               data-act="lessonPrice"
               data-n={k}
+              className={styles.price}
               aria-pressed={price === bid}
               onClick={() => setBid(price)}
             >
@@ -153,7 +93,12 @@ export function GoalPage(): ReactElement {
           ))}
         </div>
       </div>
-      <div role="status" className={`gTip ${isFair ? 'gGood' : ''}`}>
+      <div
+        role="status"
+        data-part="verdict"
+        data-good={isFair}
+        className={styles.tip({ tone: isFair ? 'good' : 'plain' })}
+      >
         <Icon name={isFair ? 'check' : 'coach'} size={20} />
         {t(offer?.result ?? goal.hint)}
       </div>
@@ -161,89 +106,33 @@ export function GoalPage(): ReactElement {
   );
 }
 
-const finish = {
-  heading: d({
-    en: 'Two signatures, one win',
-    sv: 'Två namn, en seger',
-    ru: 'Две подписи, одна победа',
-  }),
-  lead: d({
-    en: 'Either side can give proof, offer a price or ask to sign. Here’s one way the shirt deal could end.',
-    sv: 'Båda kan visa bevis, ge ett bud eller be om underskrift. Så här kan det gå med tröjorna.',
-    ru: 'Обе стороны могут показать доказательства, назвать цену или попросить подпись. Вот как можно договориться о футболках.',
-  }),
-  limits: d({
-    en: '<b>Watch the limits.</b> Too little trust ends the game at once. If your risk goes over the limit, fix it by the end of your next turn. Both sides must accept the price. Run out of rounds without signing and you both get zero.',
-    sv: '<b>Håll koll på gränserna.</b> För lågt förtroende avslutar spelet direkt. Om din risk blir för hög måste du sänka den före slutet av ditt nästa drag. Båda ska godta priset. Tar rundorna slut utan avtal får båda noll.',
-    ru: '<b>Следите за пределами.</b> Если доверие ниже минимума, игра сразу заканчивается. Если риск слишком высок, снизьте его до конца своего следующего хода. Цена должна подходить обоим. Не успели подписать — у обоих ноль.',
-  }),
-  score: d({
-    en: '<b>Want a higher score?</b> Ask something before you talk price. Then find a deal that’s good for both of you and keep trust high.',
-    sv: '<b>Vill du ha fler poäng?</b> Fråga något innan du pratar pris. Hitta sedan en affär som är bra för er båda och håll förtroendet högt.',
-    ru: '<b>Как набрать больше очков?</b> Сначала спросите, потом говорите о цене. Найдите сделку, выгодную обоим, и берегите доверие.',
-  }),
-};
-const steps: readonly { side: Side; stack: number; text: Text }[] = [
-  {
-    side: SELLER,
-    stack: Kind.proof,
-    text: d({
-      en: 'Show a sample so Maya can check the quality.',
-      sv: 'Visa ett prov så att Maya kan kolla kvaliteten.',
-      ru: 'Покажите образец, чтобы Майя проверила качество.',
-    }),
-  },
-  {
-    side: SELLER,
-    stack: Kind.price,
-    text: d({
-      en: 'Offer $10 per shirt and delivery by Friday.',
-      sv: 'Erbjud 10 dollar per tröja och leverans till fredag.',
-      ru: 'Предложите по 10 долларов за футболку с доставкой к пятнице.',
-    }),
-  },
-  {
-    side: SELLER,
-    stack: Kind.sign,
-    text: d({
-      en: 'Ask if Maya is ready to sign. Leave her a turn to answer.',
-      sv: 'Fråga om Maya vill skriva på. Ge henne ett drag att svara.',
-      ru: 'Спросите, готова ли Майя подписать. Оставьте ей ход для ответа.',
-    }),
-  },
-  {
-    side: BUYER,
-    stack: Kind.sign,
-    text: d({
-      en: 'Maya chooses Sign deal on her next turn. You both win!',
-      sv: 'Maya väljer Skriv på i nästa drag. Båda vinner!',
-      ru: 'Следующим ходом Майя подписывает договор. Вы оба победили!',
-    }),
-  },
-];
 export function FinishPage(): ReactElement {
   const { t } = useT();
   return (
     <>
       <PageTitle heading={finish.heading} lead={finish.lead} />
-      <div className="gFinish">
+      <div data-part="steps" className={styles.steps}>
         {steps.map(({ side, stack, text }, k) => (
-          <div key={k}>
-            <StackArt side={side} stack={stack} />
-            <b>
+          <div key={k} className={styles.step}>
+            <StackArt
+              side={side}
+              stack={stack}
+              className={styles.stepPicture({ isLow: stack === Kind.sign })}
+            />
+            <b className={styles.stepName}>
               {k + 1} · {side === BUYER ? cardName(t, side, ACCEPT) : stackName(t, side, stack)}
             </b>
-            <p>{t(text)}</p>
+            <p className={styles.stepWords}>{t(text)}</p>
           </div>
         ))}
       </div>
-      <div className="gTip">
+      <div className={styles.tip()}>
         <Icon name="target" size={22} />
         <div>
           <Rich>{t(finish.limits)}</Rich>
         </div>
       </div>
-      <p className="gHook">
+      <p className={styles.hook}>
         <Rich>{t(finish.score)}</Rich>
       </p>
     </>

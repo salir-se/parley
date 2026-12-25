@@ -1,7 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import type { ReactElement } from 'react';
 
-import { d, useT } from '../../i18n';
+import { useT } from '../../i18n';
 import type { Language } from '../../i18n';
 import { DialogHost } from '../dialogs/DialogHost';
 import { isAtMenu, isWatching, mustReadStory } from '../game/app';
@@ -16,14 +16,7 @@ import { Header } from './Header';
 import { HomeScreen } from './HomeScreen';
 import { MatchScreen } from './MatchScreen';
 import { StoryScreen } from './StoryScreen';
-
-const text = {
-  neededHelp: d({
-    en: 'The AI got tongue-tied, so the computer picked this move.',
-    sv: 'AI:n tappade tråden, så datorn valde det här draget.',
-    ru: 'ИИ запнулся, и этот ход выбрал компьютер.',
-  }),
-};
+import { text, SYNC_PAUSE, HIDDEN_SYNC_PAUSE } from './App.config';
 
 function watchVisibility(onChange: () => void): () => void {
   document.addEventListener('visibilitychange', onChange);
@@ -57,8 +50,6 @@ function useAutoplay(state: AppState, isHidden: boolean): void {
   }, [pause, turn, game.id]);
 }
 
-const SYNC_PAUSE = 2300;
-const HIDDEN_SYNC_PAUSE = 10_000;
 /** Asks the room for news as long as the online match goes on. */
 function useRoomNews({ game }: AppState, isHidden: boolean): void {
   const isLive = game.mode === Mode.online && !game.s.over;

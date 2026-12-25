@@ -39,7 +39,7 @@ const TEXT_TYPES = new Map([
   ['.txt', 'text/plain; charset=utf-8'],
 ]);
 /** Plain style sheets that still have to move to Panda. Its styles win over these. */
-const LEGACY_STYLES = ['style', 'mandate', 'guide'];
+const LEGACY_STYLES = ['style', 'mandate'];
 /** The style sheets that carry a release mark, without ".css". */
 const STYLES = ['panda', ...LEGACY_STYLES];
 

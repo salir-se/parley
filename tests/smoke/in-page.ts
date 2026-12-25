@@ -378,7 +378,7 @@ export async function findGuideProblems(
     }
   };
   const guide = (): HTMLElement => {
-    const element = document.querySelector<HTMLElement>('.gGuide');
+    const element = document.querySelector<HTMLElement>('[data-part=guide]');
     if (!element) {
       throw new Error('the help is not open');
     }
@@ -394,7 +394,7 @@ export async function findGuideProblems(
   if (page === 'goal') {
     for (const price of [0, 2, 1]) {
       await press('lessonPrice', price);
-      const isPraised = guide().querySelector('.gGood') !== null;
+      const isPraised = guide().querySelector('[data-part=verdict][data-good=true]') !== null;
       check(isPraised === (price === 1), `price ${price} is judged wrongly`);
     }
   }
@@ -406,7 +406,7 @@ export async function findGuideProblems(
       check(guide().innerText.includes(limit), `seat ${seat} does not show ${limit}`);
       for (let spot = 0; spot < 9; spot += 1) {
         await press('lessonSpot', spot);
-        const info = guide().querySelector<HTMLElement>('.gInfo')?.innerText ?? '';
+        const info = guide().querySelector<HTMLElement>('[data-part=info]')?.innerText ?? '';
         check(info.includes(`${spot + 1} / 9`) && info.length > 80, `stop ${spot + 1} is empty`);
       }
     }
@@ -435,7 +435,7 @@ export async function findGuideProblems(
         await press('lessonCard', n);
         await press('lessonPlay');
         const { trust } = intentEffect(lesson, 0, card, reply);
-        const result = guide().querySelector<HTMLElement>('.gResult b')?.innerText ?? '';
+        const result = guide().querySelector<HTMLElement>('[data-part=result] b')?.innerText ?? '';
         check(
           result.includes(` ${plus(trust)} `),
           `reply ${reply} and card ${card} show ${result}`,
@@ -447,7 +447,9 @@ export async function findGuideProblems(
 
   if (page === 'plan') {
     const scores = (): string[] =>
-      [...guide().querySelectorAll<HTMLElement>('.gOption .score')].map((e) => e.innerText);
+      [...guide().querySelectorAll<HTMLElement>('[data-act=lessonPlan] .score')].map(
+        (e) => e.innerText,
+      );
     check(scores().join('') === '?????', 'scores are shown before the player picks');
     for (let plan = 0; plan < 5; plan += 1) {
       await press('lessonPlan', plan);
@@ -459,7 +461,10 @@ export async function findGuideProblems(
   }
 
   if (page === 'finish') {
-    check(guide().querySelectorAll('.gFinish > div').length === 4, 'the ending has not four steps');
+    check(
+      guide().querySelectorAll('[data-part=steps] > div').length === 4,
+      'the ending has not four steps',
+    );
     check(
       guide().querySelector('[data-act=quick]') !== null,
       'the last page does not lead to a match',

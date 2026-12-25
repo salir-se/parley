@@ -1,15 +1,16 @@
 # To do
 
-Not started yet, in the order they were added.
+In the order they were added.
 
 ## 1. Move the CSS to Panda CSS
 
 Replace the plain CSS files (`style.css`, `mandate.css` and `guide.css` in `src/web/`) with [Panda CSS](https://github.com/chakra-ui/panda).
 
-- [ ] Install Panda's [agent skills](https://panda-css.com/docs/get-started/agent-skills) in this repository, and follow them for tokens, recipes and components.
-- [ ] Set it up [for Bun](https://panda-css.com/docs/get-started/bun): the `@pandacss/bun` plugin goes into the `Bun.build` call in `scripts/build.ts`.
-- [ ] Turn the colours, fonts and sizes in `:root` into tokens.
-- [ ] Move the screens one at a time, and delete the old rules as you go.
+- [x] Install Panda's [agent skills](https://panda-css.com/docs/get-started/agent-skills) in this repository, and follow them for tokens, recipes and components.
+- [x] Set it up [for Bun](https://panda-css.com/docs/get-started/bun): the `@pandacss/bun` plugin goes into the `Bun.build` call in `scripts/build.ts`.
+- [x] Turn the colours, fonts and sizes in `:root` into tokens.
+- [x] Keep styles in `Name.styles.ts` and texts, data and constants in `Name.config.ts`, next to the component. `tests/structure.test.ts` checks it.
+- [ ] Move the screens one at a time, and delete the old rules as you go. Done: How to play (`guide.css` is gone). Left: `style.css` and `mandate.css`.
 - [ ] Keep the look the same. Compare screenshots on desktop, tablet and phone, in all three languages.
 
 Good to know:

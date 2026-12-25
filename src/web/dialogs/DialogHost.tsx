@@ -7,11 +7,11 @@ import { closeDialog, isAtMenu, isWatching, openDialog, viewerOf } from '../game
 import type { AppState, Dialog } from '../game/types';
 import { ALL_BOARDS } from '../game/watching';
 import { LANGUAGES, useT } from '../../i18n';
-import type { Language } from '../../i18n';
 import { Icon } from '../parts/Icon';
 import { AiDialog } from './AiDialog';
 import { ArchiveDialog, DevicesDialog, LoadingDialog, LostReplayDialog } from './ArchiveDialogs';
 import { CardsDialog } from './CardsDialog';
+import * as styles from './DialogHost.styles';
 import { Frame } from './Frame';
 import { GuideDialog } from './GuideDialog';
 import {
@@ -25,12 +25,8 @@ import {
 } from './MatchDialogs';
 import { MedalsDialog, ScoresDialog, ShareDialog } from './ScoreDialogs';
 import { JoinDialog, SetupDialog } from './SetupDialog';
+import { languageNames } from './DialogHost.config';
 
-const languageNames: Readonly<Record<Language, string>> = {
-  en: 'English',
-  sv: 'Svenska',
-  ru: 'Русский',
-};
 function LanguageDialog(): ReactElement {
   const { language: current } = useT();
   return (
@@ -102,9 +98,18 @@ function DialogContent({ dialog, state }: { dialog: Dialog; state: AppState }): 
   }
 }
 
-/** Lists of matches need more room than the other dialogs. */
-const isWide = (dialog: Dialog | null): boolean =>
-  dialog?.kind === 'archive' || dialog?.kind === 'scores';
+/** Lists of matches and the guide need more room than the other dialogs. */
+function sizeOf(dialog: Dialog | null): string {
+  switch (dialog?.kind) {
+    case 'archive':
+    case 'scores':
+      return 'rankDialog';
+    case 'guide':
+      return styles.guideDialog;
+    default:
+      return '';
+  }
+}
 
 /** A click on the dark area around the dialog also has the dialog as its target. */
 function closeFromOutside({ target, currentTarget, clientX, clientY }: MouseEvent): void {
@@ -146,7 +151,7 @@ export function DialogHost({ state }: { state: AppState }): ReactElement {
     <dialog
       ref={element}
       aria-labelledby="modalHeading"
-      className={isWide(dialog) ? 'rankDialog' : ''}
+      className={sizeOf(dialog)}
       onClose={forgetClosed}
       onClick={closeFromOutside}
     >

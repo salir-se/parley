@@ -1,19 +1,29 @@
 import type { ReactElement } from 'react';
 
+import { cx } from '../../styled-system/css';
 import type { Side } from '../../engine';
 import { SELLER } from '../../engine/codes';
 import { cardPicture, focusOf, pictureAddress } from './card-art';
+import { PERSON } from './Art.config';
 
-/** The sheets hold the five stacks and, in this place, a person. */
-const PERSON = 5;
-
+interface StackArtProps {
+  side: Side;
+  stack: number;
+  className?: string;
+}
 /** A picture from the sheet of one side: one of its stacks. */
-export function StackArt({ side, stack }: { side: Side; stack: number }): ReactElement {
-  return <div aria-hidden="true" className={`art ${side === SELLER ? '' : 'buyArt '}a${stack}`} />;
+export function StackArt({ side, stack, className }: StackArtProps): ReactElement {
+  const sheet = side === SELLER ? '' : 'buyArt';
+  return <div aria-hidden="true" className={cx('art', sheet, `a${stack}`, className)} />;
+}
+interface PersonArtProps {
+  side: Side;
+  className?: string;
 }
 /** Alex or Maya. Their portraits sit on each other's sheet. */
-export function PersonArt({ side }: { side: Side }): ReactElement {
-  return <div aria-hidden="true" className={`art ${side === SELLER ? 'buyArt ' : ''}a${PERSON}`} />;
+export function PersonArt({ side, className }: PersonArtProps): ReactElement {
+  const sheet = side === SELLER ? 'buyArt' : '';
+  return <div aria-hidden="true" className={cx('art', sheet, `a${PERSON}`, className)} />;
 }
 export function Portrait({ side }: { side: Side }): ReactElement {
   return (

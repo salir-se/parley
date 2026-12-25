@@ -12,11 +12,12 @@ import {
 } from '../../engine';
 import type { MatchView, Reaction, Side } from '../../engine';
 import { FIRST_LUCK_CARD } from '../../engine/codes';
-import { d, useT } from '../../i18n';
+import { useT } from '../../i18n';
 import { clueName, effectSignal, effectWords, moments } from '../texts/card-notes';
 import { common, plus, riskNames, stackName, trustNames } from '../texts/common';
 import { cardLine, cardName } from '../texts/dialogue';
 import { CardArt } from './Art';
+import { text } from './CardFace.config';
 
 export const isLuckCard = (card: number): boolean => card >= FIRST_LUCK_CARD;
 /** Luck cards have no stack of their own colour, so they borrow one of two. */
@@ -29,37 +30,6 @@ function toneOf(change: number, moreIsBetter: boolean): string {
   }
   return change > 0 === moreIsBetter ? 'improve' : 'worsen';
 }
-
-const text = {
-  best: d({ en: 'Best', sv: 'Bäst', ru: 'Лучше всего' }),
-  nextTurn: d({ en: 'Next turn', sv: 'Nästa drag', ru: 'Следующий ход' }),
-  trick: d({
-    en: 'A trick: −{{TRICK_COST}} points if you sign.',
-    sv: 'Ett trick: −{{TRICK_COST}} poäng om ni skriver på.',
-    ru: 'Уловка: −{{TRICK_COST}} очков при подписании.',
-  }),
-  weak: d({
-    en: 'Doesn’t count as proof.',
-    sv: 'Räknas inte som bevis.',
-    ru: 'Не считается фактом.',
-  }),
-  give: d({
-    en: 'They learn something about you.',
-    sv: 'Motparten får veta något om dig.',
-    ru: 'О вас тоже кое-что узнают.',
-  }),
-  peek: d({
-    en: 'Shows you one of their cards.',
-    sv: 'Visar ett av motpartens kort.',
-    ru: 'Покажет одну из чужих карт.',
-  }),
-  looksFor: d({ en: 'Looks for', sv: 'Letar efter', ru: 'Ищет' }),
-  anyTime: d({
-    en: 'Works at any time.',
-    sv: 'Funkar när som helst.',
-    ru: 'Работает в любой момент.',
-  }),
-};
 
 interface CardProps {
   match: MatchView;

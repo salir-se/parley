@@ -1,0 +1,10 @@
+import { css } from '../../styled-system/css';
+
+export const guideDialog = css({
+  width: 'min(1090px, 96%)',
+  maxHeight: '94dvh',
+  padding: '22px clamp(18px, 2.4vw, 36px)',
+  background: 'radial-gradient(ellipse at 38% 30%, #183e41, #0c252c 80%)',
+  boxShadow: '0 40px 120px #010c11bb',
+  scrollbarWidth: 'thin',
+});

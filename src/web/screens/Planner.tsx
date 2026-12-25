@@ -5,8 +5,8 @@ import type { ReactElement } from 'react';
 import { at, canAgree, ownSecret, SIGN, visible, which } from '../../engine';
 import type { MatchView, PlanNode, Reaction, Side } from '../../engine';
 import { BUYER, Clue, Kind, Light, Reply } from '../../engine/codes';
-import { d, useT } from '../../i18n';
-import type { Text, Translate } from '../../i18n';
+import { useT } from '../../i18n';
+import type { Translate } from '../../i18n';
 import { app, currentChoice, openDialog, viewerOf } from '../game/app';
 import { chooseReply } from '../game/match';
 import { bestOf, growTree, isAnswer, openLevels } from '../game/plan';
@@ -23,73 +23,10 @@ import type { AppState, Draft } from '../game/types';
 import { Icon } from '../parts/Icon';
 import { LightRules } from '../parts/Lights';
 import { PricePicker, TermsPicker } from '../parts/OfferPickers';
-import { common, firstNames, replyNames } from '../texts/common';
-import type { BySide } from '../texts/common';
+import { common, firstNames } from '../texts/common';
 import { cardLine, lastMessage } from '../texts/dialogue';
 import { optionName, PlanTree, sideAt } from './PlanTree';
-
-const text = {
-  heading: d({
-    en: 'Plan your next moves',
-    sv: 'Planera dina nästa drag',
-    ru: 'Спланируйте следующие ходы',
-  }),
-  howDoesItWork: d({
-    en: 'How does this work?',
-    sv: 'Hur funkar det här?',
-    ru: 'Как это работает?',
-  }),
-  yourReply: d({ en: 'Your reply', sv: 'Ditt svar', ru: 'Ваш ответ' }),
-  nothingFits: d({
-    en: 'You know enough. No price fits both of you, so walking away is the smart move.',
-    sv: 'Du vet tillräckligt. Inget pris passar er båda, så det smarta är att gå.',
-    ru: 'Вы знаете достаточно. Ни одна цена не подходит обоим, так что разумнее уйти.',
-  }),
-  bestLine: d({ en: 'Show the best line', sv: 'Visa bästa vägen', ru: 'Показать лучший путь' }),
-  goAndSign: d({ en: 'Go and sign', sv: 'Gå och skriv på', ru: 'К подписанию' }),
-  useCard: d({ en: 'Use this card', sv: 'Ta det här kortet', ru: 'Взять эту карту' }),
-  whatWouldYouSay: d({
-    en: 'What would you say?',
-    sv: 'Vad skulle du säga?',
-    ru: 'Что бы вы сказали?',
-  }),
-  pickCard: d({
-    en: 'Pick a card. Then you’ll see how each choice could end.',
-    sv: 'Välj ett kort. Sedan ser du hur varje val kan sluta.',
-    ru: 'Выберите карту. Потом увидите, чем может кончиться каждый выбор.',
-  }),
-  playingItOut: d({ en: 'Playing it out…', sv: 'Spelar igenom…', ru: 'Проигрываем варианты…' }),
-  greatChoice: d({
-    en: 'Great choice: about {{points}} points.',
-    sv: 'Bra val: ungefär {{points}} poäng.',
-    ru: 'Отличный выбор: около {{points}} очков.',
-  }),
-  redLight: d({
-    en: 'Watch out, a light turns red here.',
-    sv: 'Se upp, en lampa blir röd här.',
-    ru: 'Осторожно, здесь загорается красный огонёк.',
-  }),
-  points: d({
-    en: 'About {{points}} points.',
-    sv: 'Ungefär {{points}} poäng.',
-    ru: 'Около {{points}} очков.',
-  }),
-  getsYou: d({ en: 'gets you {{points}}.', sv: 'ger {{points}}.', ru: 'даст {{points}}.' }),
-};
-/** By the side that answers. */
-const answerOdds: BySide<Odds> = [
-  d({
-    en: 'That’s the answer about {{share}} times in 100. Play well from here and you can expect {{points}} points.',
-    sv: 'Så svarar Alex ungefär {{share}} gånger av 100. Spelar du bra härifrån kan du vänta dig {{points}} poäng.',
-    ru: 'Так отвечают примерно {{share}} раз из 100. Если дальше играть хорошо, можно ждать {{points}} очков.',
-  }),
-  d({
-    en: 'That’s the answer about {{share}} times in 100. Play well from here and you can expect {{points}} points.',
-    sv: 'Så svarar Maya ungefär {{share}} gånger av 100. Spelar du bra härifrån kan du vänta dig {{points}} poäng.',
-    ru: 'Так отвечают примерно {{share}} раз из 100. Если дальше играть хорошо, можно ждать {{points}} очков.',
-  }),
-];
-type Odds = Parameters<Translate>[0];
+import { text, answerOdds, LIKELY_PRICE, CLOSE_ENOUGH, REPLIES } from './Planner.config';
 
 /** The player knows the other side's price limit, and it leaves no room for a deal. */
 function knowsNothingFits(match: MatchView, side: Side): boolean {
@@ -101,8 +38,6 @@ function knowsNothingFits(match: MatchView, side: Side): boolean {
   return !(side === BUYER ? canAgree(theirs, mine) : canAgree(mine, theirs));
 }
 
-/** The planner does not choose a price for later turns, so the example line uses a likely one. */
-const LIKELY_PRICE: BySide<number> = [95, 90];
 interface PlannedLine {
   match: MatchView;
   side: Side;
@@ -120,8 +55,6 @@ function plannedLine(t: Translate, { match, side, draft, level, card }: PlannedL
   return cardLine(t, match, talker, { id: card, ...offer });
 }
 
-/** Two points more or less is noise in the estimate. */
-const CLOSE_ENOUGH = 2;
 interface ChoiceVerdictProps {
   option: PlanNode;
   best: PlanNode;
@@ -200,11 +133,6 @@ function useGrowingTree(state: AppState, side: Side, isMissing: boolean): void {
     return growTree(match, side, first, (tree) => showTree(key, tree));
   }, [key, side, isMissing]);
 }
-
-const REPLIES: readonly { reply: Reaction; name: Text }[] = replyNames.map((name, k) => ({
-  reply: k as Reaction,
-  name,
-}));
 
 export function Planner({ state }: { state: AppState }): ReactElement {
   const { t } = useT();

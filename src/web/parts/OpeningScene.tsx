@@ -5,7 +5,7 @@ import type { ReactElement } from 'react';
 import { AGAIN, at, cap, OVERCHARGED, prices, SIDES } from '../../engine';
 import type { MatchView, Side } from '../../engine';
 import { BUYER } from '../../engine/codes';
-import { d, fill, useT } from '../../i18n';
+import { fill, useT } from '../../i18n';
 import type { Text, Translate } from '../../i18n';
 import { common, fullNames, levelNames, money, sideNames } from '../texts/common';
 import type { BySide } from '../texts/common';
@@ -19,38 +19,7 @@ import {
   testResult,
 } from '../texts/stories';
 import { Portrait } from './Art';
-
-const text = {
-  stay: d({
-    en: 'We’d love to keep you. It’s {{price}} for the next year.',
-    sv: 'Vi vill gärna ha er kvar. Nästa år kostar det {{price}}.',
-    ru: 'Мы очень хотим, чтобы вы остались. Следующий год стоит {{price}}.',
-  }),
-  welcomeBack: d({
-    en: 'Welcome back! This year it’s {{price}}.',
-    sv: 'Välkommen tillbaka! I år kostar det {{price}}.',
-    ru: 'С возвращением! В этом году цена {{price}}.',
-  }),
-  offer: d({
-    en: 'We can do this for {{price}} a year.',
-    sv: 'Vi kan göra det för {{price}} om året.',
-    ru: 'Наша цена — {{price}} в год.',
-  }),
-  startingPrice: d({ en: 'Starting price', sv: 'Startpris', ru: 'Начальная цена' }),
-  rounds: d({ en: 'Rounds', sv: 'Rundor', ru: 'Раундов' }),
-};
-const goals: BySide = [
-  d({
-    en: 'Wants to sell without losing money.',
-    sv: 'Vill sälja utan att gå back.',
-    ru: 'Хочет продать и не остаться в убытке.',
-  }),
-  d({
-    en: 'Wants it to work, at a price the team can pay.',
-    sv: 'Vill att det funkar till ett pris teamet har råd med.',
-    ru: 'Хочет, чтобы всё работало и хватило денег.',
-  }),
-];
+import { text, goals } from './OpeningScene.config';
 
 /** What the seller offers before the match starts. */
 export function openingOffer(t: Translate, story: number): string {

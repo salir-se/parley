@@ -6,8 +6,7 @@ import { useT } from '../../i18n';
 import { changeDraft } from '../game/app';
 import type { Draft } from '../game/types';
 import { common, money, paymentNames } from '../texts/common';
-
-const PRICE_STEPS = [100, 95, 90, 85, 80];
+import { PRICE_STEPS } from './OfferPickers.config';
 
 interface PricePickerProps {
   match: MatchView;

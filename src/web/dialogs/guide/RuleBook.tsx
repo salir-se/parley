@@ -6,13 +6,14 @@ import type { Text } from '../../../i18n';
 import { Rich } from '../../parts/Rich';
 import { common } from '../../texts/common';
 import { ruleSections } from '../../texts/rules';
+import * as styles from './RuleBook.styles';
 
 function Items({ items }: { items: readonly Text[] }): ReactElement {
   const { t } = useT();
   return (
     <>
       {items.map((item, k) => (
-        <li key={k}>
+        <li key={k} className={styles.item}>
           <Rich>{t(item)}</Rich>
         </li>
       ))}
@@ -24,7 +25,7 @@ export function RuleBook({ onReturn }: { onReturn: () => void }): ReactElement {
   const { t } = useT();
   const returnLabel = `← ${t(common.howToPlay)}`;
   return (
-    <div className="gBook">
+    <div className={styles.book}>
       {/* The button that opened this page is gone, so the focus moves here. */}
       <button autoFocus data-act="lessonReturn" className="gold" onClick={onReturn}>
         {returnLabel}
@@ -33,17 +34,17 @@ export function RuleBook({ onReturn }: { onReturn: () => void }): ReactElement {
         <Fragment key={k}>
           <h3>{t(heading)}</h3>
           {text && (
-            <p>
+            <p className={styles.paragraph}>
               <Rich>{t(text)}</Rich>
             </p>
           )}
           {steps && (
-            <ol>
+            <ol className={styles.list}>
               <Items items={steps} />
             </ol>
           )}
           {points && (
-            <ul>
+            <ul className={styles.list}>
               <Items items={points} />
             </ul>
           )}

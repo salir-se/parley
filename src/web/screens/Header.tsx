@@ -1,7 +1,7 @@
 import type { MouseEvent, ReactElement } from 'react';
 
 import { SELLER } from '../../engine/codes';
-import { d, useT } from '../../i18n';
+import { useT } from '../../i18n';
 import {
   currentChoice,
   isAtMenu,
@@ -17,12 +17,7 @@ import type { AppState } from '../game/types';
 import { ALL_BOARDS } from '../game/watching';
 import { Icon, Trophy } from '../parts/Icon';
 import { common } from '../texts/common';
-
-const text = {
-  mainMenu: d({ en: 'Main menu', sv: 'Huvudmeny', ru: 'Главное меню' }),
-  gameBoard: d({ en: 'Game board', sv: 'Spelbord', ru: 'Игровой стол' }),
-  help: d({ en: 'Help', sv: 'Hjälp', ru: 'Помощь' }),
-};
+import { text } from './Header.config';
 
 /** The person at the screen is choosing a move, so the board and the planner are both open. */
 export function isChoosing(state: AppState): boolean {

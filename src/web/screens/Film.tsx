@@ -3,9 +3,9 @@ import { useEffect, useRef } from 'react';
 import type { ReactElement } from 'react';
 
 import { ACCEPT, at, cash, otherSide, SIDES } from '../../engine';
-import type { LogEntry, MatchView, Reaction } from '../../engine';
-import { BUYER, Kind, Reply, SELLER } from '../../engine/codes';
-import { d, useT } from '../../i18n';
+import type { LogEntry, MatchView } from '../../engine';
+import { BUYER, Kind, SELLER } from '../../engine/codes';
+import { useT } from '../../i18n';
 import type { Text } from '../../i18n';
 import { FREE_MODEL } from '../game/ai-match';
 import { pauseAi } from '../game/ai-session';
@@ -44,52 +44,9 @@ import { storyTitle } from '../texts/stories';
 import { effectAt, isTurningPoint, studyNote } from '../texts/study';
 import { LuckNotes, Warning } from './Board';
 import { Result } from './Result';
+import { text, exampleName, gptName, REPLIES } from './Film.config';
 
-const text = {
-  replay: d({ en: 'Replay', sv: 'Repris', ru: 'Повтор' }),
-  computers: d({
-    en: 'Computer against computer',
-    sv: 'Dator mot dator',
-    ru: 'Компьютер против компьютера',
-  }),
-  exit: d({ en: 'Exit', sv: 'Stäng', ru: 'Выйти' }),
-  disconnect: d({ en: 'Disconnect', sv: 'Koppla från', ru: 'Отключить' }),
-  back: d({ en: 'Back', sv: 'Tillbaka', ru: 'Назад' }),
-  play: d({ en: 'Play', sv: 'Spela', ru: 'Пуск' }),
-  pause: d({ en: 'Pause', sv: 'Paus', ru: 'Пауза' }),
-  next: d({ en: 'Next', sv: 'Nästa', ru: 'Дальше' }),
-  reconnect: d({
-    en: 'Reconnect to continue.',
-    sv: 'Anslut för att fortsätta.',
-    ru: 'Подключитесь для продолжения.',
-  }),
-  replayFromHere: d({
-    en: 'Replay from this turn',
-    sv: 'Spela från detta drag',
-    ru: 'Переиграть с этого хода',
-  }),
-  goldMarks: d({
-    en: 'Gold marks turning points',
-    sv: 'Guld markerar vändpunkter',
-    ru: 'Золотым отмечены поворотные моменты',
-  }),
-  strategyNote: d({ en: 'Strategy note', sv: 'Strategitips', ru: 'Разбор хода' }),
-  sameCard: d({
-    en: 'Same card, different reactions. Changes shown before events.',
-    sv: 'Samma kort, olika svar. Ändringar före händelser.',
-    ru: 'Та же карта, разные реакции. Изменения до событий.',
-  }),
-  turningPoints: d({ en: 'Turning points', sv: 'Vändpunkter', ru: 'Поворотные моменты' }),
-  backToLeaderboard: d({ en: 'Back to leaderboard', sv: 'Till topplistan', ru: 'К рейтингу' }),
-  matchFilm: d({ en: 'Match film', sv: 'Matchfilm', ru: 'Запись игры' }),
-};
-export const exampleName = d({
-  en: 'Luma · Guided replay',
-  sv: 'Luma · Guidad repris',
-  ru: 'Luma · Учебный разбор',
-});
 export const modelName = (model: string): Text => (model === FREE_MODEL ? common.freeAi : gptName);
-const gptName = d({ en: 'GPT-5.4 mini', sv: 'GPT-5.4 mini', ru: 'GPT-5.4 mini' });
 
 const publicTitle = ({ sample, alias = '' }: PublicRecording): Text | string =>
   sample ? exampleName : safeAlias(alias);
@@ -238,7 +195,6 @@ export function LatestWords({ match }: { match: MatchView }): ReactElement {
   );
 }
 
-const REPLIES: readonly Reaction[] = [Reply.pushBack, Reply.listen, Reply.playSafe];
 /** What the same card would have done after each of the three replies. */
 function Alternatives({ match, turn }: TurnProps): ReactElement {
   const { t } = useT();

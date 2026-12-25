@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactElement } from 'react';
 
 import type { MatchView, Side } from '../../engine';
-import { d, useT } from '../../i18n';
+import { useT } from '../../i18n';
 import { isPriceCard } from '../game/app';
 import type { Choice } from '../game/app';
 import type { Draft } from '../game/types';
@@ -11,8 +11,7 @@ import { CardFace, colourOf, isLuckCard } from '../parts/CardFace';
 import { Icon } from '../parts/Icon';
 import { lift } from '../parts/motion';
 import { useHandHover } from '../parts/use-hand-hover';
-
-const newCard = d({ en: 'New', sv: 'Nytt', ru: 'Новая' });
+import { newCard, SCROLL_MARGIN } from './Hand.config';
 
 interface HandCardProps {
   match: MatchView;
@@ -89,7 +88,6 @@ interface HandProps {
   isDealt: boolean;
   onChoose: (card: number) => void;
 }
-const SCROLL_MARGIN = 20;
 export function Hand(props: HandProps): ReactElement {
   const { match, side, draft, choice, isDealt, onChoose } = props;
   const row = useRef<HTMLDivElement>(null);

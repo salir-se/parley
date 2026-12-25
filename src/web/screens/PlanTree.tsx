@@ -4,7 +4,7 @@ import type { ReactElement, RefObject } from 'react';
 import { at, LISTEN, planPiles, SIGN, visible, WALK_AWAY } from '../../engine';
 import type { MatchView, PlanNode, Side } from '../../engine';
 import { BUYER, Kind, SELLER } from '../../engine/codes';
-import { d, useT } from '../../i18n';
+import { useT } from '../../i18n';
 import type { Translate } from '../../i18n';
 import { isAnswer, openLevels } from '../game/plan';
 import type { Plan } from '../game/plan';
@@ -15,18 +15,8 @@ import { firstNames, stackName } from '../texts/common';
 import { cardName } from '../texts/dialogue';
 import { gradeOf, isTall, layOut } from './tree-layout';
 import type { Place } from './tree-layout';
+import { text, LISTEN_OPTION, LEAVE_OPTION } from './PlanTree.config';
 
-const text = {
-  sayYes: d({ en: 'Say yes', sv: 'Säg ja', ru: 'Согласие' }),
-  luck: d({ en: 'Luck card', sv: 'Turkort', ru: 'Удача' }),
-  youSay: d({ en: 'You say', sv: 'Du säger', ru: 'Вы говорите' }),
-  answers: d({ en: 'answers', sv: 'svarar', ru: 'отвечает' }),
-  percent: d({ en: '{{share}}%', sv: '{{share}} %', ru: '{{share}}%' }),
-};
-
-// The planner numbers its options: the five stacks, luck cards, and then these.
-const LISTEN_OPTION = 6;
-const LEAVE_OPTION = 8;
 export function optionName(t: Translate, side: Side, option: number): string {
   switch (option) {
     case SIGN:

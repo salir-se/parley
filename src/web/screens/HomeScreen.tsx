@@ -1,8 +1,8 @@
 import type { CSSProperties, ReactElement } from 'react';
 
 import { stories } from '../../engine';
-import { Kind, SELLER } from '../../engine/codes';
-import { d, useT } from '../../i18n';
+import { SELLER } from '../../engine/codes';
+import { useT } from '../../i18n';
 import type { Translate } from '../../i18n';
 import { openDialog } from '../game/app';
 import { openSetup, quickGame, resumeMatch } from '../game/match';
@@ -11,29 +11,7 @@ import { StackArt } from '../parts/Art';
 import { Icon } from '../parts/Icon';
 import { common, stackName } from '../texts/common';
 import { storyTitle } from '../texts/stories';
-
-const text = {
-  kicker: d({
-    en: 'A quick card game about making deals',
-    sv: 'Ett snabbt kortspel om att göra affär',
-    ru: 'Быстрая карточная игра о сделках',
-  }),
-  heading: d({ en: 'Make a deal', sv: 'Gör en affär', ru: 'Заключите сделку' }),
-  lead: d({
-    en: 'Every card is something you can say. Pick your words, read the other side and shake hands before time runs out.',
-    sv: 'Varje kort är något du kan säga. Välj dina ord, läs av motparten och skaka hand innan tiden tar slut.',
-    ru: 'Каждая карта — это реплика. Выбирайте слова, разгадайте собеседника и пожмите руки, пока не вышло время.',
-  }),
-  continueGame: d({ en: 'Continue game', sv: 'Fortsätt spelet', ru: 'Продолжить игру' }),
-  moreWays: d({ en: 'More ways to play', sv: 'Fler sätt att spela', ru: 'Другие режимы' }),
-  cardName: d({ en: 'Meet halfway', sv: 'Mötas på mitten', ru: 'Навстречу друг другу' }),
-  cardLine: d({
-    en: 'What price would work for both of us?',
-    sv: 'Vilket pris funkar för oss båda?',
-    ru: 'Какая цена устроит нас обоих?',
-  }),
-  storiesClosed: d({ en: 'Stories closed', sv: 'Klara berättelser', ru: 'Закрытые истории' }),
-};
+import { text, SHOWN_STACKS } from './HomeScreen.config';
 
 export const progressText = (t: Translate): string =>
   `${t(text.storiesClosed)}: ${closed().length} / ${stories.length}`;
@@ -63,7 +41,6 @@ function ShowCard({ stack, place }: { stack: number; place: number }): ReactElem
     </div>
   );
 }
-const SHOWN_STACKS = [Kind.proof, Kind.benefit, Kind.price, Kind.sign, Kind.ask];
 
 /** `resumable` is the story of a match that is not over yet. */
 export function HomeScreen({ resumable }: { resumable: number | null }): ReactElement {

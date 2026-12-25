@@ -2,10 +2,10 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 
+import { cx } from '../../styled-system/css';
 import { at } from '../../engine';
 import type { Side } from '../../engine';
-import { d, useT } from '../../i18n';
-import type { Text } from '../../i18n';
+import { useT } from '../../i18n';
 import { closeDialog } from '../game/app';
 import { quickGame } from '../game/match';
 import { Icon } from '../parts/Icon';
@@ -16,19 +16,9 @@ import { PlanPage } from './guide/PlanPage';
 import { PracticePage } from './guide/PracticePage';
 import { RuleBook } from './guide/RuleBook';
 import { TourPage } from './guide/TourPage';
+import * as styles from './GuideDialog.styles';
+import { text, pageNames } from './GuideDialog.config';
 
-const text = {
-  rules: d({ en: 'Rules on one page', sv: 'Reglerna på en sida', ru: 'Правила на одной странице' }),
-  playerGuide: d({ en: 'Player guide', sv: 'Spelguide', ru: 'Правила игры' }),
-  back: d({ en: '← Back', sv: '← Tillbaka', ru: '← Назад' }),
-};
-const pageNames: readonly Text[] = [
-  d({ en: 'The goal', sv: 'Målet', ru: 'Цель' }),
-  d({ en: 'Board tour', sv: 'Spelbordet', ru: 'Игровой стол' }),
-  d({ en: 'Try a turn', sv: 'Prova ett drag', ru: 'Пробный ход' }),
-  d({ en: 'Plan ahead', sv: 'Planera', ru: 'План' }),
-  d({ en: 'How to win', sv: 'Så vinner ni', ru: 'Как победить' }),
-];
 const PAGES = [GoalPage, TourPage, PracticePage, PlanPage, FinishPage];
 
 interface FooterProps {
@@ -41,27 +31,31 @@ function Footer({ page, isAtMenu, onTurn, onOpenRules }: FooterProps): ReactElem
   const { t } = useT();
   const next = pageNames[page + 1];
   const lastButton = isAtMenu ? (
-    <button data-act="quick" className="primary" onClick={quickGame}>
+    <button data-act="quick" className={cx('primary', styles.nextButton)} onClick={quickGame}>
       <Icon name="play" size={16} />
       {t(common.playNow)}
     </button>
   ) : (
-    <button data-act="dismiss" className="primary" onClick={closeDialog}>
+    <button data-act="dismiss" className={cx('primary', styles.nextButton)} onClick={closeDialog}>
       {t(common.backToGame)}
     </button>
   );
   return (
-    <div className="gFoot">
-      <button data-act="lessonBook" className="gold" onClick={onOpenRules}>
+    <div className={styles.footer}>
+      <button
+        data-act="lessonBook"
+        className={cx('gold', styles.rulesButton)}
+        onClick={onOpenRules}
+      >
         <Icon name="cards" size={17} />
         {t(text.rules)}
       </button>
-      <div>
+      <div className={styles.footerActions}>
         {page > 0 && (
           <button
             data-act="lessonPage"
             data-n={page - 1}
-            className="secondary"
+            className={cx('secondary', styles.backButton)}
             onClick={() => onTurn(page - 1)}
           >
             {t(text.back)}
@@ -71,7 +65,7 @@ function Footer({ page, isAtMenu, onTurn, onOpenRules }: FooterProps): ReactElem
           <button
             data-act="lessonPage"
             data-n={page + 1}
-            className="primary"
+            className={cx('primary', styles.nextButton)}
             onClick={() => onTurn(page + 1)}
           >
             {t(next)} →
@@ -109,18 +103,19 @@ export function GuideDialog({ side, isAtMenu }: GuideDialogProps): ReactElement 
   }
   const Page = at(PAGES, page);
   return (
-    <Frame title={t(common.howToPlay)}>
-      <div ref={top} className="gGuide">
-        <div className="gNav">
+    <Frame title={t(common.howToPlay)} look="guide">
+      <div ref={top} data-part="guide" className={styles.guide}>
+        <div className={styles.tabs}>
           {pageNames.map((name, k) => (
             <button
               key={k}
               data-act="lessonPage"
               data-n={k}
+              className={styles.tab}
               aria-pressed={k === page}
               onClick={() => setPage(k)}
             >
-              <i>{k + 1}</i>
+              <i className={styles.tabNumber}>{k + 1}</i>
               {t(name)}
             </button>
           ))}
