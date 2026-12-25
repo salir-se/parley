@@ -3497,3 +3497,74 @@ dialog > .secondary {
     );
   }
 }
+
+/* The footer on every screen: build, privacy and a thank-you button, as on salir's other sites. */
+.siteFooter {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 18px;
+  padding: 26px 0 34px;
+  border-top: 1px solid var(--line);
+}
+.siteFooter [lang] {
+  display: none;
+}
+:root:lang(en) .siteFooter [lang='en'],
+:root:lang(sv) .siteFooter [lang='sv'],
+:root:lang(ru) .siteFooter [lang='ru'] {
+  display: inline;
+}
+.buildStamp {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-family: ui-monospace, monospace;
+}
+.privacyLink {
+  padding: 10px;
+  color: var(--gold);
+  font-size: 0.875rem;
+  text-underline-offset: 3px;
+}
+.coffeeButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: end;
+  gap: 0.6rem;
+  min-height: 3.2rem;
+  padding: 0.6rem 1.1rem;
+  color: #000;
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  background: #fd0;
+  border: 1px solid #000;
+  border-radius: 0.6rem;
+}
+.coffeeButton:hover {
+  background: #f3d200;
+}
+.coffeeButton:focus-visible,
+.privacyLink:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 4px;
+}
+.coffeeButton svg {
+  flex: none;
+  width: 1.4rem;
+  height: 1.7rem;
+}
+@media (max-width: 720px) {
+  .siteFooter {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+  .coffeeButton {
+    grid-row: 1;
+    justify-self: center;
+  }
+}

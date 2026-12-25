@@ -12,3 +12,6 @@ data/
 .terraform/
 *.tfstate*
 *.tfplan
+
+# Working copies of agents
+.claude/worktrees/

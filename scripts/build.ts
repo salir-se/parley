@@ -167,6 +167,20 @@ function stampRelease(texts: Texts): void {
   }
 }
 
+/** Shown in the footer, so a report can name the exact build. A copy without Git has no commit. */
+function buildLabel(): string {
+  const { version } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as {
+    version: string;
+  };
+  const git = Bun.which('git');
+  const commit = git
+    ? Bun.spawnSync([git, 'rev-parse', '--short', 'HEAD'], { cwd: ROOT, stderr: 'ignore' })
+        .stdout.toString()
+        .trim()
+    : '';
+  return commit ? `v${version} · ${commit}` : `v${version}`;
+}
+
 /**
  * Puts styles and scripts inside the page. Fetched separately, they can come from two
  * different releases for a few minutes after a deploy.
@@ -214,6 +228,7 @@ const texts = readTexts(
 
 export const engineScript = await buildEngineScript();
 texts.set('/engine.js', { type: 'text/javascript; charset=utf-8', body: engineScript });
+changeText(texts, '/index.html', (body) => body.replace('__BUILD_LABEL__', buildLabel()));
 stampRelease(texts);
 
 const pageCss = readFileSync(join(ROOT, 'src/pages/page.css'), 'utf8');

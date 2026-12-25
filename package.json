@@ -13,6 +13,7 @@
     "verify": "bun check && bun lint --max-warnings=0 && bun fmt --check"
   },
   "name": "parley",
+  "version": "10.1.0-rc.1",
   "private": true,
   "license": "MIT",
   "engines": {

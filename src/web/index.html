@@ -50,6 +50,43 @@
     <main class="wrap" id="app"></main>
     <dialog aria-labelledby="modalHeading"></dialog>
     <section id="about"></section>
+    <!-- Each text is here in three languages. CSS shows the one that matches the page.
+         Links open in a new tab, so they never interrupt a match. -->
+    <footer class="wrap siteFooter">
+      <p class="buildStamp">__ORIGIN__<br />__BUILD_LABEL__</p>
+      <a
+        class="privacyLink"
+        href="https://github.com/salir-se/parley#privacy-and-security"
+        target="_blank"
+      >
+        <span lang="en">Privacy</span>
+        <span lang="sv">Integritet</span>
+        <span lang="ru">Конфиденциальность</span>
+      </a>
+      <a
+        class="coffeeButton"
+        href="https://buymeacoffee.com/salir"
+        target="_blank"
+        rel="noreferrer noopener"
+      >
+        <svg
+          viewBox="0 0 24 28"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M5 8h14l-2 17H7L5 8Z" fill="#fff" />
+          <path d="m4 4-1 4h18l-1-4H4Zm3-3h10l2 3H5l2-3Z" fill="#fff" />
+          <path d="m6 12 1 9h10l1-9H6Z" fill="#fd0" />
+        </svg>
+        <span lang="en">Buy me a fika</span>
+        <span lang="sv">Bjud mig på en fika</span>
+        <span lang="ru">Угостить меня кофе</span>
+      </a>
+    </footer>
     <div class="sr" id="announce" role="status"></div>
     <script src="engine.js"></script>
     <script src="words.js"></script>
