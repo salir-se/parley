@@ -16,7 +16,7 @@ const origin='https://parley.example.org'
 const base='http://127.0.0.1:'+port
 let server
 async function start(publicOrigin=origin){
-  server=spawn(process.execPath,['hosting/start.mjs'],{env:{...process.env,PORT:String(port),HOST:'127.0.0.1',PUBLIC_ORIGIN:publicOrigin,PARLEY_DB:join(dir,'test.sqlite')},stdio:['ignore','pipe','inherit']})
+  server=spawn(process.execPath,['src/server/start.mjs'],{env:{...process.env,PORT:String(port),HOST:'127.0.0.1',PUBLIC_ORIGIN:publicOrigin,PARLEY_DB:join(dir,'test.sqlite')},stdio:['ignore','pipe','inherit']})
   await Promise.race([once(server.stdout,'data'),once(server,'exit').then(()=>{throw Error('server stopped')})])
   assert.equal(await (await fetch(base+'/healthz')).text(),'ok')
 }

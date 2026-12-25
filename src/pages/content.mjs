@@ -1,6 +1,6 @@
 // Text for the pages people find through search and AI assistants, in English, Swedish and Russian.
 // Translate by meaning. Keep it short, casual and true: no made-up numbers, reviews or player counts.
-// `kind` matches the situations in web/cases.js, so "Practise this talk" opens the right story.
+// `kind` matches the situations in src/web/cases.js, so "Practise this talk" opens the right story.
 export const langs=['en','sv','ru']
 export const ui={
  title:['Parley: a free card game for practising sales negotiation','Parley: gratis kortspel där du övar på att förhandla','Parley: бесплатная карточная игра о переговорах'],

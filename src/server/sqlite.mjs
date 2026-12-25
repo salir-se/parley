@@ -11,9 +11,9 @@ export function openDB(filename) {
     db.exec('CREATE TABLE IF NOT EXISTS parley_migrations (name TEXT PRIMARY KEY, applied INTEGER NOT NULL)')
     const done=db.prepare('SELECT name FROM parley_migrations WHERE name=?')
     const mark=db.prepare('INSERT INTO parley_migrations VALUES(?, ?)')
-    for(const name of readdirSync('drizzle').filter(n=>n.endsWith('.sql')).sort()){
+    for(const name of readdirSync('src/db').filter(n=>n.endsWith('.sql')).sort()){
       if(done.get(name)) continue
-      db.exec(readFileSync('drizzle/'+name,'utf8'))
+      db.exec(readFileSync('src/db/'+name,'utf8'))
       mark.run(name,Date.now())
     }
     db.exec('COMMIT')

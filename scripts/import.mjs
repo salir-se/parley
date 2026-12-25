@@ -3,7 +3,7 @@
 import { DatabaseSync } from 'node:sqlite'
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { openDB } from './sqlite.mjs'
+import { openDB } from '../src/server/sqlite.mjs'
 import {fileURLToPath} from 'node:url'
 const [from,to]=process.argv.slice(2).map(p=>resolve(p))
 if(!from||!to||!existsSync(from)||existsSync(to))throw Error('Use an existing SQLite source and a NEW destination filename.')

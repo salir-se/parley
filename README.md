@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="web/icon.png" width="72" alt="Parley logo: a gold star">
+<img src="src/web/assets/icon.png" width="72" alt="Parley logo: a gold star">
 
 # Parley
 
@@ -15,7 +15,7 @@ Every card is something you could say to a customer. Play the seller or the buye
 
 ### [▶ Play it now](https://parley.salir.one)
 
-[Quick start](#quick-start) · [How to play](docs/Parley-Rules-EN.md) · [Host it](docs/Self-hosting.md) · [How it works](#how-it-works) · [Contribute](CONTRIBUTING.md)
+[Quick start](#quick-start) · [How to play](docs/Parley-Rules-EN.md) · [Host it](docs/Self-hosting.md) · [How it works](#how-it-works) · [Contribute](.github/CONTRIBUTING.md)
 
 <img src="docs/media/demo.webp" width="860" alt="A match from start to finish: read the story, pick a card, hear the buyer's answer, plan ahead in What if?, and sign the deal">
 
@@ -62,10 +62,10 @@ Games are saved in `data/parley.sqlite`. Stop the server with Ctrl+C, and delete
 <summary>Run it with Docker instead</summary>
 
 ```sh
-docker compose up -d --build
+docker compose -f infra/docker/compose.yaml up -d --build
 ```
 
-Then open <http://localhost:3000>. `docker compose down` stops it and keeps your games. `docker compose down -v` also deletes them.
+Then open <http://localhost:3000>. To stop it and keep your games, run the same command with `down`. `down -v` also deletes them.
 
 </details>
 
@@ -102,19 +102,20 @@ flowchart LR
 
 | Folder or file | What's in it |
 | --- | --- |
-| `web/` | The game: rules, cards, stories, texts, pictures |
-| `pages/` | The "what to say" pages and link previews |
-| `server.js`, `archive.js`, `results.js`, `ai.js` | Online rooms, saved games, leaderboard, optional AI |
-| `drizzle/` | Database setup, in order |
-| `hosting/`, `infra/` | Server, deploy scripts and Cloudflare access tokens |
-| `test.mjs`, `e2e/` | Tests |
+| `src/web/` | The game: rules, cards, stories, texts, and pictures in `assets/` |
+| `src/server/` | Online rooms, saved games, leaderboard, optional AI, standalone server |
+| `src/pages/` | The "what to say" pages and link previews |
+| `src/db/` | Database setup, in order |
+| `scripts/` | Build, development server, deploy, import and picture tools |
+| `tests/` | All tests |
+| `infra/` | Docker, and Cloudflare access tokens |
 
 ## Privacy and security
 
 - There are no accounts, ads or analytics. A random ID in your browser links you to your saved games.
 - The server stores matches, plus any scores and nicknames you choose to share. An online room closes after 24 hours. Saved games and scores have no automatic end date.
 - Free AI and GPT matches are optional. The game state goes to OpenRouter or OpenAI through the Parley server, using your own account. The server doesn't store your key.
-- Found a security problem? Please [follow these steps](CONTRIBUTING.md#security-problems) and leave the details out of public issues.
+- Found a security problem? Please [follow these steps](.github/CONTRIBUTING.md#security-problems) and leave the details out of public issues.
 
 ## Good to know
 
@@ -131,18 +132,18 @@ flowchart LR
 | Know what to say to a customer | [14 tricky sales talks](https://parley.salir.one/en/learn) |
 | Host my own copy | [Self-hosting](docs/Self-hosting.md) |
 | Deploy to salir's Cloudflare | [Deploying](docs/Deploy.md) |
-| Change the game | [Contributing](CONTRIBUTING.md) |
+| Change the game | [Contributing](.github/CONTRIBUTING.md) |
 | Share a trailer | [Promo films](promo/README.md) |
 
 ## Getting help and taking part
 
-Questions, bugs and ideas are welcome in [GitHub Issues](https://github.com/salir-se/parley/issues). Better Swedish and Russian wording is especially useful. See [CONTRIBUTING.md](CONTRIBUTING.md) to get started.
+Questions, bugs and ideas are welcome in [GitHub Issues](https://github.com/salir-se/parley/issues). Better Swedish and Russian wording is especially useful. See [CONTRIBUTING.md](.github/CONTRIBUTING.md) to get started.
 
 Parley is maintained by [salir-se](https://github.com/salir-se).
 
 ## License
 
-[MIT](LICENSE): use, change and share it freely, as long as you keep the license text. The fonts have their own open licenses: [DM Sans](web/DM-Sans-OFL.txt) and [Fraunces](web/Fraunces-OFL.txt).
+[MIT](LICENSE): use, change and share it freely, as long as you keep the license text. The fonts have their own open licenses: [DM Sans](src/web/assets/DM-Sans-OFL.txt) and [Fraunces](src/web/assets/Fraunces-OFL.txt).
 
 ---
 

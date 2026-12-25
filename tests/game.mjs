@@ -1,11 +1,11 @@
-import './build.mjs'
+import '../scripts/build.mjs'
 import assert from 'node:assert/strict'
-import {localDB} from './db.mjs'
+import {localDB} from './memory-db.mjs'
 import fs from 'node:fs'
 // The game preloads card pictures. Node has no Image, and loading them is checked in the browser.
 globalThis.Image=class{}
 // Dynamic, so this loads the bundle build.mjs just wrote and works in a fresh clone.
-const worker=(await import('./dist/server/index.js')).default
+const worker=(await import('../dist/server/index.js')).default
 const env={DB:localDB()}
 const call=async(body,status=200)=>{
  const r=await worker.fetch(new Request('https://localhost/api/room',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),env)
@@ -30,7 +30,7 @@ for(let seat=0;seat<=1;seat++){
  assert.deepEqual(res.s,q.s)
  assert.equal(q.s.log.length,1)
 }
-const source=['cases','game','words'].map(k=>fs.readFileSync('web/'+k+'.js','utf8')).join('\n')
+const source=['cases','game','words'].map(k=>fs.readFileSync('src/web/'+k+'.js','utf8')).join('\n')
 new Function('assert','localStorage',source+`
 for(lang=0;lang<3;lang++)for(let c=0;c<30;c++){
  for(let x=0;x<5;x++)for(let y=0;y<5;y++){
@@ -78,7 +78,7 @@ for(let c=0;c<30;c++){
 }
 `.replace("Number(localStorage.getItem('parley-language'))","0"))(assert,{getItem(){return '0'}})
 console.log('Passed random selection, 120 deadline cases and 900 offer configurations')
-new Function('assert',fs.readFileSync('web/cases.js','utf8')+fs.readFileSync('web/game.js','utf8')+`
+new Function('assert',fs.readFileSync('src/web/cases.js','utf8')+fs.readFileSync('src/web/game.js','utf8')+`
 for(let answer=0;answer<4;answer++){
  const s={...initial(1),meeting:3,log:[{m:0,b:0,d:0,o:1,hints:[Math.floor(answer/2)]},{m:2,b:2,d:0,o:1,hints:[2+answer%2]}]}
  const odds=[]
@@ -107,7 +107,7 @@ assert.deepEqual((await call({a:'sync',code,key:h.key})).s,s)
 console.log('Passed decision tests and synchronized a long room through the pivotal meeting')
 
 // Mandates. No model requests or paid keys are used in these checks.
-const mandateSource=['cards','mandate','dialogue','cardwords'].map(k=>fs.readFileSync('web/'+k+'.js','utf8')).join('\n')
+const mandateSource=['cards','mandate','dialogue','cardwords'].map(k=>fs.readFileSync('src/web/'+k+'.js','utf8')).join('\n')
 new Function('assert','localStorage',source+'\n'+mandateSource+`
 let seed=7899
 const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
@@ -220,7 +220,7 @@ for(const [reply,status] of [['{"id":2,"rx":-1,"rate":95,"term":0}',200],['Sure!
 }
 }finally{globalThis.fetch=oldFetch}
 console.log('Passed all languages, legal signatures, crises, expiry, two-seat redaction and simulated Responses calls.')
-new Function('assert', ['cases','game','mandate'].map(k=>fs.readFileSync('web/'+k+'.js','utf8')).join('\n')+`
+new Function('assert', ['cases','game','mandate'].map(k=>fs.readFileSync('src/web/'+k+'.js','utf8')).join('\n')+`
 let a=rescueDeal()
 assert.equal(a.secret[0].risk,62);assert.equal(a.risk[0],76)
 assert.equal(moveDeal(a,{rx:1,id:50}).over,'risk')
@@ -242,7 +242,7 @@ const resultTest=async(data,status=200,owner=ticketA)=>{
  assert.equal(resp.status,status)
  return resp.json()
 }
-const runs=new Function(['cases','cards','game','mandate'].map(k=>fs.readFileSync('web/'+k+'.js','utf8')).join('\n')+`
+const runs=new Function(['cases','cards','game','mandate'].map(k=>fs.readFileSync('src/web/'+k+'.js','utf8')).join('\n')+`
  const all=[]
  for(let k=0;k<60;k++){
   let s=k===0?rescueDeal():mission(k%30,10)
@@ -330,11 +330,11 @@ await archiveTest({a:'link',pin:pair},410,ticketB)
 const restored=(await archiveTest({a:'read',id:gameid},200,linked)).record
 assert(!restored.token&&!restored.key&&!restored.verified)
 assert.deepEqual(restored.s,privateGame.s)
-const lostGame=new Function(['cases','cards','game','mandate'].map(k=>fs.readFileSync('web/'+k+'.js','utf8')).join('\n')+';return moveDeal(rescueDeal(),{id:50,rx:1})')()
+const lostGame=new Function(['cases','cards','game','mandate'].map(k=>fs.readFileSync('src/web/'+k+'.js','utf8')).join('\n')+';return moveDeal(rescueDeal(),{id:50,rx:1})')()
 assert.equal(lostGame.over,'risk')
 const lostRecord=saveFixture(lostGame)
 await archiveTest({a:'save',record:lostRecord},200,linked)
-const oldGame=new Function(['cases','game'].map(k=>fs.readFileSync('web/'+k+'.js','utf8')).join('\n')+';return play(play(initial(5),1,0),2)')()
+const oldGame=new Function(['cases','game'].map(k=>fs.readFileSync('src/web/'+k+'.js','utf8')).join('\n')+';return play(play(initial(5),1,0),2)')()
 const classic=saveFixture(oldGame)
 await archiveTest({a:'save',record:classic})
 assert.deepEqual((await archiveTest({a:'read',id:classic.id},200,linked)).record.s,oldGame)
@@ -388,7 +388,7 @@ for(let i=0;i<2;i++){
 console.log('Verified server-side storage of both seats beyond room expiry.')
 
 // Exercise the actual #cards dispatch, including redacted replay records.
-const academyUI=['rules','guide'].map(k=>fs.readFileSync('web/'+k+'.js','utf8')).join('\n')+'\n'+fs.readFileSync('web/ui.js','utf8').split('save();draw();poll();syncOld()')[0]
+const academyUI=['rules','guide'].map(k=>fs.readFileSync('src/web/'+k+'.js','utf8')).join('\n')+'\n'+fs.readFileSync('src/web/ui.js','utf8').split('save();draw();poll();syncOld()')[0]
 const storageStub={getItem:()=>null,setItem(){}}
 const stubNodes=new Map()
 const docStub={documentElement:{},addEventListener(){},querySelectorAll:()=>[],querySelector(q){
@@ -603,14 +603,14 @@ for(const path of ['#cards','#play','#scores']){
 console.log('Verified versioned assets, caching and bounded recovery preserving Academy, game and leaderboard routes.')
 
 {
- const g=new Function(['cases','cards','game','mandate'].map(k=>fs.readFileSync('web/'+k+'.js','utf8')).join('\n')+';return {askedFirst}')()
+ const g=new Function(['cases','cards','game','mandate'].map(k=>fs.readFileSync('src/web/'+k+'.js','utf8')).join('\n')+';return {askedFirst}')()
  const log=(...ids)=>({log:ids.map(id=>({i:0,id,kind:Math.floor(id/10)}))})
  for(const [ids,want] of [[[0,20,30],true],[[10,30],true],[[30,0],false],[[4,30],false],[[4,1,30],true],[[20,30,40],false],[[0],true],[[],false]])assert.equal(g.askedFirst(log(...ids),0),want,String(ids))
  console.log('Verified that only a real question before the price earns the asking points.')
 }
 
 {
- const g=new Function(['cases','cards','game','mandate'].map(k=>fs.readFileSync('web/'+k+'.js','utf8')).join('\n')+';return {mission,moveDeal,intentEffect,storyRules,stories,deals,aiMove,scoreDeal,visible,goodWalk,canAgree}')()
+ const g=new Function(['cases','cards','game','mandate'].map(k=>fs.readFileSync('src/web/'+k+'.js','utf8')).join('\n')+';return {mission,moveDeal,intentEffect,storyRules,stories,deals,aiMove,scoreDeal,visible,goodWalk,canAgree}')()
  assert.equal(g.stories.length,g.deals.length)
  for(let kind=0;kind<14;kind++)assert.deepEqual([...new Set(g.stories.filter(x=>x[0]===kind).map(x=>x[1]))].sort(),kind?[0,1,2]:[0,1],'each situation needs its levels')
  for(let level=0;level<3;level++)assert.equal(g.stories.filter(x=>x[1]===level).length,18)
@@ -648,13 +648,13 @@ console.log('Verified versioned assets, caching and bounded recovery preserving 
 
 // Every card in both hands has its own picture on disk, and no two cards share one.
 {
- const ui=fs.readFileSync('web/ui.js','utf8'),line=n=>ui.match(new RegExp('^const '+n+'=.*$','m'))[0]
+ const ui=fs.readFileSync('src/web/ui.js','utf8'),line=n=>ui.match(new RegExp('^const '+n+'=.*$','m'))[0]
  const file=new Function('which',line('specialArt')+'\n'+line('cardFile')+'\nreturn cardFile')(id=>Math.floor(id/10))
  const names=[0,1].flatMap(i=>[...Array(56).keys()].map(id=>file(i,id))).concat(file(0,60),file(0,80))
  assert.equal(names.length,114);assert.equal(new Set(names).size,114)
- const bytes=names.map(n=>fs.readFileSync('web/'+n+'.webp').toString('base64'))
+ const bytes=names.map(n=>fs.readFileSync('src/web/assets/'+n+'.webp').toString('base64'))
  assert.equal(new Set(bytes).size,114)
- for(const n of fs.readdirSync('web').filter(x=>x.endsWith('.webp')))assert.ok(fs.statSync('web/'+n.replace('.webp','.avif')).size<fs.statSync('web/'+n).size,n+' needs a smaller AVIF twin: run pages/art/avif.sh')
+ for(const n of fs.readdirSync('src/web/assets').filter(x=>x.endsWith('.webp')))assert.ok(fs.statSync('src/web/assets/'+n.replace('.webp','.avif')).size<fs.statSync('src/web/assets/'+n).size,n+' needs a smaller AVIF twin: run scripts/art/avif.sh')
  console.log('Verified 114 cards, each with its own picture.')
 }
 
@@ -698,10 +698,10 @@ new Function('assert','localStorage',source+'\n'+mandateSource+`
 
 // Pages for search engines, AI assistants and link previews.
 {
- const {langs,ui,talks}=await import('./pages/content.mjs')
- const {default:site}=await import('./dist/server/index.js?pages')
+ const {langs,ui,talks}=await import('../src/pages/content.mjs')
+ const {default:site}=await import('../dist/server/index.js?pages')
  const origin='https://play.example.org',get=(path,env={})=>site.fetch(new Request(origin+path),env)
- const kinds=new Function(fs.readFileSync('web/cases.js','utf8')+';return new Set(stories.map(x=>x[0]))')()
+ const kinds=new Function(fs.readFileSync('src/web/cases.js','utf8')+';return new Set(stories.map(x=>x[0]))')()
  assert.deepEqual(new Set(talks.map(x=>x.kind)),kinds)
  assert.equal(new Set(talks.map(x=>x.slug)).size,kinds.size)
  const locs=[...(await (await get('/sitemap.xml')).text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1])
@@ -731,7 +731,7 @@ new Function('assert','localStorage',source+'\n'+mandateSource+`
  for(let l=0;l<3;l++){
   const html=await (await get('/'+langs[l])).text()
   for(const [q] of ui.faq)assert.ok(html.includes('<h3>'+q[l]+'</h3>'))
-  assert.ok(fs.readFileSync('web/ui.js','utf8').includes(ui.title[l]),'the game and the page must agree on the title')
+  assert.ok(fs.readFileSync('src/web/ui.js','utf8').includes(ui.title[l]),'the game and the page must agree on the title')
   const size=fs.statSync('dist/assets/share-'+langs[l]+'.jpg').size
   assert.ok(size<300000,'chat apps skip big preview pictures')
  }
@@ -749,10 +749,10 @@ new Function('assert','localStorage',source+'\n'+mandateSource+`
  const slug=x=>x.trim().toLowerCase().replace(/[^\p{L}\p{N} _-]/gu,'').replace(/ /g,'-')
  const heads=file=>new Set([...fs.readFileSync(file,'utf8').matchAll(/^#+ (.+)$/gm)].map(m=>slug(m[1])))
  let count=0
- for(const file of ['README.md','CONTRIBUTING.md','docs/Self-hosting.md','docs/Deploy.md','promo/README.md']){
+ for(const file of ['README.md','.github/CONTRIBUTING.md','docs/Self-hosting.md','docs/Deploy.md','promo/README.md']){
   for(const m of fs.readFileSync(file,'utf8').matchAll(/(?:\]\(|src=")([^)"\s]+)/g)){
    if(/^https?:/.test(m[1]))continue
-   const [path,anchor]=m[1].split('#'),target=path?new URL(path,new URL(file,import.meta.url)):new URL(file,import.meta.url)
+   const [path,anchor]=m[1].split('#'),target=path?new URL(path,new URL('../'+file,import.meta.url)):new URL('../'+file,import.meta.url)
    assert.ok(fs.existsSync(target),file+' links to a missing file: '+m[1])
    if(anchor)assert.ok(heads(target).has(anchor),file+' links to a missing heading: '+m[1])
    count++

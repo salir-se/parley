@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 g++ -std=c++17 -O3 film.cpp -o animate -l:libcairo.so.2
-for i in buyer atlas; do magick "../../web/$i.webp" "$i.png"; done
+for i in buyer atlas; do magick "../../src/web/assets/$i.webp" "$i.png"; done
 if [[ ${1:-} == preview ]]; then for k in 0 1 2;do ./animate "$k" preview;done;exit;fi
 for k in 0 1 2;do
  code=(EN SV RU)

@@ -21,7 +21,7 @@ async function localServer(){
   await once(probe,'listening')
   const {port}=probe.address()
   await new Promise(r=>probe.close(r))
-  const child=spawn(process.execPath,['hosting/start.mjs'],{env:{...process.env,PORT:String(port),HOST:'127.0.0.1',PUBLIC_ORIGIN:'',PARLEY_DB:join(dir,'smoke.sqlite')},stdio:['ignore','pipe','inherit']})
+  const child=spawn(process.execPath,['src/server/start.mjs'],{env:{...process.env,PORT:String(port),HOST:'127.0.0.1',PUBLIC_ORIGIN:'',PARLEY_DB:join(dir,'smoke.sqlite')},stdio:['ignore','pipe','inherit']})
   await Promise.race([once(child.stdout,'data'),once(child,'exit').then(()=>{throw Error('server stopped')})])
   return {url:'http://127.0.0.1:'+port,async stop(){if(child.exitCode===null&&child.signalCode===null){const gone=once(child,'exit');child.kill('SIGTERM');await gone}rmSync(dir,{recursive:true,force:true})}}
 }

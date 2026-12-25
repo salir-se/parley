@@ -2,7 +2,7 @@
 
 Thanks for helping. Bug reports, better wording and new ideas are all useful.
 
-Parley uses the [MIT license](LICENSE), and your contribution will too. Before a large change, please open an issue so we can agree on it first.
+Parley uses the [MIT license](../LICENSE), and your contribution will too. Before a large change, please open an issue so we can agree on it first.
 
 ## Report a bug
 
@@ -21,7 +21,7 @@ bun run dev      # http://127.0.0.1:3000, forgets everything when it stops
 bun run start    # http://localhost:3000, keeps games in data/
 ```
 
-With `dev`, changes in `web/` appear when you reload the page. For changes in `pages/` or on the server, restart it.
+With `dev`, changes in `src/web/` appear when you reload the page. For changes in `src/pages/` or on the server, restart it.
 
 ## Run the tests
 
@@ -54,4 +54,4 @@ None of the tests use a paid AI service.
 2. Run the tests.
 3. Open a pull request that says what changes for the player.
 
-To record the README demo again, see `docs/media/record.mjs`.
+To record the README demo again, see `scripts/art/record-demo.mjs`.

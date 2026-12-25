@@ -8,7 +8,7 @@ sops.strict = false
 bun = "1.5.0"
 # Wrangler itself still runs on Node.
 node = "26.3.0"
-# Keep in step with the version in hosting/deploy.mjs and hosting/cloudflare.mjs.
+# Keep in step with the version in scripts/deploy.mjs and tests/cloudflare.mjs.
 wrangler = "4.155.0"
 sops = "3.13.3"
 age = "1.3.1"
@@ -31,7 +31,7 @@ depends = ["test:*"]
 run = "bun run test"
 
 [tasks."test:hosting"]
-run = "bun hosting/check.mjs"
+run = "bun tests/hosting.mjs"
 depends = ["build"]
 
 [tasks."test:cloudflare"]

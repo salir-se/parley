@@ -1,5 +1,5 @@
 // Records the README demo from a real match against the computer. Needs a running game and ffmpeg.
-//   CHROMIUM_PATH=… bun docs/media/record.mjs http://localhost:3000
+//   CHROMIUM_PATH=… bun scripts/art/record-demo.mjs http://localhost:3000
 import {chromium} from 'playwright-core'
 import {mkdtempSync,rmSync,writeFileSync} from 'node:fs'
 import {spawnSync} from 'node:child_process'

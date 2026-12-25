@@ -35,7 +35,7 @@ custom_domain = true
 binding = "DB"
 database_name = "parley-staging"
 database_id = "a52c214b-4c97-4cfc-8e04-c31ea3b07730"
-migrations_dir = "drizzle"
+migrations_dir = "src/db"
 
 # Per-IP cap on /api/*. An open online duel polls about 26 times a minute.
 [[env.staging.ratelimits]]
@@ -58,7 +58,7 @@ custom_domain = true
 binding = "DB"
 database_name = "parley"
 database_id = "REPLACE_WITH_PRODUCTION_D1_ID"
-migrations_dir = "drizzle"
+migrations_dir = "src/db"
 
 [[env.production.ratelimits]]
 name = "API_LIMIT"

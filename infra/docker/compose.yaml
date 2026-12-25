@@ -1,6 +1,10 @@
+# The fixed name keeps the same data volume wherever this file lives.
+name: parley
 services:
   parley:
-    build: .
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile
     restart: unless-stopped
     ports:
       - "127.0.0.1:3000:3000"

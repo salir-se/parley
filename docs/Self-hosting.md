@@ -6,7 +6,7 @@ Choose one way: a single Bun server, Docker or Cloudflare. Parley needs its own 
 
 ```sh
 bun run build
-PUBLIC_ORIGIN=https://play.example.org PARLEY_DB=/srv/parley/data/parley.sqlite bun hosting/start.mjs
+PUBLIC_ORIGIN=https://play.example.org PARLEY_DB=/srv/parley/data/parley.sqlite bun src/server/start.mjs
 ```
 
 Run it as an unprivileged user that can write to the database folder. Put a proxy with HTTPS in front and forward the whole site to `127.0.0.1:3000`. With Caddy:
@@ -29,14 +29,14 @@ play.example.org {
 ## Docker
 
 ```sh
-PUBLIC_ORIGIN=https://play.example.org docker compose up -d --build
+PUBLIC_ORIGIN=https://play.example.org docker compose -f infra/docker/compose.yaml up -d --build
 ```
 
 The port is open on this computer only, so you still need a proxy. Games are kept in the `parley-data` volume.
 
 ## Cloudflare Workers and D1
 
-`wrangler.toml` belongs to the salir account. Replace it with a copy of `wrangler.example.toml`, then:
+`wrangler.toml` belongs to the salir account. Replace it with a copy of `infra/cloudflare/wrangler.example.toml`, then:
 
 ```sh
 bun run build
@@ -61,7 +61,7 @@ The build reads `.openai/hosting.json`, which is left over from the first site. 
 The importer copies scores and saved games from a trusted SQLite file into a **new** one. Open rooms and linked devices are not copied, so let active matches finish first.
 
 ```sh
-bun hosting/import.mjs /private/source.sqlite /private/new-parley.sqlite
+bun scripts/import.mjs /private/source.sqlite /private/new-parley.sqlite
 ```
 
 Check the row counts it prints, then point `PARLEY_DB` at the new file. If an import fails, choose a new filename before you try again.

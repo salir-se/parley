@@ -1,9 +1,9 @@
-// Draws the link-preview pictures and the icon into web/. Run it again after changing the words:
-//   CHROMIUM_PATH=… bun pages/art/share.mjs
+// Draws the link-preview pictures and the icon into src/web/assets/. Run it again after changing the words:
+//   CHROMIUM_PATH=… bun scripts/art/share.mjs
 import {chromium} from 'playwright-core'
 import {pathToFileURL} from 'node:url'
 import {resolve} from 'node:path'
-const web=pathToFileURL(resolve('web')).href+'/'
+const web=pathToFileURL(resolve('src/web/assets')).href+'/'
 const words=[
  ['en','Make a deal','Every card is something you can say.','Free card game · Play in your browser',['Ask','Proof','Sign']],
  ['sv','Gör en affär','Varje kort är något du kan säga.','Gratis kortspel · Spela i webbläsaren',['Fråga','Bevis','Skriv på']],
@@ -21,12 +21,12 @@ p{font-size:32px;line-height:1.3}small{display:block;margin-top:34px;font-size:2
 .c0 div,.c2 div{height:100%}.c0{left:640px;top:130px;transform:rotate(-11deg)}.c2{left:862px;top:130px;transform:rotate(11deg)}.c1{left:751px;top:92px}`
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
 const page=await browser.newPage({viewport:{width:1200,height:630}})
-await page.goto(web+'index.html')
+await page.goto(web+'icon.png')
 async function draw(html,file,size,options){
   await page.setViewportSize(size)
   await page.setContent(html,{waitUntil:'networkidle'})
   await page.evaluate(()=>document.fonts.ready)
-  await page.screenshot({path:'web/'+file,...options})
+  await page.screenshot({path:'src/web/assets/'+file,...options})
 }
 for(const [code,title,line,small,cards] of words)
   await draw(`<style>${css}</style><body class="${code}"><div class="copy"><div class="brand"><svg viewBox="4 3 24 26" width="42">${star}</svg>Parley</div><h1>${title}<i>.</i></h1><p>${line}</p><small>${small}</small></div>`+

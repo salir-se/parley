@@ -1,15 +1,15 @@
 {
   "type": "module",
   "scripts": {
-    "dev": "bun dev.mjs",
-    "test": "bun test.mjs",
-    "build": "bun build.mjs",
-    "start": "bun build.mjs && bun hosting/start.mjs",
-    "test:hosting": "bun build.mjs && bun hosting/check.mjs",
-    "test:cloudflare": "bun hosting/cloudflare.mjs",
-    "deploy:staging": "bun hosting/deploy.mjs staging",
-    "deploy:production": "bun hosting/deploy.mjs production",
-    "test:smoke": "bun build.mjs && bun e2e/smoke.mjs"
+    "dev": "bun scripts/dev.mjs",
+    "test": "bun tests/game.mjs",
+    "build": "bun scripts/build.mjs",
+    "start": "bun scripts/build.mjs && bun src/server/start.mjs",
+    "test:hosting": "bun scripts/build.mjs && bun tests/hosting.mjs",
+    "test:cloudflare": "bun tests/cloudflare.mjs",
+    "deploy:staging": "bun scripts/deploy.mjs staging",
+    "deploy:production": "bun scripts/deploy.mjs production",
+    "test:smoke": "bun scripts/build.mjs && bun tests/smoke.mjs"
   },
   "name": "parley",
   "private": true,

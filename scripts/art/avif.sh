@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Makes the AVIF twin of every WebP picture in web/. Browsers without AVIF keep using the WebP.
+# Makes the AVIF twin of every WebP picture in src/web/assets/. Browsers without AVIF keep using the WebP.
 # Run it after adding or changing a picture. Needs ffmpeg with libaom.
 set -euo pipefail
-cd "$(dirname "$0")/../../web"
+cd "$(dirname "$0")/../../src/web/assets"
 one(){
   local to="${1%.webp}.avif"
   [ "$to" -nt "$1" ] && return

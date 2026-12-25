@@ -2,7 +2,7 @@
 import {readFileSync} from 'node:fs'
 import {spawnSync} from 'node:child_process'
 const env=process.argv[2],hosts={staging:'parley.salir.one',production:'parley.salir.se'}
-if(!Object.hasOwn(hosts,env))throw Error('Usage: bun hosting/deploy.mjs staging|production')
+if(!Object.hasOwn(hosts,env))throw Error('Usage: bun scripts/deploy.mjs staging|production')
 if(readFileSync('wrangler.toml','utf8').includes('REPLACE_WITH_'+env.toUpperCase()+'_D1_ID'))throw Error('Set the '+env+' database_id in wrangler.toml first.')
 function wrangler(...args){
   const {status}=spawnSync('bunx',['wrangler@4.155.0',...args,'--env',env],{stdio:'inherit'})

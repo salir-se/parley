@@ -4,9 +4,9 @@ import {gzipSync} from 'node:zlib'
 import {fileURLToPath} from 'node:url'
 import {resolve} from 'node:path'
 import {openDB} from './sqlite.mjs'
-import worker from '../dist/server/index.js'
+import worker from '../../dist/server/index.js'
 
-process.chdir(fileURLToPath(new URL('../',import.meta.url)))
+process.chdir(fileURLToPath(new URL('../../',import.meta.url)))
 process.umask(0o077)
 const host=process.env.HOST||'127.0.0.1'
 const port=Number(process.env.PORT||3000)
@@ -30,7 +30,7 @@ const server=http.createServer({requestTimeout:30000},async(req,res)=>{
       res.writeHead(200,{'content-type':'text/plain','cache-control':'no-store'});res.end('ok');return
     }
     if(/^\/[\w-]+\.(avif|webp|woff|jpg|png)$/.test(url.pathname)&&req.method!=='POST'){
-      const picture=await readFile(new URL('../dist/assets'+url.pathname,import.meta.url)).catch(()=>null)
+      const picture=await readFile(new URL('../../dist/assets'+url.pathname,import.meta.url)).catch(()=>null)
       if(!picture)return fail(404)
       res.writeHead(200,{'content-type':{avif:'image/avif',webp:'image/webp',jpg:'image/jpeg',png:'image/png',woff:'font/woff'}[url.pathname.split('.').pop()],'cache-control':/\.(avif|webp|woff)$/.test(url.pathname)?'public, max-age=31536000, immutable':'public, max-age=86400','x-content-type-options':'nosniff'})
       res.end(req.method==='HEAD'?undefined:picture);return
