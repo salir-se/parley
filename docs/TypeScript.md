@@ -11,7 +11,7 @@ The code moves one layer at a time, and the game stays playable after each step.
 | 5 | Screens: `src/web/ui.js`, as React components | To do |
 | 6 | Tests | To do |
 
-React code follows the skill in `.agents/skills/thin-react-architecture/`.
+React code follows the skill in `.agents/skills/thin-react-architecture/`. All code follows `.agents/skills/elegant-code/`.
 
 ## Texts
 
