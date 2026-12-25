@@ -669,6 +669,8 @@ new Function('assert','localStorage',source+'\n'+mandateSource+`
    const i=s.turn,a=aiMove(s),n=moveDeal(s,a),e=n.log.at(-1),j=which(a.id)
    if(a.id<50){
     drawn++
+    const clue=ruleOf(i,a.id).clue
+    if(clue!=null)assert(n.secret[i].intel.includes(clue),'card '+a.id+' promises a clue it does not give')
     assert.equal(n.secret[i].fresh,s.secret[i].draw[j][0],'the next card in the stack comes to the hand')
     assert(n.secret[i].hand[j].includes(n.secret[i].fresh)&&!s.secret[i].hand[j].includes(n.secret[i].fresh))
     assert.equal(visible(n,1-i).secret[i],n.over?n.secret[i]:null,'the new card stays secret')

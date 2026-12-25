@@ -414,6 +414,12 @@ function draw(focus){
  runTimer()
  if(computer()&&!modal.open)timer=setTimeout(automate,1700)
 }
+document.addEventListener('pointermove',sweep)
+document.addEventListener('focusin',ev=>{
+ if(!ev.target.matches?.('.spread .actionFace:focus-visible'))return
+ for(const c of document.querySelectorAll('.spread .peek'))c.classList.remove('peek')
+ ev.target.classList.add('peek')
+})
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(timer);else draw()})
 function box(title,body){
  clearTimeout(timer)
@@ -934,20 +940,47 @@ function impacts(i,fx){
 // Both the Academy and a live hand use the same face and effect calculations.
 function intentFace(s,i,id,rx,r,t0){
  const bonus=id>=50,g=bonus?2+id%2:which(id),fx=intentEffect(s,i,id,rx,t0,r)
+ const own=lineDeal(s,i,id,r,t0),said=spokenCard(s,i,id,r,t0,!s.log.length)
  const tag=bonus?t('Luck card|Turkort|Карта удачи'):suit(i,g)
  const badge=fx.twist?'! '+twistName(s.c):fx.combo?'✦ '+t('Great match|Bra ihop|Отлично сочетается'):fx.pressure?t('Too pushy|För påträngande|Слишком напористо'):''
- return cardArt(i,id,g)+'<div class="paper"><div class="suit">'+tag+'</div><strong>'+nameDeal(i,id)+'</strong><div class="script">“'+spokenCard(s,i,id,r,t0,!s.log.length)+'”</div>'+
+ return cardArt(i,id,g)+'<div class="paper"><div class="suit">'+tag+'</div><strong>'+nameDeal(i,id)+'</strong><div class="script">“'+(said.length>own.length&&said.endsWith(own)?'<bdi class="lead">'+said.slice(0,-own.length)+'</bdi>'+own:said)+'”</div>'+
  (badge?'<div class="signal '+(fx.twist?'twist':'')+'">'+badge+'</div>':'')+cardRule(s,i,id)+impacts(i,fx)+'</div>'
 }
+let flippedCard=''
 function fan(s,i,hand){
  const mid=(hand.length-1)/2,index=hand.indexOf(choiceId)
  return '<div class="spread" style="--steps:'+Math.max(1,hand.length-1)+'">'+hand.map((id,k)=>{
   const offset=k-mid,active=id===choiceId,dir=k<index?'beforePick':'afterPick'
-  const g=id>=50?2+id%2:which(id),fresh=s.secret[i].fresh===id
+  const g=id>=50?2+id%2:which(id),fresh=s.secret[i].fresh===id,turnKey=[s.c,s.log.length,id].join(),flip=fresh&&flippedCard!==turnKey
+  if(flip)flippedCard=turnKey
   const detail=intentFace(s,i,id,answer,g===3&&id<50?rate:s.rate,g===3&&id<50?term:s.term)
-  const token=(fresh?'<span class="fresh">'+t('New|Nytt|Новая')+'</span>':'')+'<span class="rank">'+(id>=50?'✦':String(id%10+1).padStart(2,'0'))+'</span>'
-  return btn('intent',detail+token+(active?'<div class="tick">'+I('check',16)+'</div>':''),'card actionFace '+(fresh?'justDrawn ':'')+(id>=50?'lucky ':'')+'suit'+g+' '+(active?'chosen':dir),num(id)+' '+pressed(active)+' style="--pos:'+offset+';--drop:'+offset*offset+';--z:'+(10-Math.abs(k-index))+'"')
+  const token=(flip?'<i class="cardBack"></i>':'')+(fresh?'<span class="fresh">'+t('New|Nytt|Новая')+'</span>':'')+'<span class="rank">'+(id>=50?'✦':String(id%10+1).padStart(2,'0'))+'</span>'
+  return btn('intent',detail+token+(active?'<div class="tick">'+I('check',16)+'</div>':''),'card actionFace '+(flip?'flipIn ':'')+(id>=50?'lucky ':'')+'suit'+g+' '+(active?'chosen':dir),num(id)+' '+pressed(active)+' style="--pos:'+offset+';--drop:'+offset*offset+';--z:'+(10-Math.abs(k-index))+'"')
  }).join('')+'</div>'
+}
+// Sweeping the mouse over the hand lifts the card whose open part is under it, like running a thumb along real cards.
+// Working from the open parts, not from what is on top, lets you move on to the next card without leaving the hand.
+function sweep(ev){
+ const hand=ev.pointerType==='mouse'&&ev.target.closest?.('.spread'),cards=hand?[...hand.querySelectorAll('.actionFace')]:[]
+ let over=null
+ if(cards.length&&innerWidth>1100){
+  const box=hand.getBoundingClientRect(),size=cards[0].offsetWidth,step=Math.min((box.width-size-14)/Math.max(1,cards.length-1),size*.68)
+  const mid=(cards.length-1)/2,center=k=>box.left+box.width/2+(k-mid)*step,at=cards.findIndex(c=>c.classList.contains('chosen'))
+  const covers=k=>Math.abs(ev.clientX-center(k))<=size/2
+  if(at>=0&&covers(at))over=cards[at]
+  else{
+   // The card nearest the chosen one lies on top, so it is the first match going outwards.
+   const dir=ev.clientX<center(at)?-1:1
+   for(let k=at+dir;cards[k];k+=dir)if(covers(k)){over=cards[k];break}
+  }
+  const top=over?.getBoundingClientRect();if(top&&(ev.clientY<top.top-12||ev.clientY>top.bottom+12))over=null
+ }
+ for(const c of document.querySelectorAll('.spread .peek,.spread .shine'))if(c!==over)c.classList.remove('peek','shine')
+ if(!over)return
+ const r=over.getBoundingClientRect(),x=clamp((ev.clientX-r.left)/r.width,0,1),y=clamp((ev.clientY-r.top)/r.height,0,1)
+ over.classList.add('peek','shine')
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return
+ for(const [k,v] of [['--ty',(x-.5)*9+'deg'],['--tx',(.5-y)*7+'deg'],['--gx',100*x+'%'],['--gy',100*y+'%']])over.style.setProperty(k,v)
 }
 function turnChoices(s,i){
  const p=s.secret[i],prev=s.log.at(-1)

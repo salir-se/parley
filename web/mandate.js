@@ -187,6 +187,8 @@ function moveDeal(s,action,r=Math.random){
    if(rate<100&&i===0)gift(them,51)
   }
   if(j===2&&i===0&&!card?.weak)gift(them,50)
+  // Some proof, price and signing cards find a clue too.
+  if(j>1&&j<5&&card?.clue!=null)learn(me,[0,1,2,3],card.clue)
   if(j===0||j===1){
    const order=id%10===5||i===1&&id===3?[3,0,1,2]:j===0?[0,3,1,2]:[1,2,0,3]
    const x=learn(me,order,card?.clue)
