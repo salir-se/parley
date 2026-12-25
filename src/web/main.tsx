@@ -2,6 +2,7 @@ import './panda.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
+import { startAnalytics } from './analytics/start';
 import { chooseLanguage, followAddress, followFirstAddress } from './game/address';
 import { finishSignIn } from './game/ai-match';
 import { syncGames } from './game/library';
@@ -26,6 +27,8 @@ function start(): void {
     </StrictMode>,
   );
 
+  // First, so that a story opened by the address is counted too.
+  startAnalytics();
   void syncGames();
   void finishSignIn();
   followFirstAddress();

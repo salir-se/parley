@@ -8,6 +8,7 @@ Everything is strict TypeScript, checked by Bun's own tools. The screens are Rea
 | `src/i18n/` | Texts in three languages, with [Kotori](https://github.com/tylim88/Kotori) | Nothing else |
 | `src/web/texts/` | Every word players read that more than one screen needs, as pure functions | Engine, i18n |
 | `src/web/game/` | What is on screen, commands, saving, online rooms, AI matches. No React | Texts, engine |
+| `src/web/analytics/` | What we count, and the one file that knows PostHog | Game, texts |
 | `src/web/parts/` | Small components that several screens share | Game, texts |
 | `src/web/screens/`, `src/web/dialogs/` | What players see | All of the above |
 | `src/server/` | Rooms, archive, leaderboard and AI requests | Engine |

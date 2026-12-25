@@ -1,4 +1,5 @@
 // Turns content.ts into plain HTML pages, for crawlers, link previews and people without JavaScript.
+import { NO_STATISTICS } from '@/analytics/privacy';
 import { LANGUAGES, pageText, quickQuestions } from './content';
 import type { Language, Talk, TalkGroup } from './content';
 import { LANGUAGE_IDS, ORIGIN, renderHead, shareImage } from './head';
@@ -321,7 +322,7 @@ ${allTalksLink(language)}`,
 }
 
 /** Shows the visitor's own ID, which is read in the browser and sent nowhere. */
-const SHOW_PLAYER_ID = `<script>
+const PRIVACY_SCRIPT = `<script>
 {
   const linked = localStorage.getItem('parley-device');
   const own = JSON.parse(localStorage.getItem('parley-owner') ?? 'null');
@@ -329,6 +330,16 @@ const SHOW_PLAYER_ID = `<script>
   if (id) {
     document.querySelector('#playerId').textContent = id;
   }
+
+  const dontCount = document.querySelector('#dontCount');
+  dontCount.checked = localStorage.getItem('${NO_STATISTICS}') !== null;
+  dontCount.addEventListener('change', () => {
+    if (dontCount.checked) {
+      localStorage.setItem('${NO_STATISTICS}', '1');
+    } else {
+      localStorage.removeItem('${NO_STATISTICS}');
+    }
+  });
 }
 </script>`;
 
@@ -361,6 +372,7 @@ function renderPrivacy(language: Language, css: string): string {
     `<h1>${escapeHtml(title)}</h1>
 <p class="answer">${escapeHtml(privacyText.summary[language])}</p>
 ${sections.join('\n')}
+<p><label class="dontCount"><input type="checkbox" id="dontCount"> ${escapeHtml(privacyText.dontCount[language])}</label></p>
 <div class="playerId">
 <h3>${escapeHtml(privacyText.yourId[language])}</h3>
 <code id="playerId">${escapeHtml(privacyText.noId[language])}</code>
@@ -369,7 +381,7 @@ ${sections.join('\n')}
 <h2>${escapeHtml(privacyController.heading[language])}</h2>
 <p>${linkContact(escapeHtml(privacyController.text[language]))}</p>
 <p class="updated">${privacyText.updated[language]}: <time>${PRIVACY_UPDATED}</time></p>
-${SHOW_PLAYER_ID}`,
+${PRIVACY_SCRIPT}`,
   );
 }
 

@@ -9,6 +9,19 @@ const HOSTS = new Map([
   ['staging', 'parley.salir.one'],
   ['production', 'parley.salir.se'],
 ]);
+/**
+ * The PostHog project of each site. These are not secrets: every browser gets them. A site without
+ * one has no statistics. Production has none yet, so its numbers can't mix with those of staging.
+ */
+const POSTHOG = new Map([
+  [
+    'staging',
+    {
+      VITE_POSTHOG_PROJECT_TOKEN: 'phc_pjpQ525Lo9RuRjJaXeG4BtmJY4JWtvY9gGP28hnuKyct',
+      VITE_POSTHOG_HOST: 'https://eu.i.posthog.com',
+    },
+  ],
+]);
 const MAX_CHECKS = 30;
 const CHECK_TIMEOUT_MS = 10_000;
 const PAUSE_MS = 10_000;
@@ -24,7 +37,7 @@ function run(...command: string[]): void {
   const { exitCode } = Bun.spawnSync(command, {
     cwd: ROOT,
     // Wrangler hands this on to the build.
-    env: { ...process.env, PARLEY_ORIGIN: origin },
+    env: { ...process.env, ...POSTHOG.get(environment), PARLEY_ORIGIN: origin },
     stdio: ['inherit', 'inherit', 'inherit'],
   });
   if (exitCode !== 0) {

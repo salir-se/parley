@@ -12,6 +12,7 @@ const CACHE_FOR_A_YEAR = 'public, max-age=31536000, immutable';
 const CACHE_FOR_A_DAY = 'public, max-age=86400';
 const ASSET_KINDS: Partial<Record<string, { type: string; cache: string }>> = {
   avif: { type: 'image/avif', cache: CACHE_FOR_A_YEAR },
+  js: { type: 'text/javascript; charset=utf-8', cache: CACHE_FOR_A_YEAR },
   webp: { type: 'image/webp', cache: CACHE_FOR_A_YEAR },
   woff: { type: 'font/woff', cache: CACHE_FOR_A_YEAR },
   jpg: { type: 'image/jpeg', cache: CACHE_FOR_A_DAY },
@@ -46,7 +47,8 @@ async function sendAsset(pathname: string): Promise<Response | null> {
 
   const file = Bun.file(join(ROOT, 'dist/assets', pathname));
   if (!(await file.exists())) {
-    return refuse(404);
+    // The other scripts are texts inside the server bundle.
+    return extension === 'js' ? null : refuse(404);
   }
   const headers = {
     'content-type': kind.type,

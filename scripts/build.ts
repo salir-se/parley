@@ -96,8 +96,9 @@ function copyAssets(paths: string[]): Map<string, string> {
   );
   // The compressed pages have addresses of their own, which nobody should find in a search.
   const packedRule = '/packed/*\n  X-Robots-Tag: noindex\n';
+  const scriptRule = `/*.js\n  Cache-Control: ${YEAR}\n`;
   const everyFile = '/*\n  X-Content-Type-Options: nosniff\n';
-  writeSafely(join(ASSETS, '_headers'), everyFile + packedRule + rules.join(''));
+  writeSafely(join(ASSETS, '_headers'), everyFile + packedRule + scriptRule + rules.join(''));
   return versions;
 }
 
@@ -140,14 +141,50 @@ function readOutput(outputs: Bun.BuildArtifact[], extension: string): Promise<st
   return output.text();
 }
 
+/** The key says which PostHog project gets the events. It is public: every browser receives it. */
+const POSTHOG = {
+  token: process.env['VITE_POSTHOG_PROJECT_TOKEN'] ?? '',
+  host: process.env['VITE_POSTHOG_HOST'] ?? '',
+};
+const ANALYTICS_FILE = 'analytics.js';
+
+/**
+ * The statistics are a file of their own, because the game must not wait for them. Returns its
+ * address, or nothing for a site without a PostHog project.
+ */
+async function buildAnalytics(): Promise<string> {
+  const path = join(ASSETS, ANALYTICS_FILE);
+  if (!POSTHOG.token || !POSTHOG.host) {
+    rmSync(path, { force: true });
+    return '';
+  }
+  const outputs = await bundle({
+    entrypoints: [join(WEB, 'analytics/provider.ts')],
+    format: 'esm',
+    target: 'browser',
+    minify: true,
+    define: {
+      'process.env.NODE_ENV': '"production"',
+      'import.meta.env.VITE_POSTHOG_PROJECT_TOKEN': JSON.stringify(POSTHOG.token),
+      'import.meta.env.VITE_POSTHOG_HOST': JSON.stringify(POSTHOG.host),
+    },
+  });
+  const script = await readOutput(outputs, '.js');
+  writeSafely(path, script);
+  return `/${ANALYTICS_FILE}?v=${hash(script)}`;
+}
+
 /** The whole game as one script, and the styles Panda found in it. */
-async function buildGame(): Promise<{ script: string; styles: string }> {
+async function buildGame(analytics: string): Promise<{ script: string; styles: string }> {
   const outputs = await bundle({
     entrypoints: [join(WEB, 'main.tsx')],
     format: 'iife',
     target: 'browser',
     minify: true,
-    define: { 'process.env.NODE_ENV': '"production"' },
+    define: {
+      'process.env.NODE_ENV': '"production"',
+      'import.meta.env.PARLEY_ANALYTICS': JSON.stringify(analytics),
+    },
     plugins: [pandacss({ cwd: ROOT })],
     // The styles name pictures and fonts by their address on the site.
     external: ['/*'],
@@ -292,7 +329,7 @@ const texts = readTexts(
   addVersions,
 );
 
-const game = await buildGame();
+const game = await buildGame(await buildAnalytics());
 texts.set('/app.js', { type: JAVASCRIPT, body: addVersions(game.script) });
 changeText(texts, '/panda.css', () => addVersions(game.styles));
 changeText(texts, '/index.html', (body) => body.replace('__BUILD_LABEL__', buildLabel()));

@@ -117,7 +117,7 @@ flowchart LR
 
 The [privacy page](https://parley.salir.one/en/privacy) has the full story. In short:
 
-- There are no accounts, ads or analytics. A random ID in your browser links you to your saved games.
+- There are no accounts or ads. On our own site, PostHog counts how the game is played, without cookies or anything that says who you are. Your own copy counts nothing unless you give it a PostHog project ([how](docs/Analytics.md)). A random ID in your browser links you to your saved games.
 - The server stores matches, plus any scores and nicknames you choose to share. An online room closes after 24 hours. Saved games and scores have no automatic end date.
 - Free AI and GPT matches are optional. The game state goes to OpenRouter or OpenAI through the Parley server, using your own account. The server doesn't store your key.
 - Found a security problem? Please [follow these steps](.github/CONTRIBUTING.md#security-problems) and leave the details out of public issues.

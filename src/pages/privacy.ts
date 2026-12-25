@@ -15,14 +15,14 @@ export interface PrivacySection {
 export const privacyText = {
   title: ['Privacy in Parley', 'Integritet i Parley', 'Конфиденциальность в Parley'],
   description: [
-    'What Parley saves when you play, where it goes and how to get it deleted. No account, no ads, no tracking.',
-    'Vad Parley sparar när du spelar, vart det tar vägen och hur du får det raderat. Inget konto, ingen reklam, ingen spårning.',
-    'Что Parley сохраняет во время игры, куда это попадает и как это удалить. Без регистрации, рекламы и слежки.',
+    'What Parley saves when you play, where it goes and how to get it deleted. No account, no ads.',
+    'Vad Parley sparar när du spelar, vart det tar vägen och hur du får det raderat. Inget konto, ingen reklam.',
+    'Что Parley сохраняет во время игры, куда это попадает и как это удалить. Без регистрации и рекламы.',
   ],
   summary: [
-    'You can play without an account, and we never ask for your name or email. There are no ads and no tracking. We do save your games, so you can watch them again.',
-    'Du kan spela utan konto, och vi frågar aldrig efter ditt namn eller din e-post. Det finns ingen reklam och ingen spårning. Men vi sparar dina matcher, så att du kan se dem igen.',
-    'Играть можно без регистрации, а имя и почту мы не спрашиваем. Здесь нет ни рекламы, ни слежки. Но ваши игры мы сохраняем, чтобы вы могли их пересмотреть.',
+    'You can play without an account, and we never ask for your name or email. There are no ads. We save your games, so you can watch them again. We also count how the game is played, without knowing who you are.',
+    'Du kan spela utan konto, och vi frågar aldrig efter ditt namn eller din e-post. Det finns ingen reklam. Vi sparar dina matcher, så att du kan se dem igen. Vi räknar också hur spelet används, utan att veta vem du är.',
+    'Играть можно без регистрации, а имя и почту мы не спрашиваем. Рекламы здесь нет. Ваши игры мы сохраняем, чтобы вы могли их пересмотреть. Ещё мы считаем, как люди играют, но не знаем, кто вы.',
   ],
   updated: ['Last updated', 'Senast uppdaterad', 'Обновлено'],
   yourId: ['Your Parley ID', 'Ditt Parley-ID', 'Ваш Parley ID'],
@@ -30,6 +30,11 @@ export const privacyText = {
     'You haven’t played in this browser yet, so there is no ID.',
     'Du har inte spelat i den här webbläsaren än, så det finns inget ID.',
     'В этом браузере вы ещё не играли, поэтому ID нет.',
+  ],
+  dontCount: [
+    'Don’t count me in this browser',
+    'Räkna inte med mig i den här webbläsaren',
+    'Не считать меня в этом браузере',
   ],
   idWarning: [
     'It works like a key to your saved games. Send it only to the address above.',
@@ -63,6 +68,23 @@ export const privacySections: readonly PrivacySection[] = [
         'Случайный ID, который придумывает ваш браузер. Он связывает вас с вашими играми. Кто за ним стоит, мы не знаем.',
         'Если вы публикуете результат: ник, который вы ввели, ваши очки и, только если вы поставите галочку, повтор, который смогут смотреть другие.',
         'Игры с другом по сети: саму партию и код комнаты.',
+      ],
+    ],
+  },
+  {
+    heading: ['What we count', 'Det här räknar vi', 'Что мы считаем'],
+    text: [
+      [
+        'We want to know which stories are fun and where people get stuck. So we count visits, the matches people start and how they end, and how often the planner and the help are opened. We also see the kind of device and browser, and which site you came from.',
+        'We can’t tell who you are. This uses no cookies and saves nothing in your browser. Your name, nickname, Parley ID, room codes and keys are never sent. If your browser asks sites not to track you, we don’t count you at all.',
+      ],
+      [
+        'Vi vill veta vilka berättelser som är roliga och var folk kör fast. Därför räknar vi besök, matcher som startas och hur de slutar, och hur ofta planeraren och hjälpen öppnas. Vi ser också vilken typ av enhet och webbläsare du har, och vilken sida du kom från.',
+        'Vi kan inte se vem du är. Räkningen använder inga kakor och sparar ingenting i din webbläsare. Ditt namn, smeknamn, Parley-ID, rumskoder och nycklar skickas aldrig. Om din webbläsare ber webbplatser att inte spåra dig räknar vi dig inte alls.',
+      ],
+      [
+        'Мы хотим знать, какие истории нравятся и где люди застревают. Поэтому считаем посещения, начатые партии и то, чем они закончились, а ещё как часто открывают планировщик и справку. Также мы видим тип устройства и браузера и сайт, с которого вы пришли.',
+        'Кто вы, мы не видим. Для подсчёта не нужны cookie, и в вашем браузере ничего не сохраняется. Имя, ник, Parley ID, коды комнат и ключи никогда не отправляются. Если ваш браузер просит сайты не следить за вами, мы вас вообще не считаем.',
       ],
     ],
   },
@@ -112,16 +134,19 @@ export const privacySections: readonly PrivacySection[] = [
     points: [
       [
         'Cloudflare runs our server and database. It handles your IP address to deliver the page and stop abuse, and keeps technical logs for a few days.',
+        'PostHog does the counting for us and keeps the numbers in the EU. It needs your IP address for a moment to receive them, and doesn’t keep it.',
         'OpenAI or OpenRouter, only if you choose to let AI models play. They get the state of the game, never your nickname or ID. Your key passes through our server, and we don’t store it.',
         'Links in the footer lead to GitHub and Buy Me a Coffee. They have their own privacy rules.',
       ],
       [
         'Cloudflare driver vår server och databas. De hanterar din IP-adress för att visa sidan och stoppa missbruk, och sparar tekniska loggar i några dagar.',
+        'PostHog sköter räkningen åt oss och sparar siffrorna inom EU. De behöver din IP-adress ett ögonblick för att ta emot dem, men sparar den inte.',
         'OpenAI eller OpenRouter, bara om du väljer att låta AI-modeller spela. De får veta läget i spelet, aldrig ditt smeknamn eller ID. Din nyckel passerar vår server, men vi sparar den inte.',
         'Länkarna längst ner på sidan går till GitHub och Buy Me a Coffee. De har egna regler för integritet.',
       ],
       [
         'Cloudflare обслуживает наш сервер и базу данных. Он обрабатывает ваш IP-адрес, чтобы показать страницу и остановить злоупотребления, и хранит технические журналы несколько дней.',
+        'PostHog ведёт подсчёт для нас и хранит цифры в ЕС. IP-адрес нужен ему на мгновение, чтобы принять данные, и не сохраняется.',
         'OpenAI или OpenRouter, только если вы сами выберете игру моделей ИИ. Они видят положение в игре, но не ваш ник и не ID. Ваш ключ проходит через наш сервер, но мы его не храним.',
         'Ссылки внизу страницы ведут на GitHub и Buy Me a Coffee. У них свои правила конфиденциальности.',
       ],
@@ -131,13 +156,13 @@ export const privacySections: readonly PrivacySection[] = [
     heading: ['Why we may do this', 'Därför får vi göra det här', 'На каком основании'],
     text: [
       [
-        'We save games to give you what you came for: replays, online duels and a leaderboard. We handle IP addresses because we have a legitimate interest in keeping the site safe. We share a score only when you ask for it. We don’t sell anything about you. Some of the companies above may handle data outside the EU.',
+        'We save games to give you what you came for: replays, online duels and a leaderboard. We handle IP addresses because we have a legitimate interest in keeping the site safe, and we count how the game is played because we have a legitimate interest in making it better. We share a score only when you ask for it. We don’t sell anything about you. Some of the companies above may handle data outside the EU.',
       ],
       [
-        'Vi sparar matcher för att ge dig det du kom för: repriser, onlinedueller och en topplista. Vi hanterar IP-adresser eftersom vi har ett berättigat intresse av att hålla sidan säker. Ett resultat delar vi bara när du ber om det. Vi säljer ingenting om dig. Några av företagen ovan kan hantera uppgifter utanför EU.',
+        'Vi sparar matcher för att ge dig det du kom för: repriser, onlinedueller och en topplista. Vi hanterar IP-adresser eftersom vi har ett berättigat intresse av att hålla sidan säker, och räknar hur spelet används eftersom vi har ett berättigat intresse av att göra det bättre. Ett resultat delar vi bara när du ber om det. Vi säljer ingenting om dig. Några av företagen ovan kan hantera uppgifter utanför EU.',
       ],
       [
-        'Игры мы сохраняем, чтобы дать вам то, за чем вы пришли: повторы, игру по сети и рейтинг. IP-адреса обрабатываем, потому что у нас есть законный интерес защищать сайт. Результат публикуем, только когда вы сами об этом просите. Мы ничего о вас не продаём. Некоторые из этих компаний могут обрабатывать данные за пределами ЕС.',
+        'Игры мы сохраняем, чтобы дать вам то, за чем вы пришли: повторы, игру по сети и рейтинг. IP-адреса обрабатываем, потому что у нас есть законный интерес защищать сайт, а считаем, как люди играют, потому что у нас есть законный интерес делать игру лучше. Результат публикуем, только когда вы сами об этом просите. Мы ничего о вас не продаём. Некоторые из этих компаний могут обрабатывать данные за пределами ЕС.',
       ],
     ],
   },

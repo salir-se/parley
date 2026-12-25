@@ -1,0 +1,133 @@
+// What we count, and above all what we don't.
+import assert from 'node:assert/strict';
+import { beforeEach, describe, test } from 'bun:test';
+
+import './support/browser';
+import { stories } from '#engine';
+import { SELLER } from '#engine/codes';
+import { SITUATION_NAMES } from '@/analytics/watch-game.config';
+import { addService, countPage, expectService, track } from '@/analytics/analytics';
+import { cleanProperties, mayCount, NO_STATISTICS } from '@/analytics/privacy';
+import { watchGame } from '@/analytics/watch-game';
+import { app, openDialog } from '@/game/app';
+import { openPlanner } from '@/game/planning';
+import { startMatch, startPuzzle, takeSeat, walkAway } from '@/game/match';
+import { Mode } from '@/game/modes';
+
+interface Sent {
+  name: string;
+  facts: Record<string, unknown>;
+}
+const sent: Sent[] = [];
+const names = (): string[] => sent.map(({ name }) => name);
+const last = (): Record<string, unknown> => sent.at(-1)?.facts ?? {};
+
+describe('before the service has loaded', () => {
+  test('events wait and keep their order, and nothing is kept when nobody counts', () => {
+    track('help_opened', { topic: 'lost' });
+    expectService();
+    countPage('game', { language: 'sv' });
+    track('help_opened', { topic: 'guide' });
+    assert.equal(names().length, 0);
+
+    addService({
+      name: 'test',
+      page: (name = '', facts = {}) => sent.push({ name: 'page ' + name, facts }),
+      track: (name, facts = {}) => sent.push({ name, facts }),
+    });
+    assert.deepEqual(sent, [
+      { name: 'page game', facts: { language: 'sv' } },
+      { name: 'help_opened', facts: { topic: 'guide' } },
+    ]);
+  });
+});
+
+describe('a match', () => {
+  watchGame();
+  beforeEach(() => {
+    sent.length = 0;
+  });
+  const start = (): void => startMatch({ mode: Mode.computer, seat: SELLER, story: 30, limit: 5 });
+
+  test('is counted once when it starts and once when it ends', () => {
+    start();
+    assert.deepEqual(names(), ['match_started']);
+    assert.equal(last()['mode'], 'computer');
+    assert.equal(last()['side'], 'seller');
+    assert.equal(last()['story'], 30);
+
+    takeSeat();
+    openPlanner();
+    walkAway();
+    app.set({ isPaused: true });
+    assert.deepEqual(names(), ['match_started', 'planner_opened', 'match_finished']);
+    assert.equal(last()['result'], 'walked_away');
+    assert.equal(last()['used_planner'], true);
+    assert.equal(last()['turns'], 1);
+  });
+
+  test('is not new when an AI model connects to it and changes its ID', () => {
+    start();
+    app.set({ game: { ...app.get().game, id: crypto.randomUUID(), model: 'x' } });
+    assert.deepEqual(names(), ['match_started']);
+  });
+
+  test('tells the puzzle apart, and help from other dialogs', () => {
+    startPuzzle();
+    assert.equal(last()['mode'], 'puzzle');
+    openDialog({ kind: 'language' });
+    openDialog({ kind: 'guide' });
+    assert.deepEqual(names(), ['match_started', 'help_opened']);
+  });
+
+  test('never says who is playing', () => {
+    start();
+    takeSeat();
+    walkAway();
+    const { game } = app.get();
+    const everything = JSON.stringify(sent);
+    const owner = localStorage.getItem('parley-owner') ?? 'no owner';
+    for (const secret of [game.id, JSON.parse(owner) as string]) {
+      assert.ok(!everything.includes(secret));
+    }
+    const allowed = ['mode', 'side', 'story', 'situation', 'level', 'rounds'];
+    allowed.push('result', 'turns', 'points', 'used_planner');
+    assert.deepEqual(Object.keys(last()).sort(), allowed.sort());
+  });
+
+  test('has a name for every situation', () => {
+    for (const [situation] of stories) {
+      assert.ok(SITUATION_NAMES[situation], String(situation));
+    }
+  });
+});
+
+describe('privacy', () => {
+  const storage = (value: string | null): { getItem: (key: string) => string | null } => ({
+    getItem: (key) => (key === NO_STATISTICS ? value : null),
+  });
+
+  test('a player can say no, here or in the browser', () => {
+    assert.equal(mayCount({ storage: storage(null), navigator: {} }), true);
+    assert.equal(mayCount({ storage: storage(null), navigator: { doNotTrack: '0' } }), true);
+    assert.equal(mayCount({ storage: storage('1'), navigator: {} }), false);
+    assert.equal(mayCount({ storage: storage(null), navigator: { doNotTrack: '1' } }), false);
+    const refused = { globalPrivacyControl: true };
+    assert.equal(mayCount({ storage: storage(null), navigator: refused }), false);
+  });
+
+  test('invitations and sign-in answers never leave with an address', () => {
+    const cleaned = cleanProperties({
+      $current_url: 'https://parley.salir.one/en?code=secret&state=x#join=ABCDEFGHJK',
+      $referrer: 'https://openrouter.ai/auth?token=secret',
+      $browser: 'Firefox',
+      turns: 4,
+    });
+    assert.deepEqual(cleaned, {
+      $current_url: 'https://parley.salir.one/en',
+      $referrer: 'https://openrouter.ai/auth',
+      $browser: 'Firefox',
+      turns: 4,
+    });
+  });
+});

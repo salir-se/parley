@@ -8,6 +8,7 @@ import { achievements, at, scoreDeal } from '#engine';
 import { BUYER, SELLER } from '#engine/codes';
 import { useT } from '#i18n';
 import type { Text } from '#i18n';
+import { track } from '@/analytics/analytics';
 import { openDialog, shownRecord } from '@/game/app';
 import {
   ALIAS_LENGTH,
@@ -351,6 +352,7 @@ export function ShareDialog({ state }: { state: AppState }): ReactElement | null
     setIsSending(true);
     try {
       const board = await shareScore(record, name, withReplay);
+      track('score_shared', { with_replay: withReplay });
       saveAlias(name);
       openDialog({ kind: 'scores', board });
     } catch {
