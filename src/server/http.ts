@@ -26,6 +26,10 @@ export const isJsonPost = (request: Request): boolean =>
 export const isSameOrigin = (request: Request): boolean =>
   request.headers.get('origin') === new URL(request.url).origin;
 
+/** A JSON request from Parley's own pages. */
+export const isOwnJsonPost = (request: Request): boolean =>
+  isJsonPost(request) && isSameOrigin(request);
+
 /** Reads a JSON object from text. Throws when it is anything else. */
 export function parseInput(text: string): Input {
   const value: unknown = JSON.parse(text);

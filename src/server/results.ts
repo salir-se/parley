@@ -1,16 +1,18 @@
 // The leaderboard. An entry can include a separate recording of public actions,
 // which its owner can take back at any time.
 import { achievements, scoreDeal } from '../engine';
-import type { LogEntry, MatchView, Outcome } from '../engine';
-import type { Database, RoomRow } from './database';
+import type { MatchView, Side } from '../engine';
+import type { Database } from './database';
 import type { Input } from './http';
-import { isIntegerBetween, isJsonPost, isSameOrigin, json, parseInput } from './http';
+import { isIntegerBetween, isOwnJsonPost, json, parseInput } from './http';
 import { findOwner, isUuid } from './identity';
+import { publicReplay } from './public-replay';
 import type { Recording } from './recording';
+import { findPlayer, findRoom } from './room-store';
+import { isSeat, ONLINE } from './sent-match';
 import { replaySubmission } from './submission';
 
 const MAX_BODY = 32_000;
-const ONLINE = 1;
 const ALIAS = /^[\p{L}\p{N} _.-]{2,22}$/u;
 
 interface ResultRow {
@@ -41,55 +43,7 @@ interface WatchRow {
 /** Thrown when a player asks for a result that belongs to someone else. */
 class NotYours extends Error {}
 
-const publicOutcome = ({
-  rate,
-  term,
-  trust,
-  risk,
-  crisis,
-  seen,
-  count,
-  over,
-}: Outcome): Outcome => ({
-  rate,
-  term,
-  trust,
-  risk,
-  crisis,
-  seen,
-  count,
-  over,
-});
-
-const publicEntry = (entry: LogEntry): LogEntry => ({
-  i: entry.i,
-  id: entry.id,
-  kind: entry.kind,
-  rx: entry.rx,
-  event: entry.event,
-  pressure: Boolean(entry.pressure),
-  ...(entry.luck === undefined ? {} : { luck: entry.luck }),
-  before: publicOutcome(entry.before),
-  after: publicOutcome(entry.after),
-});
-
-/** What everybody may watch: the moves and the public numbers, never a hand or a limit. */
-const publicReplay = (match: MatchView): object => ({
-  edition: 3,
-  ...(match.story ? { story: match.story } : {}),
-  ...(match.cards ? { cards: match.cards } : {}),
-  c: match.c,
-  limit: match.limit,
-  turn: match.turn,
-  log: match.log.map(publicEntry),
-  signed: true,
-  over: 'signed',
-  rate: match.rate,
-  term: match.term,
-  count: match.count,
-});
-
-async function watch(db: Database, id: string): Promise<Response> {
+async function showReplay(db: Database, id: string): Promise<Response> {
   const row = await db
     .prepare(
       `SELECT alias,mode,seat,points,split,badges,public_replay FROM results
@@ -104,7 +58,7 @@ async function watch(db: Database, id: string): Promise<Response> {
   return json({ record: { ...entry, publicView: true, s: parseInput(replay) } });
 }
 
-async function board(db: Database, owner: string, input: Input): Promise<Response> {
+async function listResults(db: Database, owner: string, input: Input): Promise<Response> {
   const mode = isIntegerBetween(input['mode'], 0, 5) ? input['mode'] : -1;
   const rows = await db
     .prepare(
@@ -148,17 +102,10 @@ async function findSavedGame(db: Database, owner: string, input: Input): Promise
   return game;
 }
 
-async function findRoomGame(db: Database, input: Input, seat: number): Promise<MatchView> {
+async function findRoomGame(db: Database, input: Input, seat: Side): Promise<MatchView> {
   const { code, key, matchid } = input;
-  if (typeof code !== 'string' || typeof key !== 'string' || key === '') {
-    throw new NotYours();
-  }
-
-  const row = await db
-    .prepare('SELECT * FROM rooms WHERE code=? AND expires>?')
-    .bind(code, Date.now())
-    .first<RoomRow>();
-  if (!row || key !== (seat === 0 ? row.seat0 : row.seat1)) {
+  const row = typeof code === 'string' ? await findRoom(db, code) : null;
+  if (!row || findPlayer(row, key)?.seat !== seat) {
     throw new NotYours();
   }
 
@@ -174,7 +121,7 @@ async function findMatch(
   db: Database,
   owner: string,
   input: Input,
-  seat: number,
+  seat: Side,
 ): Promise<MatchView> {
   if (input['mode'] !== ONLINE) {
     return replaySubmission(input);
@@ -182,14 +129,11 @@ async function findMatch(
   return (await findSavedGame(db, owner, input)) ?? findRoomGame(db, input, seat);
 }
 
-async function post(db: Database, owner: string, input: Input): Promise<Response> {
+async function postResult(db: Database, owner: string, input: Input): Promise<Response> {
   const { alias, mode, seat, matchid } = input;
   const name = typeof alias === 'string' ? alias.trim() : '';
   const isValid =
-    ALIAS.test(name) &&
-    isIntegerBetween(mode, 0, 5) &&
-    isIntegerBetween(seat, 0, 1) &&
-    isUuid(matchid);
+    ALIAS.test(name) && isIntegerBetween(mode, 0, 5) && isSeat(seat) && isUuid(matchid);
   if (!isValid) {
     return json({}, 400);
   }
@@ -203,7 +147,10 @@ async function post(db: Database, owner: string, input: Input): Promise<Response
   // A match has one entry. Posting again may only change the name or the public recording.
   const stored = await db
     .prepare(
-      `INSERT INTO results VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+      `INSERT INTO results(
+         id,owner,matchid,alias,scenario,mode,seat,
+         points,split,cards,badges,created,confirmed,public_replay
+       ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
        ON CONFLICT(matchid) DO UPDATE SET
          alias=excluded.alias, public_replay=excluded.public_replay
        WHERE results.owner=excluded.owner AND results.scenario=excluded.scenario
@@ -232,10 +179,23 @@ async function post(db: Database, owner: string, input: Input): Promise<Response
   return stored.meta.changes === 0 ? json({}, 409) : json({ ok: true, score: score.points });
 }
 
+async function hideReplay(db: Database, owner: string, matchid: string): Promise<Response> {
+  await db
+    .prepare('UPDATE results SET public_replay=NULL WHERE owner=? AND matchid=?')
+    .bind(owner, matchid)
+    .run();
+  return json({ ok: true });
+}
+
+async function removeResult(db: Database, owner: string, matchid: string): Promise<Response> {
+  await db.prepare('DELETE FROM results WHERE owner=? AND matchid=?').bind(owner, matchid).run();
+  return json({ ok: true });
+}
+
 async function answer(db: Database, input: Input): Promise<Response> {
   const { a: action, id, matchid } = input;
   if (action === 'watch' && isUuid(id)) {
-    return watch(db, id);
+    return showReplay(db, id);
   }
 
   const owner = await findOwner(db, input['owner']);
@@ -243,7 +203,7 @@ async function answer(db: Database, input: Input): Promise<Response> {
     return json({}, 403);
   }
   if (action === 'board') {
-    return board(db, owner, input);
+    return listResults(db, owner, input);
   }
   if (!isUuid(matchid)) {
     return json({}, 400);
@@ -251,26 +211,18 @@ async function answer(db: Database, input: Input): Promise<Response> {
 
   switch (action) {
     case 'hide':
-      await db
-        .prepare('UPDATE results SET public_replay=NULL WHERE owner=? AND matchid=?')
-        .bind(owner, matchid)
-        .run();
-      return json({ ok: true });
+      return hideReplay(db, owner, matchid);
     case 'remove':
-      await db
-        .prepare('DELETE FROM results WHERE owner=? AND matchid=?')
-        .bind(owner, matchid)
-        .run();
-      return json({ ok: true });
+      return removeResult(db, owner, matchid);
     case 'post':
-      return post(db, owner, input);
+      return postResult(db, owner, input);
     default:
       return json({}, 400);
   }
 }
 
 export async function resultsApi(request: Request, db: Database): Promise<Response> {
-  if (!isJsonPost(request) || !isSameOrigin(request)) {
+  if (!isOwnJsonPost(request)) {
     return json({}, 403);
   }
 
@@ -282,6 +234,7 @@ export async function resultsApi(request: Request, db: Database): Promise<Respon
   try {
     return await answer(db, parseInput(body));
   } catch (error) {
+    // Almost always a request that failed a check. A database error ends up here too.
     return json({}, error instanceof NotYours ? 403 : 400);
   }
 }

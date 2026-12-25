@@ -1,14 +1,15 @@
-import { achievements, cap, deals, goodWalk, limits, scoreDeal } from '../engine';
-import type { MatchView } from '../engine';
+import { achievements, cap, goodWalk, limits, scoreDeal } from '../engine';
+import type { MatchView, Side } from '../engine';
 import type { Input } from './http';
 import { isIntegerBetween, isOneOf, isRecord } from './http';
 import { isUuid } from './identity';
+import { EDITION, isSeat, isStory, PUZZLE_ROUNDS } from './sent-match';
 
 export interface Recording {
   id: string;
   date: number;
   mode: number;
-  seat: number;
+  seat: Side;
   practice: boolean;
   model: string | null;
   s: MatchView;
@@ -20,7 +21,7 @@ export interface RecordingSummary {
   id: string;
   date: number;
   mode: number;
-  seat: number;
+  seat: Side;
   c: number;
   limit: number;
   edition: number;
@@ -33,7 +34,10 @@ export interface RecordingSummary {
   badges: number;
 }
 
-const DAY = 86_400_000;
+const DAY_MS = 86_400_000;
+const MAX_TURNS = 100;
+const MAX_ROLLS = 50;
+const MAX_DEPTH = 10;
 const MODELS = ['gpt-5.4-mini', 'openrouter-free'];
 const ENDINGS = ['', 'signed', 'time', 'walk', 'trust', 'risk'];
 const FORBIDDEN_FIELDS = ['token', 'key', 'owner', 'code', 'grant', 'constructor', 'prototype'];
@@ -49,7 +53,7 @@ const MATCH_FIELDS = [
  * Anything else, such as free text or credentials, is refused.
  */
 function checkValue(value: unknown, depth: number): void {
-  if (depth > 10) {
+  if (depth > MAX_DEPTH) {
     throw new Error('depth');
   }
   if (value === null || typeof value === 'boolean' || Number.isFinite(value)) {
@@ -72,7 +76,7 @@ function checkValue(value: unknown, depth: number): void {
 
 const isMatchEntry = (entry: unknown): boolean =>
   isRecord(entry) &&
-  isOneOf(entry['i'], [0, 1]) &&
+  isSeat(entry['i']) &&
   Number.isInteger(entry['id']) &&
   isRecord(entry['before']) &&
   isRecord(entry['after']);
@@ -83,14 +87,12 @@ function checkGame(game: unknown): MatchView {
   }
 
   const { log, limit = 5 } = game;
-  const isKnownStory = isIntegerBetween(game['c'], 0, deals.length - 1);
-  // The puzzle has four rounds, which nobody can choose for a normal match.
-  const isKnownLength = isOneOf(limit, [4, ...limits]);
-  if (!isKnownStory || !isKnownLength || !Array.isArray(log) || log.length > 100) {
+  const isKnownLength = isOneOf(limit, [PUZZLE_ROUNDS, ...limits]);
+  if (!isStory(game['c']) || !isKnownLength || !Array.isArray(log) || log.length > MAX_TURNS) {
     throw new Error('state');
   }
   const isValid =
-    game['edition'] === 3 &&
+    game['edition'] === EDITION &&
     log.length > 0 &&
     log.every(isMatchEntry) &&
     Array.isArray(game['secret']) &&
@@ -110,7 +112,7 @@ function checkGame(game: unknown): MatchView {
 
 const checkRolls = (rolls: unknown): number[] =>
   Array.isArray(rolls) &&
-  rolls.length <= 50 &&
+  rolls.length <= MAX_ROLLS &&
   rolls.every((roll): roll is number => isIntegerBetween(roll, 0, 99))
     ? rolls
     : [];
@@ -122,9 +124,8 @@ export function checkRecording(input: unknown): Recording {
   }
 
   const { id, date, mode, seat, model }: Input = input;
-  const hasValidDate = isIntegerBetween(date, 0, Date.now() + DAY);
-  const hasValidSeat = isIntegerBetween(mode, 0, 3) && isIntegerBetween(seat, 0, 1);
-  if (!isUuid(id) || !hasValidDate || !hasValidSeat) {
+  const hasValidDate = isIntegerBetween(date, 0, Date.now() + DAY_MS);
+  if (!isUuid(id) || !hasValidDate || !isIntegerBetween(mode, 0, 3) || !isSeat(seat)) {
     throw new Error('record');
   }
 

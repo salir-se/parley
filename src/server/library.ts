@@ -2,14 +2,16 @@
 import type { MatchView, Side } from '../engine';
 import type { Database } from './database';
 import type { Input } from './http';
-import { isJsonPost, isSameOrigin, json, parseInput } from './http';
-import { deviceOf, findOwner, isUuid, linkedCredential, randomCode } from './identity';
+import { isOwnJsonPost, json, parseInput } from './http';
+import { deviceOf, findOwner, isCode, isUuid, linkedCredential, randomCode } from './identity';
 import { checkRecording, revisionOf, summarize } from './recording';
 import type { RecordingSummary } from './recording';
+import { EDITION, ONLINE } from './sent-match';
 
 const MAX_BODY = 160_000;
 const PAGE_SIZE = 50;
-const CODE_LIFETIME = 600_000;
+const PIN_LENGTH = 16;
+const PIN_LIFETIME_MS = 600_000;
 
 const PRIVATE = { 'Cache-Control': 'private, no-store' };
 const reply = (payload: unknown, status = 200): Response => json(payload, status, PRIVATE);
@@ -63,7 +65,7 @@ async function storeRecording(
 /** Remembers which saved game belongs to a seat in an online room. */
 export async function registerSeat(
   db: Database,
-  room: { code: string; seat: number },
+  room: { code: string; seat: Side },
   input: Input,
   now: number,
 ): Promise<void> {
@@ -94,13 +96,13 @@ export async function saveRoom(
     .all<SeatRow>();
 
   for (const { seat, owner, gameid, played } of seats.results) {
-    const recording = { id: gameid, mode: 1, seat, date: played, s: viewFor(seat) };
+    const recording = { id: gameid, mode: ONLINE, seat, date: played, s: viewFor(seat) };
     await storeRecording(db, owner, recording, true);
   }
 }
 
 async function claimLink(db: Database, pin: unknown, now: number): Promise<Response> {
-  if (typeof pin !== 'string' || !/^[A-Z2-9]{16}$/.test(pin)) {
+  if (!isCode(pin, PIN_LENGTH)) {
     return reply({}, 400);
   }
 
@@ -114,18 +116,18 @@ async function claimLink(db: Database, pin: unknown, now: number): Promise<Respo
 
   const device = crypto.randomUUID();
   await db
-    .prepare('INSERT INTO replay_devices VALUES(?,?,?)')
+    .prepare('INSERT INTO replay_devices(device,owner,created) VALUES(?,?,?)')
     .bind(device, claimed.owner, now)
     .run();
   return reply({ credential: linkedCredential(device) });
 }
 
 async function createLinkCode(db: Database, owner: string, now: number): Promise<Response> {
-  const pin = randomCode(16);
+  const pin = randomCode(PIN_LENGTH);
   await db.prepare('DELETE FROM replay_codes WHERE expires<=? OR owner=?').bind(now, owner).run();
   await db
-    .prepare('INSERT INTO replay_codes VALUES(?,?,?)')
-    .bind(pin, owner, now + CODE_LIFETIME)
+    .prepare('INSERT INTO replay_codes(pin,owner,expires) VALUES(?,?,?)')
+    .bind(pin, owner, now + PIN_LIFETIME_MS)
     .run();
   return reply({ pin });
 }
@@ -147,12 +149,11 @@ async function listGames(db: Database, owner: string, input: Input): Promise<Res
   const date = isNextPage ? Number(before) : Number.MAX_SAFE_INTEGER;
   const lastId = isNextPage ? id : '';
 
-  // One row more than a page shows whether there is another page. Edition 3 is today's game:
-  // recordings of the first version of Parley can't be played any more.
+  // One row more than a page shows whether there is another page.
   const rows = await db
     .prepare(
       `SELECT summary,verified FROM replay_library
-       WHERE owner=? AND json_extract(summary,'$.edition')=3
+       WHERE owner=? AND json_extract(summary,'$.edition')=${EDITION}
          AND (played<? OR (played=? AND gameid<?))
        ORDER BY played DESC,gameid DESC LIMIT ?`,
     )
@@ -213,7 +214,7 @@ async function answer(db: Database, input: Input): Promise<Response> {
 }
 
 export async function libraryApi(request: Request, db: Database): Promise<Response> {
-  if (!isJsonPost(request) || !isSameOrigin(request)) {
+  if (!isOwnJsonPost(request)) {
     return reply({}, 403);
   }
 
@@ -225,7 +226,7 @@ export async function libraryApi(request: Request, db: Database): Promise<Respon
   try {
     return await answer(db, parseInput(body));
   } catch {
-    // Everything that throws here is a request that failed a check.
+    // Almost always a request that failed a check. A database error ends up here too.
     return reply({}, 400);
   }
 }
