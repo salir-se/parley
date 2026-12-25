@@ -19,7 +19,7 @@ export const tricks = (state: MatchView): LogEntry[] =>
 
 /** Leaving is a good result when no price could have worked. */
 export function goodWalk(state: MatchView): boolean {
-  // Look at the ending first: the server also asks this about Classic games, which have no secrets.
+  // Look at the ending first: a publicly shared replay has no secrets to look at.
   if (state.over !== 'walk' || !state.story) {
     return false;
   }

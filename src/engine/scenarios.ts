@@ -1,7 +1,7 @@
 import { at } from './at';
-import type { ClassicState, Deal, Level, StoryRules } from './types';
+import type { Deal, Level, StoryRules } from './types';
 
-// price, target concession, preferred package, account, product, measure, baseline, pilot, annual benefit, fallback
+// price, two numbers that are no longer used, account, product, measure, baseline, pilot, annual benefit, fallback
 export const deals: readonly Deal[] = [
   [48000, 5, 0],
   [72000, 10, 3],
@@ -811,7 +811,12 @@ export function storyRules(c: number): StoryRules {
 export const canAgree = (low: number, high: number): boolean => Math.ceil(low / 5) * 5 <= high;
 export const limits = [5, 10, 20, 50];
 export const cap = (state: { limit?: number }): number => state.limit ?? 5;
-export const hurdle = (state: { limit?: number }): number =>
-  at([0, 2, 4, 10], limits.indexOf(cap(state)));
-export const pkg = (state: Pick<ClassicState, 'pending' | 'log'>): number =>
-  state.pending?.pack ?? state.log.at(-1)?.pack ?? 0;
+
+/** The list price of each story, in dollars a year. */
+export const prices = deals.map(([price]) => price);
+
+/** A random story, but not the one just played. */
+export function randomCase(exclude?: number): number {
+  const available = deals.map((_, story) => story).filter((story) => story !== exclude);
+  return at(available, Math.floor(Math.random() * available.length));
+}

@@ -11,7 +11,6 @@ function createGuide({
   lamps,
   lights4,
   atMenu,
-  classicRules,
   focusGuide,
 }) {
   let plan;
@@ -22,7 +21,6 @@ function createGuide({
   let pick;
   let played;
   let seat;
-  let classic;
   const tabs = () =>
     list(
       'The goal;Board tour;Try a turn;Plan ahead;How to win|Målet;Spelbordet;Prova ett drag;Planera;Så vinner ni|Цель;Игровой стол;Пробный ход;План;Как победить',
@@ -652,56 +650,6 @@ function createGuide({
       '</p>'
     );
   }
-  function classicPage() {
-    const hints = [
-      [
-        t('Across the top|Högst upp|Верхняя строка'),
-        t(
-          'Check the price and the rounds left. Open the case name for both goals. Case notes hold clues for the decision meeting.|Kolla priset och rundorna. Öppna fallet för att se bådas mål. Ledtrådar hjälper dig på beslutsmötet.|Проверьте цену и номер раунда. Нажмите на название, чтобы узнать обе цели. Улики помогут на решающей встрече.',
-        ),
-      ],
-      [
-        t('Conversation and chances|Samtal och chanser|Разговор и шансы'),
-        t(
-          'Read what the other player said. The bars show the chance of each result. A longer bar means it’s more likely. What if? lets you test a plan.|Läs vad den andra sa. Ju längre stapel, desto troligare resultat. Prova en plan i Tänk om?|Прочитайте слова собеседника. Чем длиннее полоска, тем вероятнее результат. В разделе «А что, если?» можно проверить план.',
-        ),
-      ],
-      [
-        t('Five cards and a button|Fem kort och en knapp|Пять карт и кнопка'),
-        t(
-          'Pick a card, read your line below it, then press Play card. The seller goes first. The buyer replies with one card. Try asking a question before offering a discount.|Välj ett kort, läs repliken under och tryck på Spela kort. Säljaren börjar och köparen svarar med ett kort. Prova en fråga före en rabatt.|Выберите карту, прочитайте реплику внизу и нажмите «Сыграть». Продавец начинает, покупатель отвечает картой. Попробуйте задать вопрос до скидки.',
-        ),
-      ],
-      [
-        label(1, 4),
-        t(
-          'Only this buyer card can lead to a signature. Build progress first. A walkout or running out of rounds without a deal means both lose.|Bara det här köparkortet kan ge avtal. Gör framsteg först. Avbrott eller slut på rundor utan avtal betyder att båda förlorar.|Только эта карта покупателя даёт шанс подписать договор. Сначала добейтесь прогресса. Если игрок ушёл или время истекло без сделки, проиграли оба.',
-        ),
-      ],
-    ];
-    return (
-      title(
-        'Classic',
-        t(
-          'You both win by signing in time. Each round is a pair of cards.|Ni vinner ihop genom att skriva på i tid. Varje runda är ett kortpar.|Подпишите вовремя, и вы оба победите. Каждый раунд — пара карт.',
-        ),
-      ) +
-      '<div class="gFinish">' +
-      hints
-        .map(
-          ([h, p], i) =>
-            '<div>' +
-            art(i === 3 ? 1 : 0, [3, 1, 0, 4][i]) +
-            '<b>' +
-            h +
-            '</b><p>' +
-            p +
-            '</p></div>',
-        )
-        .join('') +
-      '</div>'
-    );
-  }
   function render() {
     const nav = tabs()
       .map((name, k) => choose('Page', k, '<i>' + (k + 1) + '</i>' + name, '', page === k))
@@ -719,31 +667,20 @@ function createGuide({
     );
     const prev =
       page > 0 ? choose('Page', page - 1, t('← Back|← Tillbaka|← Назад'), 'secondary') : '';
-    const content = classic
-      ? classicPage()
-      : '<div class="gNav">' +
-        nav +
-        '</div>' +
-        [goalPage, tour, trial, planPage, finishPage][page]();
-    const foot = classic
-      ? btn(
-          'lessonClassic',
-          'Classic · ' + t('Detailed rules|Detaljerade regler|Подробные правила'),
-          'gold',
-        ) + btn('dismiss', t('Back to game|Till spelet|Вернуться в игру'), 'primary')
-      : book + '<div>' + prev + next + '</div>';
+    const content =
+      '<div class="gNav">' + nav + '</div>' + [goalPage, tour, trial, planPage, finishPage][page]();
+    const foot = book + '<div>' + prev + next + '</div>';
     box(
       howLabel(),
       '<div class="gGuide">' + content + '<div class="gFoot">' + foot + '</div></div>',
     );
   }
-  function open(isClassic = false, role = 0) {
+  function open(role = 0) {
     page = spot = 0;
     bid = rx = pick = -1;
     plan = -1;
     played = false;
     seat = role === 1 ? 1 : 0;
-    classic = isClassic;
     render();
   }
   function handle(a, n) {
@@ -780,9 +717,6 @@ function createGuide({
           played = true;
         }
         break;
-      case 'lessonClassic':
-        classicRules();
-        return;
       case 'lessonBook':
         box(
           t('Player guide|Spelguide|Правила игры'),

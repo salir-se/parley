@@ -11,4 +11,7 @@ export function at<T>(list: readonly T[], index: number): T {
 
 export const otherSide = (side: Side): Side => (side === 0 ? 1 : 0);
 
+export const clamp = (value: number, low: number, high: number): number =>
+  Math.max(low, Math.min(value, high));
+
 export const SIDES = [0, 1] as const;

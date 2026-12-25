@@ -11,7 +11,7 @@ export type Reaction = -1 | 0 | 1 | 2;
 export type Level = 0 | 1 | 2;
 
 /**
- * price, target concession, preferred package, then for newer stories: account, product,
+ * price, two numbers that are no longer used, then for most stories: account, product,
  * measure, baseline, pilot result, annual benefit, fallback. Texts hold EN|SV|RU.
  */
 export type Deal =
@@ -203,43 +203,4 @@ export interface PlanNode {
   /** Average points when the talk is played on to the end. */
   v: number;
   share?: number;
-}
-
-/** A turn of the Classic game. Seller fields come first, the buyer's answer completes it. */
-export interface ClassicPending {
-  m: number;
-  d: number;
-  pack: number;
-  sv: number;
-  sd?: number;
-  pitch?: number;
-  answer?: number;
-  bonus?: number;
-}
-
-export interface ClassicTurn extends ClassicPending {
-  b: number;
-  bv: number;
-  bd: number;
-  /** 0 signed, 1 progress, 2 stalled, 3 lost. */
-  o: number;
-  hints: number[];
-  forced?: boolean;
-}
-
-export interface ClassicState {
-  c: number;
-  limit: number;
-  meeting: number;
-  variant: number;
-  log: ClassicTurn[];
-  pending: ClassicPending | null;
-  opening?: Pair<number[]>;
-}
-
-export interface PlannedStep {
-  m: number;
-  b: number;
-  d: number;
-  pack: number;
 }

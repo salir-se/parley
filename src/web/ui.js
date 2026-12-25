@@ -73,16 +73,13 @@
   const all = [0, 1, 2, 3, 4];
   const results = all.slice(0, 4);
   const roleName = (i) => (i ? 'Maya Chen' : 'Alex Reed');
-  const pp = () => t('pp|procentenheter|п. п.');
   const rnd = () => t('Round|Runda|Раунд');
   const empty = () => ({
     id: crypto.randomUUID(),
     date: Date.now(),
     mode: 0,
     seat: 0,
-    s: initial(),
-    rolls: Array.from({ length: 50 }, () => roll()),
-    aiRolls: Array.from({ length: 50 }, () => roll()),
+    s: null,
   });
   const read = (k, f) => {
     try {
@@ -95,19 +92,18 @@
   const deviceScope = deviceToken ? 'linked-' + deviceToken.slice(7, 22) + '-' : '';
   const activeSession = deviceScope + 'parley-game';
   const recordPrefix = deviceScope + 'parley-match-';
-  const savedMatch = JSON.parse(sessionStorage.getItem(activeSession) || 'null');
+  // A tab can still hold a match of the first version of Parley, which is gone.
+  const lastSession = JSON.parse(sessionStorage.getItem(activeSession) || 'null');
+  const savedMatch = lastSession?.s?.edition === 3 ? lastSession : null;
   let hasMatch = !!savedMatch;
   let menu = !(hasMatch && location.hash === '#play');
   let game = savedMatch || {
     ...empty(),
     s: mission(randomCase(Number(localStorage.getItem('parley-last') ?? -1)), 10),
   };
-  let pack = pkg(game.s);
   let tabLimit = cap(game.s);
   let randomMode = true;
   let map = false;
-  let selection = 0;
-  let cut = nextCut(game.s);
   let tabMode = game.mode;
   let tabSeat = game.seat;
   let tabCase = game.s.c;
@@ -119,7 +115,6 @@
   let storeError = false;
   let speed = 1;
   let paused = false;
-  const selectedCell = 0;
   let invite = location.hash.match(/^#join=([A-Z2-9]{10})$/)?.[1] || '';
   window.addEventListener('hashchange', () => {
     const j = location.hash.match(/^#join=([A-Z2-9]{10})$/)?.[1];
@@ -127,23 +122,11 @@
       invite = j;
       box(modeName(1), joinForm());
     } else if (!j) {
-      academy = location.hash === '#cards';
-      if (!academy) {
-        menu = location.hash !== '#play' || !hasMatch;
-        playback = null;
-      }
+      menu = location.hash !== '#play' || !hasMatch;
+      playback = null;
       draw();
     }
   });
-  const live = () => game.s;
-  const currentSide = () => Number(!!live().pending);
-  const change = (v) => {
-    game.s = v;
-    pack = pkg(v);
-    selection = 0;
-    cut = nextCut(v);
-    save();
-  };
   function save() {
     if (!hasMatch) {
       return;
@@ -166,7 +149,7 @@
       storeError = true;
     }
     try {
-      if (game.s.log.length || game.s.pending) {
+      if (game.s.log.length) {
         const archive = {
           practice: game.practice,
           model: game.model,
@@ -175,8 +158,6 @@
           mode: game.mode,
           seat: game.seat,
           s: game.s,
-          rolls: game.rolls,
-          aiRolls: game.aiRolls,
         };
         queueGame(archive);
         localStorage.setItem(recordPrefix + game.id, JSON.stringify(archive));
@@ -190,191 +171,16 @@
   const buyerSide = () => t('Buyer’s hand|Köparens kort|Карты покупателя');
   const matchLabel = () => t('Past games|Tidigare spel|Прошлые игры');
   const modes = () => t('New game|Nytt spel|Новая игра');
-  const coach = () => t('Coach hint|Tips|Подсказка');
-  const terms = () => t('Adjust offer|Ändra bud|Изменить цену');
-  const mark = () => t('Play card|Spela kort|Сыграть');
-  function noteRows(s) {
-    return (
-      s.log
-        .map((e, i) =>
-          (e.hints || [])
-            .map(
-              (n) =>
-                '<article><b>' +
-                rnd() +
-                ' ' +
-                (i + 1) +
-                ' · ' +
-                label(1, e.b) +
-                '</b><p>“' +
-                hint(s, n) +
-                '”</p></article>',
-            )
-            .join(''),
-        )
-        .join('') ||
-      '<p>' +
-        t(
-          'Ask about priorities, costs or evidence to uncover clues.|Fråga om behov, kostnad eller bevis för att få ledtrådar.|Спросите о потребностях, затратах или доказательствах, чтобы найти улики.',
-        ) +
-        '</p>'
-    );
-  }
-  function judgmentText(e, detail = false) {
-    if (!e?.bonus) {
-      return '';
-    }
-    return (
-      '<b>' +
-      meetingTitle() +
-      ' · ' +
-      plus(e.bonus) +
-      ' ' +
-      pp() +
-      '</b><p>' +
-      pitches(e.pitch) +
-      '</p>' +
-      (detail && e.pitch !== e.answer
-        ? '<p>' +
-          t('Strongest response|Starkaste svar|Лучший ответ') +
-          ' · ' +
-          pitches(e.answer) +
-          '</p>'
-        : '')
-    );
-  }
-  function notebook(s) {
-    const decision = s.pending?.bonus ? s.pending : s.log.find((e) => e.bonus);
-    box(
-      notesTitle(),
-      '<p>' +
-        meetingTitle() +
-        ' · ' +
-        rnd() +
-        ' ' +
-        s.meeting +
-        '</p>' +
-        noteRows(s) +
-        judgmentText(decision, true) +
-        '<p>' +
-        t(
-          'Identify who decides and whether speed or risk matters most. A complete match adds 20 points to progress or approval before caps. A partial match costs 6 and a miss costs 18.|Identifiera beslutsfattaren och om tid eller risk är viktigast. Rätt svar ger 20 poäng till framsteg eller avtal före begränsningar. Delvis rätt kostar 6 och fel 18.|Определите, кто принимает решение и что важнее — скорость или риск. Точное совпадение даёт 20 пунктов к прогрессу или одобрению до ограничений. Частичное совпадение отнимает 6, промах — 18.',
-        ) +
-        '</p>',
-    );
-  }
-  function pitchBox(s) {
-    box(
-      meetingTitle(),
-      noteRows(s) +
-        '<h3>' +
-        t(
-          'Which argument will you lead with?|Vilket argument börjar du med?|С какого аргумента начнёте?',
-        ) +
-        '</h3><p>' +
-        t(
-          'Choose once to play your card. This affects the rest of the deal.|Välj ett argument för att spela kortet. Valet påverkar resten av affären.|Выберите аргумент, чтобы сыграть карту. Решение повлияет на оставшиеся раунды.',
-        ) +
-        '</p>' +
-        results.map((j) => btn('pitch', pitches(j), 'option', num(j))).join(''),
-    );
-  }
-  function reveal(s, e) {
-    return (
-      (e?.hints || [])
-        .map((n) => '<div class="clue">' + I('chat', 16) + ' “' + hint(s, n) + '”</div>')
-        .join('') + judgmentText(e)
-    );
-  }
-  const pairText = (s, m, b, d, offer = pkg(s)) => {
-    const a = pairing(s, m, b, d, offer);
-    const key = outcome(b === 4 ? 0 : 1);
-    if (a.locked && s.log.length + 1 < s.meeting) {
-      return meetingTitle() + ' · ' + rnd() + ' ' + s.meeting;
-    }
-    if (a.locked) {
-      return (
-        t(
-          'Approval needs more progress.|Godkännande kräver fler framsteg.|Для согласования нужен прогресс.',
-        ) +
-        ' ' +
-        flags(s).wins +
-        ' / ' +
-        hurdle(s)
-      );
-    }
-    return (
-      '<b>' +
-      label(0, m) +
-      ' × ' +
-      label(1, b) +
-      '</b><br>' +
-      key +
-      ' · ' +
-      t('pair|kortpar|пара') +
-      ' ' +
-      plus(a.boost) +
-      ' ' +
-      pp() +
-      ' · ' +
-      t('context|läge|контекст') +
-      ' ' +
-      plus(a.context) +
-      ' ' +
-      pp() +
-      (b === 4 ? ' · ' + t('discount|rabatt|скидка') + ' +' + a.d + ' ' + pp() : '') +
-      (lang === 2 ? ' ' : '. ') +
-      (a.pressure
-        ? t(
-            'Early closing raises exit risk.|Tidigt avslut ökar avbrottsrisken.|Раннее закрытие повышает риск отказа. ',
-          )
-        : effect(1, b)) +
-      (a.repeat
-        ? ' ' +
-          t(
-            'Repeated cards cost momentum.|Upprepning bromsar samtalet.|Повторные ходы снижают шансы.',
-          )
-        : '')
-    );
-  };
-  const roundResult = (s, e) =>
-    e.o === 0
-      ? t(
-          'Finance approved the contract.|Ekonomichefen godkände avtalet.|Финансовый директор согласовал договор.',
-        )
-      : e.o === 1
-        ? t(
-            'The teams have agreed on a next step. Future approval is easier.|Parterna har enats om nästa steg. Det underlättar ett kommande beslut.|Стороны согласовали следующий шаг. Получить одобрение станет проще.',
-          )
-        : e.o === 2
-          ? t(
-              'No agreement yet. A round has passed without progress.|Ingen enighet. En runda har gått utan framsteg.|Договориться не удалось. Раунд прошёл без продвижения.',
-            )
-          : t(
-              'The buyer has ended negotiations.|Köparen avbröt förhandlingen.|Покупатель прекратил переговоры.',
-            );
-  function top(s, round) {
-    const mode = playback ? playback.record.mode : game.mode;
-    return `<div class="context flex">${caseButton(s.c)}
- <div class="round flex"><span>${rnd()} <b>${round}</b> / ${cap(s)}</span><div class="pips flex">${cap(s) > 5 ? t('Progress|Framsteg|Прогресс') + ' ' + flags(s).wins + '/' + hurdle(s) : all.map((i) => '<i class="' + (i < round - 1 ? 'done' : i === round - 1 ? 'now' : '') + '"></i>').join('')}</div></div>
- ${btn('brief', '<span>' + t('Annual offer|Årspris|Цена за год') + '</span><b>' + money(price(s, s.pending?.d ?? discount(s))) + '</b>', 'price')}</div>
- <div class="session flex line">${btn('setup', I('slider', 17) + modeName(mode) + I('down', 15), 'gold')}
- ${s.meeting ? btn('notes', I('chat', 16) + notesTitle() + ' ' + clues(s).length + '/2 · ' + rnd() + ' ' + s.meeting, 'gold notes') : ''}
- ${game.mode === 1 && !playback ? btn('room', game.code + ' ' + I('info', 16), 'gold') : watching() ? btn('brief', I('case', 17) + t('Deal brief|Affärsmål|Цели сторон'), 'gold') : btn('academy', I('cards', 17) + academyTitle(), 'gold')}
- </div>`;
-  }
   const mainLabel = () => t('Main menu|Huvudmeny|Главное меню');
   const howLabel = () => t('How to play|Så spelar du|Как играть');
   const atMenu = () => menu && !playback;
   function enterGame() {
     menu = false;
-    academy = false;
     hasMatch = true;
     history.replaceState(null, '', location.pathname + '#play');
   }
   function goHome() {
     menu = true;
-    academy = false;
     playback = null;
     map = false;
     history.replaceState(null, '', location.pathname);
@@ -382,7 +188,7 @@
     window.scrollTo(0, 0);
   }
   function homeScreen() {
-    const resume = hasMatch && !(game.s.edition ? game.s.over : end(game.s));
+    const resume = hasMatch && !game.s.over;
     const hand = [2, 1, 3, 4, 0]
       .map((j, k) => {
         const pos = k - 2;
@@ -509,14 +315,9 @@
       return;
     }
     $('.switch').innerHTML =
-      btn(
-        'board',
-        I('board') + t('Game board|Spelbord|Игровой стол'),
-        '',
-        pressed(!map && !academy),
-      ) +
-      (watching() || academy
-        ? btn('academy', I('cards') + academyTitle(), '', pressed(academy))
+      btn('board', I('board') + t('Game board|Spelbord|Игровой стол'), '', pressed(!map)) +
+      (watching()
+        ? btn('academy', I('cards') + academyTitle())
         : btn('map', I('map') + t('What if?|Tänk om?|А что, если?'), '', pressed(map)));
     $('.tools').innerHTML =
       btn(
@@ -539,9 +340,6 @@
         'language',
         'aria-label="' + ['EN', 'SV', 'RU'][lang] + ': English · Svenska · Русский"',
       );
-  }
-  function odds(p, base, title, action = 'compare') {
-    return `<aside><div class="flex line"><h2>${title}${btn('rules', I('info', 16), 'mini', 'aria-label="' + t('Rules|Regler|Правила') + '"')}</h2>${action ? btn(action, t('Compare|Jämför|Сравнить'), 'caption') : ''}</div>${p.map((v, i) => `<div class="stat o${i}"><span>${outcome(i)}</span><div class="track"><div style="width:${v}%"></div></div><b>${v}%</b><small>${base ? plus(v - base[i]) : ''}</small></div>`).join('')}</aside>`;
   }
   // AVIF pictures are smaller. Browsers that can't choose between formats get WebP.
   const picture =
@@ -596,673 +394,9 @@
       }
     }
   }
-  function card(i, j, d, active = false, a = 'card', offer = pack) {
-    return btn(
-      a,
-      art(i, j) +
-        '<div class="paper"><div class="suit">' +
-        suit(i, j) +
-        '</div><strong>' +
-        label(i, j) +
-        '</strong><span>' +
-        ability(i, j, d, offer) +
-        '</span></div>' +
-        (active ? '<div class="tick">' + I('check', 16) + '</div>' : ''),
-      'card suit' + j,
-      num(j) + ' ' + pressed(active),
-    );
-  }
-  function quote(s) {
-    const last = s.log.at(-1);
-    const e = s.pending || last;
-    return !e
-      ? openLine(s.c)
-      : s.pending
-        ? say(s, 0, e.m, e.d, e.pack)
-        : say(
-            { ...rewind(s, s.log.length - 1), pending: { m: e.m, d: e.d, pack: e.pack } },
-            1,
-            e.b,
-            e.d,
-          );
-  }
-  function player(s) {
-    const i = s.pending ? 0 : 1;
-    const l = s.log.at(-1);
-    return (
-      '<div class="buyer flex"><div class="portrait">' +
-      art(i, 5) +
-      '</div><div class="says"><div class="identity"><b>' +
-      roleName(i) +
-      '</b><span>' +
-      side(i) +
-      '</span></div><blockquote>“' +
-      quote(s) +
-      '”</blockquote><div class="tag">' +
-      I('cards', 16) +
-      (s.pending
-        ? label(0, s.pending.m)
-        : l
-          ? label(1, l.b) + ' · ' + outcome(l.o)
-          : t('Opening objection|Invändning|Возражение')) +
-      '</div></div></div>'
-    );
-  }
-  function prob(s, j) {
-    return s.pending
-      ? pairing(s, s.pending.m, j, s.pending.d).p
-      : forecast(s, j, cut, j === 3 ? pack : pkg(s));
-  }
-  let horizon = Math.max(1, Math.min(5, Number(localStorage.getItem('parley-depth')) || 5));
-  let plan = null;
-  let focusRow = 0;
-  let baseline = null;
-  let meetingPlan = 'evidence';
-  const pc = (v) => Math.round(100 * v) + (lang === 1 ? ' %' : '%');
-  const stepsLeft = (s) => Math.min(cap(s) - s.log.length, 5);
-  function seedPlan(s) {
-    const round = s.log.length + 1;
-    const ready = flags(s);
-    const i = s.pending ? 1 : 0;
-    const script = [
-      ...(!ready.known ? [0] : []),
-      ...(!ready.proof ? [2] : []),
-      ...(!ready.value ? [1] : []),
-      3,
-      4,
-    ];
-    const list = all.slice(0, stepsLeft(s)).map((k) => {
-      const m = round + k === cap(s) ? 4 : (script[k] ?? 4);
-      return {
-        m,
-        b: -1,
-        d: Math.max(goals[s.c], discount(s.pending ? { log: [s.pending] } : s)),
-        pack: deals[s.c][2],
-      };
-    });
-    if (i) {
-      list[0] = { m: s.pending.m, b: selection, d: s.pending.d, pack: s.pending.pack };
-    } else {
-      Object.assign(list[0], { m: selection, d: cut, pack });
-    }
-    return list;
-  }
-  function syncPlan(s) {
-    if (!plan || plan.s !== s) {
-      plan = { s, steps: seedPlan(s) };
-      focusRow = 0;
-      baseline = null;
-      meetingPlan = 'evidence';
-    }
-    if (s.pending) {
-      plan.steps[0].b = selection;
-    } else {
-      Object.assign(plan.steps[0], { m: selection, d: cut, pack });
-    }
-    for (
-      let i = 1, d = plan.steps[0].m === 3 ? plan.steps[0].d : discount(s);
-      i < plan.steps.length;
-      i++
-    ) {
-      const a = plan.steps[i];
-      a.d = Math.max(a.d, d);
-      if (a.m === 3) {
-        d = a.d;
-      }
-    }
-  }
-  function planPicker(key, choices, v, aria, disabled = false) {
-    return (
-      '<select aria-label="' +
-      aria +
-      '" data-planner="' +
-      key +
-      '" ' +
-      (disabled ? 'disabled' : '') +
-      '>' +
-      choices
-        .map(
-          ([value, name]) =>
-            '<option value="' +
-            value +
-            '" ' +
-            (value === v ? 'selected' : '') +
-            '>' +
-            name +
-            '</option>',
-        )
-        .join('') +
-      '</select>'
-    );
-  }
-  const mixed = () => t('All replies|Alla svar|Все ответы');
-  const movesLabel = () => t('Rounds ahead|Rundor framåt|Раундов вперёд');
-  const signedBy = () => t('Signed by then|Avtal hittills|Шанс сделки');
-  const active = () => t('Still open|Pågår|В игре');
-  const walk = () => t('Walked away|Avbrutet|Отказ');
-  const timed = () => t('Timed out|Tiden ute|Время вышло');
-  function depthNav(s) {
-    const max = stepsLeft(s);
-    return (
-      '<div class="depth flex line"><div class="flex"><b>' +
-      movesLabel() +
-      '</b><div class="flex">' +
-      all
-        .map((k) =>
-          btn(
-            'depth',
-            k + 1,
-            '',
-            num(k + 1) +
-              ' ' +
-              pressed(k + 1 === Math.min(max, horizon)) +
-              (k >= max ? ' disabled' : ''),
-          ),
-        )
-        .join('') +
-      '</div></div>' +
-      btn('planGuide', I('info', 17) + t('Forecast rules|Prognosregler|Как считаем'), 'gold') +
-      '</div>'
-    );
-  }
-  function planner(s) {
-    syncPlan(s);
-    const n = Math.min(stepsLeft(s), horizon);
-    if (n === 1) {
-      return depthNav(s) + graph(s, currentSide(), prob(s, selection));
-    }
-    focusRow = Math.min(n - 1, focusRow);
-    const slots = plan.steps.slice(0, n);
-    const report = planAhead(s, slots, meetingPlan);
-    const endRow = report.at(-1);
-    const compare = baseline && planAhead(s, baseline.steps.slice(0, n), baseline.method).at(-1);
-    const at = focusRow;
-    const row = report[at];
-    const step = slots[at];
-    const liveMove = at === 0;
-    const delta = compare ? Math.round((endRow.closed - compare.closed) * 1000) / 10 : null;
-    const before =
-      slots
-        .slice(0, at)
-        .filter((a) => a.m === 3)
-        .at(-1)?.d ?? discount(s);
-    const can = !(liveMove && s.pending);
-    const seller = planPicker(
-      'seller',
-      all.map((j) => [j, label(0, j)]),
-      step.m,
-      side(0),
-      !can,
-    );
-    const buyer = planPicker(
-      'buyer',
-      [...(!can ? [] : [[-1, mixed()]]), ...all.map((j) => [j, label(1, j)])],
-      step.b,
-      side(1),
-    );
-    const trade =
-      step.m === 3
-        ? '<div class="dealField">' +
-          planPicker(
-            'discount',
-            [5, 10, 15].filter((v) => v >= before).map((v) => [v, v + '% · ' + money(price(s, v))]),
-            step.d,
-            terms(),
-            !can,
-          ) +
-          planPicker(
-            'pack',
-            Array.from({ length: 10 }, (_, i) => [i, packName(i)]),
-            step.pack,
-            terms(),
-            !can,
-          ) +
-          '</div>'
-        : '';
-    const meet = s.meeting > s.log.length && s.meeting <= s.log.length + n;
-    const selector = meet
-      ? '<label>' +
-        meetingTitle() +
-        ' · ' +
-        rnd() +
-        ' ' +
-        s.meeting +
-        planPicker(
-          'meeting',
-          [
-            ['evidence', t('Use clues|Använd ledtrådar|По уликам')],
-            ['full', t('Full match|Full träff|Точно')],
-            ['partial', t('Partial match|Delvis rätt|Частично')],
-            ['miss', t('Miss|Fel svar|Промах')],
-          ],
-          meetingPlan,
-          meetingTitle(),
-        ) +
-        '</label>'
-      : '';
-    const stats = [
-      [signedBy(), pc(endRow.closed), 'o0'],
-      [active(), pc(endRow.open), 'o2'],
-      [walk(), pc(endRow.lost), 'o3'],
-      [timed(), pc(endRow.expired), 'o1'],
-      [
-        t('Expected annual revenue|Förväntad årsintäkt|Ожидаемая выручка'),
-        money(Math.round(endRow.value)),
-        '',
-      ],
-    ];
-    return (
-      depthNav(s) +
-      `
- <section class="planpane">
- <div class="planhead flex line"><h2>${t('Deal path|Affärsplan|План сделки')} · ${rnd()} ${s.log.length + 1}–${s.log.length + n}</h2><div class="flex">
- ${btn('pin', baseline ? t('Clear comparison|Rensa jämförelse|Убрать сравнение') : t('Pin forecast|Spara prognos|Сравнить с текущим'), 'gold')}
- ${btn('resetplan', I('restart', 17), 'mini', 'aria-label="' + t('Reset plan|Återställ plan|Сбросить план') + '"')}</div></div>
- <div class="planstats">${stats.map(([a, v, c]) => '<div class="' + c + '"><small>' + a + '</small><strong>' + v + '</strong></div>').join('')}</div>
- ${compare ? '<div class="pinned">' + t('Pinned|Sparad|Базовый прогноз') + ' · ' + pc(compare.closed) + ' · ' + t('Change|Ändring|Изменение') + ' ' + plus(delta) + ' ' + pp() + ' · ' + money(Math.round(endRow.value - compare.value)) + '</div>' : ''}
- <div class="route" style="--count:${n}">${slots
-   .map((a, k) =>
-     btn(
-       'route',
-       '<div class="flex line"><small>' +
-         rnd() +
-         ' ' +
-         (s.log.length + k + 1) +
-         '</small>' +
-         (s.meeting === s.log.length + k + 1 ? I('star', 15) : '') +
-         '</div>' +
-         '<div class="moveTile">' +
-         art(0, a.m) +
-         '<span>' +
-         label(0, a.m) +
-         (a.m === 3 ? ' · ' + a.d + '%' : '') +
-         '</span></div>' +
-         '<div class="moveTile">' +
-         (a.b === -1 ? '<div class="mix">' + I('cards') + '</div>' : art(1, a.b)) +
-         '<span>' +
-         (a.b === -1 ? mixed() : label(1, a.b)) +
-         '</span></div>' +
-         '<div class="plot">' +
-         ['closed', 'open', 'expired', 'lost']
-           .map(
-             (key, j) =>
-               '<i class="o' +
-               [0, 2, 1, 3][j] +
-               '" style="width:' +
-               100 * report[k][key] +
-               '%"></i>',
-           )
-           .join('') +
-         '</div><div class="flex line bottom"><small>' +
-         signedBy() +
-         '</small><b>' +
-         pc(report[k].closed) +
-         '</b></div>',
-       'stepTile',
-       num(k) + ' ' + pressed(k === at),
-     ),
-   )
-   .join('')}</div>
- <div class="editPath"><b>${rnd()} ${s.log.length + at + 1}</b><label>${side(0)}${seller}</label><label>${side(1)}${buyer}</label>${selector}</div>
- ${trade}
- <div class="planhelp">${t('Chance of reaching this round|Chans att nå rundan|Вероятность дойти до раунда')} <b>${pc(row.reach)}</b> · ${t('New signatures|Nya avtal|Прирост шанса сделки')} <b>+${(row.gain * 100).toFixed(1)} ${pp()}</b> · ${t('Progress this round|Framsteg i rundan|Прогресс в раунде')} <b>${pc(row.progress)}</b></div>
- <p class="planhelp">${t('Select a round to edit. Only the current card below is played. Future replies are assumptions.|Välj en runda att ändra. Bara kortet nedan spelas. Framtida svar är antaganden.|Выберите раунд для изменения. Разыгрывается только текущая карта ниже. Будущие ответы — предположения.')}</p>
- </section>`
-    );
-  }
-  function guidePlan() {
-    box(
-      movesLabel(),
-      '<p>' +
-        t(
-          'Each round pairs one seller card with a buyer reply. All replies uses the simulated buyer strategy. A specific reply assumes the buyer chooses it whenever the round is reached.|Varje runda parar säljarens kort med köparens svar. Alla svar vägs med köparens strategi. Ett valt svar antas varje gång rundan nås.|Раунд состоит из карты продавца и ответа покупателя. Все ответы взвешены по стратегии покупателя. Указанный ответ считается заданным при достижении раунда.',
-        ) +
-        '</p><p>' +
-        t(
-          'Signing or leaving stops that branch. Open deals expire at the round limit. Expected revenue is the sum of each signed price times its probability. Unfinished deals count as zero.|Avtal eller avbrott avslutar grenen. Vid sista rundan löper öppna affärer ut. Förväntad intäkt viktar varje avtal efter sannolikhet. Öppna affärer ger noll.|Подпись или отказ завершают ветку. После последнего раунда время истекает. Ожидаемая выручка учитывает цену и вероятность каждой сделки. Открытые сделки дают ноль.',
-        ) +
-        '</p><p>' +
-        t(
-          'Use clues assumes correct use of each revealed clue and a 50% guess for each unknown one. Pin the forecast to compare changes at the same depth. These estimates run locally and use no API credits.|Ledtrådar antas tolkas rätt. Varje okänd ledtråd ger 50 % chans att gissa rätt. Spara prognosen för jämförelse på samma djup. Beräkningen är lokal utan API-kostnad.|Считаем, что найденные улики поняты верно, а неизвестные угаданы с вероятностью 50%. Закрепите прогноз для сравнения на той же глубине. Расчёт локальный, без затрат API.',
-        ) +
-        '</p>',
-    );
-  }
-  document.addEventListener('change', (ev) => {
-    const key = ev.target.dataset.planner;
-    if (!key || !plan) {
-      return;
-    }
-    const step = plan.steps[focusRow];
-    const v = Number(ev.target.value);
-    if (key === 'meeting') {
-      meetingPlan = ev.target.value;
-    } else {
-      step[{ seller: 'm', buyer: 'b', discount: 'd', pack: 'pack' }[key]] = v;
-    }
-    if (!focusRow) {
-      if (game.s.pending) {
-        selection = step.b;
-      } else {
-        selection = step.m;
-        cut = step.d;
-        pack = step.pack;
-      }
-    }
-    draw('[data-planner="' + key + '"]');
-  });
 
-  function graph(s, i, p) {
-    const rows = [10, 30, 50, 70, 90];
-    const ry = [12.5, 37.5, 62.5, 87.5];
-    const canForce = game.mode === 0 && i;
-    return `<div class="graphhead flex"><div class="flex">${art(1 - i, 5)}<div><div class="kicker">${side(1 - i)}</div>“${quote(s)}”</div></div>${btn('coach', I('coach') + coach(), 'gold')}</div>
- <div class="graph"><div class="moves">${all.map((j) => btn('card', art(i, j) + '<b>' + label(i, j) + '</b>', 'node', num(j) + ' ' + pressed(j === selection))).join('')}</div><div class="links"><svg viewBox="0 0 100 100" preserveAspectRatio="none">
- ${rows.map((y, j) => `<path class="${j === selection ? 'active' : ''}" d="M0 ${y} C 24 ${y} 26 50 50 50"/>`).join('')}
- ${ry.map((y, j) => `<path class="o${j}" style="stroke-width:${p[j] ? 1 + p[j] / 12 : 0}" d="M50 50 C 75 50 73 ${y} 100 ${y}"/>`).join('')}</svg>
- <div class="hub">${I('star', 21)}</div></div><div class="responses">${p.map((v, j) => btn(canForce && v ? 'branch' : 'compare', '<div class="flex"><b>' + outcome(j) + '</b><strong>' + v + '%</strong></div><div class="short">' + roundResult(s, { o: j }) + '</div>', 'node o' + j, num(j))).join('')}</div></div>
- <div class="graphnote">${canForce ? t('Choose an outcome to explore a branch, or play to draw normally.|Välj ett utfall för att testa det eller spela som vanligt.|Выберите исход для проверки ветки или сыграйте как обычно.') : i ? t('Odds for these two cards.|Sannolikheter för kortparet.|Шансы для этой пары карт.') : t('Forecast across five possible buyer replies. Select an outcome to compare.|Prognos för fem möjliga svar. Välj ett utfall för att jämföra.|Прогноз по пяти возможным ответам покупателя. Нажмите на исход для сравнения.')}</div>`;
-  }
-  function table(s) {
-    const i = currentSide();
-    const p = prob(s, selection);
-    const base = i ? forecast(s, s.pending.m, s.pending.d) : null;
-    const opening = !s.log.length;
-    const hand = map
-      ? planner(s)
-      : `${opening ? disposition(s, i) : ''}<div class="tabletop">${opening ? '<div class="openingNote"><h2>' + t('Your goal|Ditt mål|Ваша цель') + '</h2>' + t('Agree on a yearly price of |Enas om ett årspris på |Согласуйте цену за год ') + (i ? '≤ ' : '≥ ') + money(price(s, goals[s.c])) + ' · ' + t('Get approval before the deadline.|Få ett godkännande före tidsfristen.|Получите согласование в срок.') + '</div>' : player(s)}${odds(p, base, i ? t('Pair odds|Kortparets odds|Шансы пары') : t('Forecast|Prognos|Прогноз'))}</div>
- <div class="handhead flex"><h2>${I('cards', 21)} ${i ? buyerSide() : sellerSide()}</h2><div class="rule"></div>${btn('coach', I('coach', 18) + coach(), 'gold')}</div>
- <div class="hand">${all.map((j) => card(i, j, cut, selection === j)).join('')}</div>`;
-    const note = i
-      ? pairText(s, s.pending.m, selection, s.pending.d)
-      : selection === 3
-        ? lens(0, 3, s.c)
-        : effect(0, selection);
-    return (
-      hand +
-      `<section class="tray flex"><div class="reply"><div class="kicker">${side(i)} · ${label(i, selection)} ${!i && selection === 3 ? btn('terms', I('slider', 16) + terms(), 'gold') : ''}</div>
- “${say(s, i, selection, i ? s.pending.d : selection === 3 ? cut : discount(s), pack)}”</div>${btn('play', I('play', 16) + (meetingNow(s) ? meetingTitle() : mark()), 'primary', busy ? 'disabled' : '')}</section>
- <div class="note">${note}</div>`
-    );
-  }
-  function historyLine(s, e, k) {
-    const pre = rewind(s, k);
-    const p = pairing({ ...pre, pending: e }, e.m, e.b, e.d, e.pack).p;
-    return (
-      '<article><b>' +
-      rnd() +
-      ' ' +
-      (k + 1) +
-      ' · ' +
-      outcome(e.o) +
-      ' (' +
-      p[e.o] +
-      '%)' +
-      (e.forced ? ' · ' + t('Chosen branch|Vald gren|Выбранная ветка') : '') +
-      '</b><p>' +
-      label(0, e.m) +
-      ' · ' +
-      label(1, e.b) +
-      ' · ' +
-      money(price(s, e.d)) +
-      '</p>' +
-      btn('seek', t('Watch|Visa|Смотреть'), 'gold', num(k)) +
-      (game.mode !== 1 && !playback
-        ? btn('fork', t('Try again|Försök igen|Переиграть'), 'gold', num(k))
-        : '') +
-      '</article>'
-    );
-  }
-  function review(s) {
-    const win = end(s) === 1;
-    const l = s.log.at(-1);
-    const k = s.log.length - 1;
-    const pre = rewind(s, k);
-    const goal = goals[s.c];
-    const f = flags(s);
-    const saved = money(prices[s.c] - price(s));
-    const sellerOK = win && discount(s) <= goal;
-    const buyerOK = win && f.proof && discount(s) >= goal;
-    const a = all
-      .map((m) => ({
-        m,
-        p: pairing({ ...pre, pending: l }, m, l.b, m === 3 ? nextCut(pre) : discount(pre)).p,
-      }))
-      .filter((v) => v.m !== l.m)
-      .sort((a, b) => b.p[0] * 2 + b.p[1] - b.p[3] - (a.p[0] * 2 + a.p[1] - a.p[3]))[0];
-    const measure = l.b === 4 ? 0 : 1;
-    return `<section class="review">${art(1, 5)}<div class="kicker">${rnd()} ${s.log.length} / ${cap(s)} ${s.log.some((e) => e.forced) ? ' · ' + t('Chosen branch|Vald gren|Выбранная ветка') : ''}</div><h1>${finish(s)}</h1>
- <p>${win ? money(price(s)) + ' / ' + yr() + ' · ' + (discount(s) ? packName(pkg(s)) : t('1 year|1 år|1 год')) + ' · ' + t('Saved annually|Årlig besparing|Экономия в год') + ' ' + saved : t('No booked revenue|Ingen intäkt|Контракт не заключён')}</p>
- <div class="lesson"><b>${t('Deal review|Utvärdering|Разбор сделки')}</b><p>${side(0)} · ${sellerOK ? '✓' : '–'} ${t('Signed at or above|Avtal på minst|Контракт от')} ${money(price(s, goal))}<br>${side(1)} · ${buyerOK ? '✓' : '–'} ${t('Evidence and a signed price at or below|Bevis och avtal på högst|Факты и договор не дороже')} ${money(price(s, goal))}</p>
- ${judgmentText(
-   s.log.find((e) => e.bonus),
-   true,
- )}<small>${pairText({ ...pre, pending: l }, l.m, l.b, l.d, l.pack)}</small><div class="counterfactual"><b>${t('What if|Tänk om|Что если')} · ${label(0, a.m)} × ${label(1, l.b)}</b><p>${outcome(measure)} · ${pairing({ ...pre, pending: l }, l.m, l.b, l.d, l.pack).p[measure]}% → ${a.p[measure]}% · ${money(price(pre, a.m === 3 ? nextCut(pre) : discount(pre)))}/${yr()}</p>${btn('try', t('Practice this pair|Öva på kortparet|Проверить эту пару'), 'gold', num(a.m))}</div></div>
- <div class="actions flex">${btn('history', matchLabel(), 'secondary')}${btn('watch', t('Watch replay|Se repris|Смотреть повтор'), 'secondary')}${btn('setup', modes(), 'primary')}</div></section>`;
-  }
-  // A replay cursor visits one seller move, one buyer move and one result per round.
-  const length = (s) => s.log.length * 3 + Number(!!s.pending);
   const record = () => playback?.record || game;
   const watching = () => !!playback || game.mode === 3;
-  function generate() {
-    const s = game.s;
-    if (end(s)) {
-      return;
-    }
-    const { m, d, pack: aiPack } = sellerAI(s);
-    const b = sample(policy(s, m, d), game.aiRolls[s.log.length] ?? roll());
-    change(play(play(s, m, d, 0, null, aiPack, infer(s)), b, d, game.rolls[s.log.length]));
-  }
-  function scene() {
-    const s = original();
-    const pos = playback?.pos ?? game.pos ?? 0;
-    const k = Math.floor(pos / 3);
-    const stage = pos % 3;
-    if (pos >= length(s)) {
-      return null;
-    }
-    const e = s.log[k] || s.pending;
-    const pre = rewind(s, k);
-    const post = { ...pre, pending: e };
-    return {
-      e,
-      k,
-      stage,
-      pre,
-      post,
-      pos,
-      p: stage ? pairing(post, e.m, e.b, e.d, e.pack).p : forecast(pre, e.m, e.d, e.pack),
-      base: forecast(post, e.m, e.d, e.pack),
-    };
-  }
-  function watchControls(pos, max) {
-    const replay = !!playback;
-    return (
-      '<div class="transport flex line"><b>' +
-      (replay ? t('Replay|Repris|Повтор') : t('Observer|Åskådare|Наблюдатель')) +
-      '</b><div class="flex">' +
-      btn(
-        'prev',
-        '◀',
-        '',
-        'aria-label="' + t('Back|Bakåt|Назад') + '" ' + (!pos ? 'disabled' : ''),
-      ) +
-      btn('pause', paused ? t('Play|Spela|Пуск') : t('Pause|Paus|Пауза'), 'secondary') +
-      btn('next', '▶', '', 'aria-label="' + t('Step|Steg|Шаг') + '"') +
-      btn('speed', speed + '×') +
-      '</div>' +
-      btn('exitWatch', replay ? t('Exit|Stäng|Выйти') : matchLabel(), 'gold') +
-      '</div><div class="scrub">' +
-      Array.from({ length: max }, (_, i) =>
-        btn(
-          'jump',
-          '',
-          i <= pos ? 'seen' : '',
-          num(i) + ' aria-label="' + t('Step|Steg|Шаг') + ' ' + (i + 1) + '"',
-        ),
-      ).join('') +
-      '</div>'
-    );
-  }
-  function reason(s, e) {
-    const last = s.log.at(-1);
-    const x = forecast(s, e.m, e.d, e.pack);
-    const other = e.m === 4 ? 2 : 4;
-    const y = forecast(s, other, e.d);
-    const key = x[0] > y[0] ? 0 : x[1] > y[1] ? 1 : 3;
-    return (
-      t('Compared with |Jämfört med |В сравнении с ') +
-      label(0, other) +
-      ' · ' +
-      outcome(key) +
-      ' ' +
-      y[key] +
-      '% → ' +
-      x[key] +
-      '%.' +
-      (e.m === 3
-        ? ' ' + money(prices[s.c] - price(s, e.d)) + ' / ' + yr() + ' · ' + packName(e.pack)
-        : '')
-    );
-  }
-  function theatre() {
-    const s = original();
-    const z = scene();
-    const r = record();
-    if (!z) {
-      return (
-        (playback
-          ? '<div class="flex line endbar">' +
-            btn('exitWatch', t('Exit replay|Stäng repris|Закрыть повтор'), 'gold') +
-            btn('fromStart', t('Watch again|Se igen|Ещё раз'), 'gold') +
-            '</div>'
-          : '') +
-        (end(s)
-          ? review(s)
-          : '<div class="review"><h2>' +
-            finish(s) +
-            '</h2>' +
-            t('Recording ends here.|Inspelningen slutar här.|Конец записи.') +
-            '</div>')
-      );
-    }
-    const { e, k, stage, pre, post, p, base, pos } = z;
-    const active = stage === 1 ? 1 : 0;
-    const j = stage === 1 ? e.b : e.m;
-    const shown = (i, j) =>
-      '<div class="actor ' +
-      (i ? 'right' : 'left') +
-      ' ' +
-      (stage === i ? 'land' : '') +
-      '"><div class="identity">' +
-      art(i, 5) +
-      '<b>' +
-      roleName(i) +
-      '</b> · ' +
-      side(i) +
-      '</div>' +
-      card(i, j, e.d, false, 'rules', e.pack) +
-      '<p>“' +
-      say(i ? post : pre, i, j, e.d, e.pack) +
-      '”</p></div>';
-    const other = stage
-      ? shown(1, e.b)
-      : '<div class="actor right"><div class="identity">' +
-        art(1, 5) +
-        '<b>' +
-        roleName(1) +
-        '</b> · ' +
-        side(1) +
-        '</div><div class="backcard">' +
-        I('star', 52) +
-        '</div><p>“' +
-        quote(pre) +
-        '”</p></div>';
-    const why =
-      stage === 0
-        ? effect(0, e.m) + judgmentText(e)
-        : stage === 1
-          ? pairText(post, e.m, e.b, e.d, e.pack)
-          : roundResult(pre, e) + reveal(pre, e);
-    const head =
-      stage === 2
-        ? outcome(e.o) + ' · ' + p[e.o] + '%' + (e.forced ? ' · ' + t('Chosen|Valt|Выбрано') : '')
-        : side(active) + ' · ' + label(active, j);
-    const explanation =
-      stage === 0 && [2, 3].includes(r.mode) && (!r.seat || r.mode === 3)
-        ? reason(pre, e)
-        : stage === 1 && [2, 3].includes(r.mode) && (r.seat === 0 || r.mode === 3)
-          ? t('Buyer strategy weight|Köparens strategivikt|Вес ответа в стратегии покупателя') +
-            ' · ' +
-            policy(pre, e.m, e.d)[e.b] +
-            '%.'
-          : '';
-    return (
-      watchControls(pos, length(s)) +
-      '<div class="stage step' +
-      stage +
-      '">' +
-      shown(0, e.m) +
-      '<div class="focus">' +
-      '<div class="kicker">' +
-      rnd() +
-      ' ' +
-      (k + 1) +
-      ' · ' +
-      (stage + 1) +
-      ' / 3</div><h2>' +
-      head +
-      '</h2>' +
-      odds(
-        p,
-        stage ? base : null,
-        stage ? t('Pair odds|Kortparets odds|Шансы пары') : t('Forecast|Prognos|Прогноз'),
-        '',
-      ) +
-      '<div class="explain">' +
-      why +
-      ' ' +
-      explanation +
-      '</div></div>' +
-      other +
-      '</div><div class="note">' +
-      (stage === 2 ? lens(0, e.m, s.c) : lens(active, j, s.c)) +
-      '</div>'
-    );
-  }
-  function goTo(pos) {
-    clearTimeout(timer);
-    const s = original();
-    if (pos >= length(s) && !playback && !end(s)) {
-      generate();
-    }
-    if (playback) {
-      playback.pos = Math.min(Math.max(0, pos), length(original()));
-    } else {
-      game.pos = Math.min(Math.max(0, pos), length(game.s));
-      save();
-    }
-    draw();
-  }
-  function runTimer() {
-    clearTimeout(timer);
-    if (original().edition) {
-      return dealTimer();
-    }
-    if (
-      atMenu() ||
-      waitingForBrief() ||
-      academy ||
-      modal.open ||
-      document.hidden ||
-      !watching() ||
-      paused ||
-      !scene()
-    ) {
-      return;
-    }
-    timer = setTimeout(() => goTo(scene().pos + 1), [8300, 9800, 7000][scene().stage] / speed);
-  }
   function watch(r, pos = 0) {
     playback = { record: r, pos, fromArchive: playback?.record === r && playback?.fromArchive };
     paused = false;
@@ -1274,133 +408,16 @@
     paused = false;
     draw();
   }
-  function computer() {
-    return (
-      !game.s.edition && !playback && game.mode === 2 && !end(live()) && currentSide() !== game.seat
-    );
-  }
-  function automate() {
-    const s = live();
-    if (atMenu() || waitingForBrief() || academy || !computer() || modal.open) {
-      return;
-    }
-    if (s.pending) {
-      const { m, d } = s.pending;
-      const b = sample(policy(s, m, d), game.aiRolls[s.log.length]);
-      change(play(s, b, d, game.rolls[s.log.length]));
-    } else {
-      const { m, d, pack: aiPack } = sellerAI(s);
-      change(play(s, m, d, 0, null, aiPack, infer(s)));
-    }
-    draw();
-  }
-  function draw(focus) {
+  function draw() {
     clearTimeout(timer);
     nav();
-    if (academy) {
-      const rails = '.academy .hand,.matrix';
-      const positions = [...document.querySelectorAll(rails)].map((el) => el.scrollLeft);
-      app.innerHTML = academyPage();
-      document.querySelectorAll(rails).forEach((el, i) => (el.scrollLeft = positions[i] || 0));
-      if (focus) {
-        $(focus)?.focus({ preventScroll: true });
-      }
-      return;
-    }
     if (atMenu()) {
       app.innerHTML = homeScreen();
-      return;
-    }
-    if (waitingForBrief()) {
+    } else if (waitingForBrief()) {
       $('.switch').innerHTML = '';
       app.innerHTML = beforeTurn(game.s);
-      return;
-    }
-    if (original().edition) {
-      return renderDeal();
-    }
-    const s = original();
-    const z = watching() ? scene() : null;
-    const round = z ? z.k + 1 : Math.min(cap(s), s.log.length + (end(s) ? 0 : 1));
-    const waiting = !playback && game.mode === 1 && (!game.joined || game.seat !== currentSide());
-    let body = '';
-    if (watching()) {
-      body = theatre();
-    } else if (end(s)) {
-      body = review(s);
-    } else if (waiting && !game.joined) {
-      body = lobby();
-    } else if (waiting || computer()) {
-      body =
-        '<div class="waiting">' +
-        player(s) +
-        '<h2>' +
-        (computer()
-          ? t('AI is considering the offer…|AI överväger erbjudandet…|ИИ обдумывает предложение…')
-          : t('Waiting for the other player…|Väntar på motspelaren…|Ход другого игрока…')) +
-        '</h2></div>';
     } else {
-      body = table(s);
-    }
-    const last = s.log.at(-1);
-    if (!watching() && !end(s) && !waiting && !computer()) {
-      if (last && (!s.pending || game.mode !== 0)) {
-        body =
-          '<div class="feedback">' +
-          outcome(last.o) +
-          ' · ' +
-          roundResult(s, last) +
-          reveal(s, last) +
-          '</div>' +
-          body;
-      }
-      if (s.pending?.bonus) {
-        body = '<div class="feedback">' + judgmentText(s.pending) + '</div>' + body;
-      }
-      if (meetingNow(s)) {
-        body =
-          '<div class="feedback">' +
-          meetingTitle() +
-          ' · ' +
-          t(
-            'Choose your card, then use the clues to make your case.|Välj kort och använd sedan ledtrådarna för att lägga fram ditt förslag.|Выберите карту, затем используйте улики, чтобы обосновать предложение.',
-          ) +
-          '</div>' +
-          body;
-      }
-    }
-    app.innerHTML =
-      top(z ? z.post : s, round) +
-      (storeError
-        ? '<p role="alert">' +
-          t(
-            'Browser storage is full. Replay not saved.|Lagringen är full. Reprisen sparades inte.|Хранилище заполнено. Повтор не сохранён.',
-          ) +
-          '</p>'
-        : '') +
-      (netError && !playback ? '<p role="alert">' + netError + '</p>' : '') +
-      body;
-    if (focus) {
-      $(focus)?.focus({ preventScroll: true });
-    }
-    const route = $('.route');
-    const tile = $('.stepTile[aria-pressed=true]');
-    if (route && tile && route.scrollWidth > route.clientWidth) {
-      route.scrollLeft =
-        tile.offsetLeft - route.offsetLeft - (route.clientWidth - tile.clientWidth) / 2;
-    }
-    const sel = $('.hand [aria-pressed=true]');
-    const h = $('.hand');
-    if (sel && h.scrollWidth > h.clientWidth) {
-      h.scrollLeft = sel.offsetLeft - h.offsetLeft - (h.clientWidth - sel.clientWidth) / 2;
-    }
-    $('#announce').textContent = '';
-    if (z) {
-      $('#announce').textContent = $('.focus').innerText;
-    }
-    runTimer();
-    if (computer() && !modal.open) {
-      timer = setTimeout(automate, 1700);
+      renderDeal();
     }
   }
   document.addEventListener('pointermove', sweep);
@@ -1449,11 +466,7 @@
       if ($('#apiToken')) {
         $('#apiToken').value = '';
       }
-      runTimer();
-      if (computer()) {
-        clearTimeout(timer);
-        timer = setTimeout(automate, 1400);
-      }
+      dealTimer();
     }
   });
   function start(mode, seat, c) {
@@ -1469,16 +482,9 @@
       mode,
       seat,
       showBrief: true,
-      s: modern ? mission(c, tabLimit) : initial(c, tabLimit),
+      s: mission(c, tabLimit),
     };
-    pack = 0;
     resetTurn();
-    if (!modern && mode === 3) {
-      game.pos = 0;
-      generate();
-    }
-    selection = 0;
-    cut = 5;
     save();
     draw();
     window.scrollTo(0, 0);
@@ -1517,9 +523,7 @@
   const storyFor = () => {
     const last = hasMatch ? game.s.c : Number(localStorage.getItem('parley-last') ?? -1);
     const pool = stories.map((_, c) => c).filter((c) => stories[c][1] === tabLevel && c !== last);
-    return tabLevel < 0 || !modern
-      ? randomCase(last)
-      : pool[Math.floor(Math.random() * pool.length)];
+    return tabLevel < 0 ? randomCase(last) : pool[Math.floor(Math.random() * pool.length)];
   };
   function setup() {
     const choice = (a, i, n, label) =>
@@ -1529,11 +533,7 @@
       '<div class="modes">' +
         results.map((i) => choice('mode', i, tabMode, modeName(i))).join('') +
         '</div><p>' +
-        (modern
-          ? dealModes()
-          : list(
-              'Take alternating turns with both hands. Explore any available outcome in the map.;Start a room or enter your friend’s code.;Choose your side. The other side uses a rule-based strategy.;Watch two strategy agents play. Pause, step or change speed.|Spela båda händerna i tur och ordning. Välj möjliga utfall på kartan.;Skapa ett rum eller ange din väns kod.;Välj sida. Motparten följer en regelbaserad strategi.;Se två AI-spelare. Pausa, stega eller ändra hastighet.|Играйте обеими колодами по очереди. Проверяйте исходы на карте.;Создайте комнату или введите код друга.;Выберите сторону. Соперник использует стратегию на основе правил.;Наблюдайте за двумя ИИ. Ставьте на паузу, меняйте скорость и смотрите по шагам.',
-            )[tabMode]) +
+        dealModes() +
         '</p>' +
         ([1, 2].includes(tabMode)
           ? '<div class="modes">' +
@@ -1543,13 +543,11 @@
         '<h3>' +
         t('Story|Berättelse|История') +
         '</h3>' +
-        (modern
-          ? '<div class="limits levels">' +
-            [-1, 0, 1, 2]
-              .map((k) => choice('level', k, tabLevel, k < 0 ? t('Any|Alla|Любая') : levelName(k)))
-              .join('') +
-            '</div>'
-          : '') +
+        '<div class="limits levels">' +
+        [-1, 0, 1, 2]
+          .map((k) => choice('level', k, tabLevel, k < 0 ? t('Any|Alla|Любая') : levelName(k)))
+          .join('') +
+        '</div>' +
         '<select id="scenario" aria-label="' +
         t('Scenario|Scenario|Сценарий') +
         '"><option value="-1" ' +
@@ -1559,7 +557,7 @@
         '</option>' +
         deals
           .map((v, i) => i)
-          .filter((i) => !modern || tabLevel < 0 || stories[i][1] === tabLevel)
+          .filter((i) => tabLevel < 0 || stories[i][1] === tabLevel)
           .map(
             (i) =>
               '<option value="' +
@@ -1567,11 +565,12 @@
               '" ' +
               (!randomMode && tabCase === i ? 'selected' : '') +
               '>' +
-              (modern
-                ? (closed().includes(i) ? '✓ ' : '') + '★'.repeat(stories[i][1] + 1) + ' '
-                : '') +
+              (closed().includes(i) ? '✓ ' : '') +
+              '★'.repeat(stories[i][1] + 1) +
+              ' ' +
               scenarios(i) +
-              (modern ? ' · ' + situationName(i) : ' · ' + money(prices[i])) +
+              ' · ' +
+              situationName(i) +
               '</option>',
           )
           .join('') +
@@ -1580,25 +579,18 @@
         '</h3><div class="limits">' +
         limits.map((k) => choice('limit', k, tabLimit, k)).join('') +
         '</div><p>' +
-        (modern
-          ? t(
-              'In each round you both get one turn. Five is a quick game.|I varje runda får båda ett drag. Fem är ett snabbt spel.|В каждом раунде у обоих по ходу. Пять — быстрая партия.',
-            )
-          : t(
-              'Progress required before approval|Framsteg före godkännande|Для согласования нужно успешных раундов',
-            ) +
-            ' · ' +
-            hurdle({ limit: tabLimit })) +
+        t(
+          'In each round you both get one turn. Five is a quick game.|I varje runda får båda ett drag. Fem är ett snabbt spel.|В каждом раунде у обоих по ходу. Пять — быстрая партия.',
+        ) +
         '</p>' +
         '<p>' +
         (randomMode
-          ? (modern ? progressText() + '. ' : '') +
+          ? progressText() +
+            '. ' +
             t('We’ll pick one for you.|Vi väljer en åt dig.|Мы выберем за вас.')
-          : modern
-            ? situationMood(tabCase) +
-              ' ' +
-              (tabMode === 2 && tabSeat === 1 ? '' : situationTip(tabCase))
-            : brief(tabCase)) +
+          : situationMood(tabCase) +
+            ' ' +
+            (tabMode === 2 && tabSeat === 1 ? '' : situationTip(tabCase))) +
         '</p>' +
         btn(
           tabMode === 1 ? 'create' : 'start',
@@ -1612,14 +604,7 @@
         t('More|Mer|Ещё') +
         '</summary>' +
         btn('challenge', I('star', 17) + challengeName(), 'gold') +
-        '<p>' +
-        t(
-          'Classic is the first version of Parley, with dice-style odds.|Classic är den första versionen av Parley, där slumpen avgör mer.|Classic — первая версия Parley, где больше решает случай.',
-        ) +
-        '</p><div class="modes">' +
-        choice('edition', 1, +modern, 'Parley') +
-        choice('edition', 0, +modern, 'Classic') +
-        '</div></details>',
+        '</details>',
     );
   }
   function joinForm() {
@@ -1635,34 +620,17 @@
       '</div><p id="error" role="alert"></p>'
     );
   }
-  function historyBox(r = record()) {
-    const s = r.s;
-    box(
-      scenarios(s.c),
-      openingScene(s.c, cap(s)) +
-        '<p>' +
-        modeName(r.mode) +
-        ' · ' +
-        finish(s) +
-        '</p>' +
-        (length(s)
-          ? btn('watch', t('Watch from start|Se från början|Смотреть с начала'), 'primary')
-          : '') +
-        s.log.map((e, k) => historyLine(s, e, k)).join('') +
-        (s.pending ? '<p>' + side(0) + ' · ' + label(0, s.pending.m) + '</p>' : ''),
-    );
-  }
   // The on-device copy doubles as the retry queue. Only simulated game data is sent.
   const pendingSaves = new Map();
   const unconfirmed = new Set();
   const cloudRecords = new Map();
   const cloudKey = (id) => 'synced:' + recordPrefix + id;
-  const replayVersion = (s) => s.log.length * 2 + Number(!!s.pending);
+  const replayVersion = (s) => s.log.length * 2;
   const localMatches = () =>
     Object.keys(localStorage)
       .filter((k) => k.startsWith(recordPrefix))
       .map((k) => read(k, null))
-      .filter((r) => r?.s?.log?.length || r?.s?.pending);
+      .filter((r) => r?.s?.edition === 3 && r.s.log.length);
   const libraryName = () => t('Private archive|Privat arkiv|Личный архив');
   const linkName = () => t('Link devices|Länka enheter|Связать устройства');
   const watchName = () => t('Watch replay|Se repris|Смотреть повтор');
@@ -1702,7 +670,7 @@
         : t('Synced|Synkat|Синхронизировано');
   }
   function queueGame(record) {
-    if (!record || record.publicView || (!record.s.log.length && !record.s.pending)) {
+    if (!record || record.publicView || !record.s.log.length) {
       return;
     }
     const id = record.id;
@@ -1755,9 +723,8 @@
       mode: r.mode,
       c: s.c,
       date: r.date,
-      turns: s.edition ? s.log.length : replayVersion(s),
-      result: s.edition ? s.over : end(s),
-      edition: s.edition || 0,
+      turns: s.log.length,
+      result: s.over,
       points: s.signed ? scoreDeal(s).points : null,
       practice: r.practice,
       challenge: s.challenge,
@@ -1765,11 +732,7 @@
     };
   }
   function filmRow(r) {
-    const status = r.edition
-      ? dealStatus(r.result)
-      : list(
-          'In progress;Deal signed;Talks ended;Time ran out|Pågår;Avtal klart;Avbrutet;Tiden är ute|Игра идёт;Договор подписан;Переговоры прерваны;Время вышло',
-        )[r.result];
+    const status = dealStatus(r.result);
     const title = r.challenge ? challengeName() : scenarios(r.c);
     const mode = r.practice ? boardModes()[5] : modeName(r.mode);
     const date = new Date(r.date).toLocaleString(document.documentElement.lang, {
@@ -1791,7 +754,6 @@
         mode +
         (r.mode === 3 ? (r.model ? ' · GPT-5.4 mini' : ' · ' + t('Rules|Regler|Правила')) : '') +
         '</small><small>' +
-        (!r.edition ? 'Classic · ' : '') +
         status +
         ' · ' +
         r.turns +
@@ -1906,7 +868,6 @@
       return;
     }
     modal.close();
-    academy = false;
     history.replaceState(null, '', location.pathname);
     watch(record, atEnd ? record.s.log.length : 0);
     playback.fromArchive = true;
@@ -2025,60 +986,21 @@
     }
   }
 
-  let academy = location.hash === '#cards';
-  let studyM = 0;
-  let studyB = 0;
   const academyTitle = () => t('All cards|Alla kort|Все карты');
   // The Academy only reads the scenario number, never hands, replay state or negotiated terms.
   function studyCase() {
-    const c = original().c;
     return {
-      c,
-      meeting: 0,
+      c: original().c,
       limit: 5,
-      variant: 0,
       log: [],
-      pending: null,
-      rate: 100 - goals[c],
+      cards: 1,
+      risk: [33, 42],
+      rate: 90,
       term: 0,
       seen: Array(5).fill(false),
     };
   }
   const earnedLabel = () => t('Luck cards|Turkort|Карты удачи');
-  function studyHand(s, i, j) {
-    const d = goals[s.c];
-    const controls =
-      btn(
-        'variants',
-        I('cards', 16) + t('6 variations|6 varianter|6 вариантов'),
-        'gold',
-        num(i * 10 + j) + ' aria-haspopup="dialog"',
-      ) +
-      btn(
-        'variants',
-        I('star', 15) + earnedLabel(),
-        'gold',
-        num(i * 10 + 5) + ' aria-haspopup="dialog"',
-      );
-    const cards = all.map((k) => card(i, k, d, k === j, i ? 'learnB' : 'learnS', 0)).join('');
-    const line = say(i ? play(s, studyM, d, 0) : s, i, j, studyM === 3 ? d : 0);
-    return (
-      '<section><div class="handhead flex"><h2>' +
-      side(i) +
-      '</h2><div class="rule"></div><div class="studyActions flex">' +
-      controls +
-      '</div></div>' +
-      '<div class="hand">' +
-      cards +
-      '</div><div class="studyText" aria-live="polite"><b>' +
-      label(i, j) +
-      '</b> · ' +
-      effect(i, j) +
-      '<p>“' +
-      line +
-      '”</p></div></section>'
-    );
-  }
   const cardHint = (i, g) =>
     list(
       i
@@ -2086,7 +1008,7 @@
         : 'Ask what’s really going on. You find a clue.;Show what they’d win. You find a clue.;Show that it works. That lowers their worries.;Name a price and how they’d pay.;Ask them to sign. They answer on their turn.|Fråga vad det egentligen handlar om. Du får en ledtråd.;Visa vad de tjänar på det. Du får en ledtråd.;Visa att det funkar. Det minskar deras oro.;Föreslå ett pris och hur de betalar.;Be dem skriva på. De svarar i sitt drag.|Спросите, в чём дело на самом деле. Вы получите подсказку.;Покажите, что они выиграют. Вы получите подсказку.;Покажите, что это работает. Так им спокойнее.;Назовите цену и способ оплаты.;Попросите подписать. Ответят следующим ходом.',
     )[g];
   function showVariants(n) {
-    const s = { ...studyCase(), cards: 1, risk: [33, 42] };
+    const s = studyCase();
     const i = Math.floor(n / 10);
     const g = n % 10;
     const title = (j) => (j === 5 ? earnedLabel() : suit(i, j));
@@ -2139,173 +1061,6 @@
         '</div>',
     );
   }
-  function practicePair() {
-    const s = studyCase();
-    const m = studyM;
-    const b = studyB;
-    const d = goals[s.c];
-    const offer = play(s, m, d, 0);
-    const e = play(offer, b, 0).log[0];
-    const p = pairing(s, m, b, d).p;
-    box(
-      'Classic · ' + rnd() + ' 1',
-      '<p><b>' +
-        side(0) +
-        ' · ' +
-        label(0, m) +
-        '</b><br>“' +
-        say(s, 0, m, m === 3 ? d : 0) +
-        '”</p>' +
-        '<p><b>' +
-        side(1) +
-        ' · ' +
-        label(1, b) +
-        '</b><br>“' +
-        say(offer, 1, b, m === 3 ? d : 0) +
-        '”</p>' +
-        '<article><b>' +
-        outcome(e.o) +
-        ' · ' +
-        p[e.o] +
-        '%</b><p>' +
-        roundResult(s, e) +
-        '</p>' +
-        pairText(s, m, b, d) +
-        '</article>' +
-        btn('practice', I('restart', 16) + t('Play again|Spela igen|Повторить'), 'primary') +
-        btn('dismiss', academyTitle(), 'option'),
-    );
-  }
-  function academyPage() {
-    const s = studyCase();
-    const d = goals[s.c];
-    const m = studyM;
-    const b = studyB;
-    const a = pairing(s, m, b, d);
-    const title = 'Classic · ' + t('Pairing table|Kortkombinationer|Таблица сочетаний');
-    return `<div class="academy"><div class="flex line"><h1>${academyTitle()}</h1>${btn('exitAcademy', atMenu() ? mainLabel() : t('Back to game|Till spelet|Вернуться в игру'), 'secondary')}</div>
- <p>${t('Choose a card on each side to test a pair. Open the variations to compare wording and effects.|Välj ett kort på varje sida för att testa ett par. Öppna varianterna för att jämföra formuleringar och effekter.|Выберите по карте с каждой стороны, чтобы проверить сочетание. Откройте варианты, чтобы сравнить формулировки и эффекты.')}</p>
- ${studyHand(s, 0, m)}${studyHand(s, 1, b)}
- <div class="handhead flex"><h2>${title}</h2><div class="rule"></div></div>
- <p>${scenarios(s.c)} · ${t('First round at the target discount|Första rundan med målrabatten|Первый раунд с целевой скидкой')} ${d}%</p>
- <div class="studygrid"><div class="matrix"><table><thead><tr><th>${side(0)} / ${side(1)}</th>${all.map((j) => '<th>' + label(1, j) + '</th>').join('')}</tr></thead>
- <tbody>${all.map((x) => '<tr><th>' + label(0, x) + '</th>' + all.map((y) => '<td>' + btn('pair', plus(grid[x][y]), grid[x][y] > 15 ? 'strongcell' : grid[x][y] < 0 ? 'weakcell' : '', num(x * 5 + y) + ' ' + pressed(x === m && y === b) + ' aria-label="' + label(0, x) + ' × ' + label(1, y) + ' ' + plus(grid[x][y]) + '"') + '</td>').join('') + '</tr>').join('')}</tbody></table>
- <p>${t('Each cell adds percentage points to progress, or to signing in the last column. Context and probability limits apply.|Varje ruta ändrar framsteg i procentenheter, eller avtal i sista kolumnen. Läget och gränsvärden påverkar.|В ячейках — изменение шанса прогресса в процентных пунктах. Последний столбец меняет шанс подписания. Действуют поправки и ограничения.')}</p></div>
- <div>${odds(a.p, null, t('Round 1|Runda 1|Раунд 1'), '')}<p>${pairText(s, m, b, d)}</p>${btn('practice', t('Practice this pair|Öva på kortparet|Отработать пару'), 'primary')}</div></div>
- <article>${lens(0, m, s.c)}<p>${lens(1, b, s.c)}</p></article></div>`;
-  }
-  function visit(on) {
-    academy = on;
-    history.replaceState(null, '', location.pathname + (on ? '#cards' : atMenu() ? '' : '#play'));
-    draw();
-    window.scrollTo(0, 0);
-  }
-  function briefBox() {
-    const s = original();
-    const target = money(price(s, goals[s.c]));
-    box(
-      scenarios(s.c),
-      openingScene(s.c, cap(s)) +
-        '<p>' +
-        meetingTitle() +
-        ' · ' +
-        rnd() +
-        ' ' +
-        s.meeting +
-        '</p><h3>' +
-        side(0) +
-        '</h3><p>' +
-        t(
-          'Sign within the round limit for at least |Slut avtal inom tidsgränsen för minst |До конца игры заключите контракт минимум на ',
-        ) +
-        target +
-        ' / ' +
-        yr() +
-        '.</p><h3>' +
-        side(1) +
-        '</h3><p>' +
-        t(
-          'Get trial evidence and a price no higher than |Få testresultat och ett pris på högst |Получите результаты пилота и цену не выше ',
-        ) +
-        target +
-        ' / ' +
-        yr() +
-        '.</p><h3>' +
-        t(
-          'Buyer’s alternative · BATNA|Köparens alternativ · BATNA|Альтернатива покупателя · BATNA',
-        ) +
-        '</h3><p>' +
-        fallback(s.c) +
-        '</p><h3>' +
-        t('90-day success measure|Mät efter 90 dagar|Критерий успеха через 90 дней') +
-        '</h3><p>' +
-        needs(s.c) +
-        '</p>' +
-        btn('setup', modes(), 'primary'),
-    );
-  }
-  function rules() {
-    box(
-      t('How to play|Så spelar du|Как играть'),
-      '<p>' +
-        t(
-          'Each round starts with a seller card. The buyer then plays a response. Only Seek approval can lead to a signature. A walkout ends the game. Reaching the limit without approval means no deal.|Säljaren börjar varje runda. Köparen svarar med ett kort. Bara Sök godkännande kan ge ett avtal. Avbrott avslutar spelet. Vid tidsgränsen utan beslut blir det inget avtal.|Раунд начинает продавец, затем отвечает покупатель. Только карта «На согласование» позволяет подписать договор. Отказ завершает игру. По истечении времени без одобрения сделки нет.',
-        ) +
-        '</p><p>' +
-        t(
-          'The seller sees a forecast weighted by the buyer strategy. The buyer sees the actual pair probabilities and the difference in percentage points. People can choose any card.|Säljaren ser en prognos viktad efter köparens strategi. Köparen ser sannolikheter för kortparet och skillnaden i procentenheter. Du kan välja vilket kort som helst.|Продавец видит прогноз с учётом стратегии покупателя. Покупатель видит шансы пары и разницу в процентных пунктах. Человек может выбрать любую карту.',
-        ) +
-        '</p><p>' +
-        t(
-          'Progress starts at 35%, approval at 18%. Add the card pairing and context. Each prior advance adds 4 points. Repeating a card costs 8. Early closing adds 15 points of exit risk. Odds are capped to leave room for other outcomes. All weights are training assumptions.|Framsteg börjar på 35 %, godkännande på 18 %. Lägg till kortparet och läget. Tidigare framsteg ger 4 poäng var. Upprepning kostar 8. Tidigt avslut ökar avbrottsrisken med 15. Gränser ger utrymme för andra utfall. Vikterna är övningsantaganden.|База прогресса — 35%, подписания — 18%. Добавляются эффекты пары и ситуации. Каждый успех даёт 4 пункта, повтор карты отнимает 8. Раннее закрытие повышает риск отказа на 15 пунктов. Шансы ограничены, чтобы сохранить другие исходы. Все веса учебные.',
-        ) +
-        '</p>' +
-        btn('brief', t('Deal brief|Affärsmål|Цели сторон'), 'option') +
-        btn('academy', academyTitle(), 'option') +
-        btn('setup', modes(), 'primary'),
-    );
-  }
-  function compare() {
-    const s = live();
-    const i = currentSide();
-    box(
-      t('Compare cards|Jämför kort|Сравнить карты'),
-      '<p>' +
-        t(
-          'Select a tactic to preview the move. All values are simulated percentages.|Välj ett kort för att se draget. Alla värden är simulerade procenttal.|Выберите карту для просмотра хода. Все проценты рассчитаны в модели.',
-        ) +
-        '</p><table class="comparison"><thead><tr><th></th>' +
-        results.map((j) => '<th>' + outcome(j) + '</th>').join('') +
-        '</tr></thead><tbody>' +
-        all
-          .map(
-            (j) =>
-              '<tr class="' +
-              (selection === j ? 'curr' : '') +
-              '"><td>' +
-              btn('card', label(i, j), '', num(j)) +
-              '</td>' +
-              prob(s, j)
-                .map(
-                  (v, x) =>
-                    '<td class="o' +
-                    x +
-                    ' ' +
-                    (v === (x === 3 ? Math.min : Math.max)(...all.map((n) => prob(s, n)[x]))
-                      ? 'best'
-                      : '') +
-                    '">' +
-                    v +
-                    '%</td>',
-                )
-                .join('') +
-              '</tr>',
-          )
-          .join('') +
-        '</tbody></table>' +
-        btn('rules', t('How odds work|Så beräknas oddsen|Как считаются шансы'), 'gold'),
-    );
-  }
   const messages = {
     invalid:
       'That code doesn’t look right. Check it and try again.|Koden verkar inte stämma. Kolla den och försök igen.|Похоже, в коде ошибка. Проверьте его и попробуйте ещё раз.',
@@ -2354,7 +1109,7 @@
     }
     return v;
   }
-  async function online(a, pitch = null) {
+  async function online(a, action = null) {
     if (busy && a === 'sync') {
       poll();
       return;
@@ -2369,20 +1124,16 @@
       const archiveId = a === 'join' || a === 'create' ? crypto.randomUUID() : game.id;
       const v = await request({
         a,
-        pitch,
         device: owner,
         archiveId,
-        edition: modern ? 3 : 2,
-        action: a === 'move' && game.s.edition ? pitch : null,
+        edition: 3,
+        action,
         code,
         key: a === 'join' || a === 'create' ? undefined : game.key,
         c: tabCase,
         limit: tabLimit,
-        pack,
         seat: tabSeat,
         rev: game.rev,
-        i: selection,
-        d: cut,
       });
       if (prev !== game) {
         return;
@@ -2404,18 +1155,13 @@
           modal.close();
         }
         Object.assign(game, v);
-        if (v.s.edition) {
-          game.s = v.s;
-          resetTurn();
-          save();
-        } else {
-          change(v.s);
-        }
+        resetTurn();
+        save();
       }
       const update = netError || changed;
       netError = '';
       busy = false;
-      if (update && !playback && !academy && !atMenu()) {
+      if (update && !playback && !atMenu()) {
         draw();
         if (changed) {
           window.scrollTo(0, 0);
@@ -2439,59 +1185,9 @@
   }
   function poll() {
     clearTimeout(waitTimer);
-    if (game.mode === 1 && !(game.s.edition ? game.s.over : end(game.s))) {
+    if (game.mode === 1 && !game.s.over) {
       waitTimer = setTimeout(() => online('sync'), document.hidden ? 10000 : 2300);
     }
-  }
-  function fork(s, k, m, b, d) {
-    const originalGame = record();
-    save();
-    enterGame();
-    game = {
-      ...empty(),
-      s: rewind(s, k),
-      rolls: originalGame.rolls,
-      aiRolls: originalGame.aiRolls,
-    };
-    playback = null;
-    paused = false;
-    map = false;
-    netError = '';
-    clearTimeout(waitTimer);
-    pack = m == null ? (s.log[k]?.pack ?? 0) : pkg(game.s);
-    if (m != null) {
-      game.s = play(game.s, m, d, 0, null, pack, s.log[k]?.pitch ?? infer(game.s));
-      selection = b;
-      cut = d;
-    } else {
-      selection = s.log[k].m;
-      cut = selection === 3 ? s.log[k].d : nextCut(game.s);
-    }
-    save();
-    draw();
-    window.scrollTo(0, 0);
-  }
-  function move(force = null, pitch = null) {
-    if (busy || watching() || computer() || end(live())) {
-      return;
-    }
-    if (meetingNow(live()) && pitch === null) {
-      pitchBox(live());
-      return;
-    }
-    if (game.mode === 1) {
-      if (game.joined && game.seat === currentSide()) {
-        online('move', pitch);
-      }
-      return;
-    }
-    const s = live();
-    change(play(s, selection, cut, game.rolls[s.log.length], force, pack, pitch));
-    if (game.s.pending) {
-      selection = game.s.pending.m;
-    }
-    draw();
-    window.scrollTo(0, 0);
   }
   document.addEventListener('change', (ev) => {
     if (ev.target.id === 'scenario') {
@@ -2500,59 +1196,7 @@
       tabCase = randomMode ? storyFor() : choice;
       setup();
     }
-    if (ev.target.id === 'offerType') {
-      pack = Number(ev.target.value);
-      offerBox();
-      draw();
-    }
   });
-  function offerBox() {
-    const s = live();
-    box(
-      terms(),
-      '<h3>' +
-        t('Buyer commitment|Köparens åtagande|Обязательство покупателя') +
-        '</h3><select id="offerType" aria-label="' +
-        t('Buyer commitment|Köparens åtagande|Обязательство покупателя') +
-        '">' +
-        Array.from(
-          { length: 10 },
-          (_, i) =>
-            '<option value="' +
-            i +
-            '" ' +
-            (i === pack ? 'selected' : '') +
-            '>' +
-            packName(i) +
-            '</option>',
-        ).join('') +
-        '</select><p>' +
-        t('Preferred terms|Önskat villkor|Предпочтение') +
-        ' · ' +
-        packName(deals[s.c][2]) +
-        ' (+7 ' +
-        pp() +
-        ')</p><p>' +
-        say(s, 0, 3, cut, pack) +
-        '</p>' +
-        [5, 10, 15]
-          .filter((v) => v >= discount(s))
-          .map((v) =>
-            btn(
-              'cut',
-              v + '% · ' + money(price(s, v)) + ' / ' + yr() + (cut === v ? I('check') : ''),
-              'option',
-              num(v),
-            ),
-          )
-          .join('') +
-        '<p>' +
-        t('Seller target|Säljarens mål|Цель продавца') +
-        ' · ' +
-        money(price(s, goals[s.c])) +
-        '</p>',
-    );
-  }
   function handle(a, n, id) {
     const s = original();
     if (a === 'home') {
@@ -2567,10 +1211,9 @@
       return;
     }
     if (a === 'quick') {
-      const again = !atMenu() && s.edition && game.mode !== 1 && !playback;
+      const again = !atMenu() && game.mode !== 1 && !playback;
       disconnect();
       save();
-      modern = true;
       tabLimit = again && limits.includes(cap(game.s)) ? cap(game.s) : 5;
       start(
         again ? game.mode : 2,
@@ -2639,9 +1282,6 @@
     }
     if (a === 'demo') {
       disconnect();
-      if (academy) {
-        visit(false);
-      }
       save();
       start(3, 0, tabCase);
       return;
@@ -2655,7 +1295,6 @@
       disconnect();
       clearTimeout(waitTimer);
       history.replaceState(null, '', location.pathname);
-      modern = true;
       enterGame();
       playback = null;
       game = { ...empty(), s: rescueDeal(), mode: 2, practice: true };
@@ -2665,50 +1304,12 @@
       window.scrollTo(0, 0);
       return;
     }
-    if (a === 'edition') {
-      modern = !!n;
-      setup();
-      return;
-    }
-    if (academy && a === 'rules') {
-      rules();
-      return;
-    }
-    if (s.edition && handleDeal(a, n, id)) {
+    if (handleDeal(a, n, id)) {
       return;
     }
     switch (a) {
-      case 'depth':
-        horizon = n;
-        localStorage.setItem('parley-depth', n);
-        draw();
-        break;
-      case 'route':
-        focusRow = n;
-        draw('[data-act="route"][data-n="' + n + '"]');
-        break;
-      case 'pin':
-        baseline = baseline ? null : { steps: structuredClone(plan.steps), method: meetingPlan };
-        draw();
-        break;
-      case 'resetplan':
-        plan = null;
-        draw();
-        break;
-      case 'planGuide':
-        guidePlan();
-        break;
       case 'board':
       case 'map':
-        if (academy) {
-          visit(false);
-        }
-        if (watching() && a === 'map') {
-          studyM = scene()?.e.m ?? 0;
-          studyB = scene()?.e.b ?? 0;
-          visit(true);
-          break;
-        }
         map = a === 'map';
         draw();
         break;
@@ -2727,7 +1328,6 @@
         draw();
         break;
       case 'setup':
-        modern = atMenu() || !!s.edition;
         tabMode = atMenu() ? 2 : game.mode;
         tabSeat = atMenu() ? 0 : game.seat;
         tabCase = storyFor();
@@ -2754,150 +1354,30 @@
         setup();
         break;
       case 'start':
-        if (modern && tabMode === 3) {
+        if (tabMode === 3) {
           modelBox();
           break;
         }
         disconnect();
-        if (academy) {
-          visit(false);
-        }
         save();
         start(tabMode, tabSeat, tabCase);
         break;
-      case 'brief':
-        briefBox();
-        break;
-      case 'rules':
-        rules();
-        break;
       case 'academy':
-        if (s.edition) {
-          const i = atMenu() || playback ? 0 : viewer(s);
-          showVariants(i * 10 + (atMenu() ? 0 : Math.min(group, 5)));
-        } else {
-          visit(true);
-        }
-        break;
-      case 'exitAcademy':
-        visit(false);
-        break;
-      case 'learnS':
-      case 'learnB':
-      case 'pair':
-        if (a === 'learnS') {
-          studyM = n;
-        } else if (a === 'learnB') {
-          studyB = n;
-        } else {
-          studyM = Math.floor(n / 5);
-          studyB = n % 5;
-        }
-        draw('[data-act="' + a + '"][data-n="' + n + '"]');
+        showVariants(
+          (atMenu() || playback ? 0 : 10 * viewer(s)) + (atMenu() ? 0 : Math.min(group, 5)),
+        );
         break;
       case 'variants':
         showVariants(n);
         break;
-      case 'practice':
-        practicePair();
-        break;
-      case 'coach':
-        box(
-          coach(),
-          '<p>' +
-            effect(currentSide(), selection) +
-            '</p><p>' +
-            lens(currentSide(), selection, s.c) +
-            '</p><p>' +
-            fallback(s.c) +
-            '</p>' +
-            btn('academy', academyTitle(), 'option'),
-        );
-        break;
-      case 'terms':
-        offerBox();
-        break;
-      case 'cut':
-        cut = n;
-        draw();
-        break;
-      case 'card':
-        selection = n;
-        draw('[data-act="card"][data-n="' + n + '"]');
-        $('#announce').textContent = $('.reply').innerText;
-        break;
-      case 'play':
-        move();
-        break;
-      case 'pitch':
-        move(null, n);
-        break;
-      case 'notes':
-        notebook(
-          watching() && scene()
-            ? { ...scene().post, log: s.log.slice(0, scene().k + (scene().stage === 2 ? 1 : 0)) }
-            : s,
-        );
-        break;
-      case 'compare':
-        compare();
-        break;
-      case 'branch':
-        box(
-          outcome(n) + ' · ' + prob(s, selection)[n] + '%',
-          '<p>' +
-            roundResult(s, { o: n }) +
-            '</p>' +
-            btn(
-              'force',
-              t('Explore this branch|Testa utfallet|Проверить исход'),
-              'primary',
-              num(n),
-            ),
-        );
-        break;
-      case 'force':
-        move(n);
-        break;
       case 'archive':
         archive();
-        break;
-      case 'history':
-        historyBox();
         break;
       case 'watch':
         watch(record());
         break;
-      case 'load': {
-        const r = read(recordPrefix + id, null);
-        if (r) {
-          academy = false;
-          history.replaceState(null, '', location.pathname);
-          watch(r);
-        }
-        break;
-      }
-      case 'seek':
-        watch(record(), 3 * n);
-        break;
-      case 'fork':
-        fork(s, n);
-        break;
-      case 'try':
-        fork(s, s.log.length - 1, n, s.log.at(-1).b, nextCut(rewind(s, s.log.length - 1)));
-        break;
-      case 'prev':
-      case 'next':
-      case 'jump':
-        paused = true;
-        goTo(a === 'jump' ? n : scene().pos + (a === 'next' ? 1 : -1));
-        break;
       case 'fromStart':
         watch(record());
-        break;
-      case 'pause':
-        paused = !paused;
-        draw();
         break;
       case 'speed':
         speed = speed === 1 ? 2 : speed === 2 ? 4 : speed === 4 ? 0.5 : 1;
@@ -2920,19 +1400,6 @@
       case 'create':
       case 'join':
         online(a);
-        break;
-      case 'room':
-        box(
-          modeName(1),
-          game.joined
-            ? '<p>' +
-                game.code +
-                ' · ' +
-                side(game.seat) +
-                '</p>' +
-                btn('history', matchLabel(), 'option')
-            : lobby(),
-        );
         break;
       case 'copylink':
       case 'copycode': {
@@ -2997,13 +1464,12 @@
       }
     }
   });
-  let modern = !!game.s.edition;
   let group = 0;
   let choiceId = -1;
   let answer = -1;
   let rate = 95;
   let term = 0;
-  let curtain = !!(game.s.edition && game.mode === 0 && game.s.log.length);
+  let curtain = game.mode === 0 && game.s.log.length > 0;
   let thinking = false;
   let apiError = '';
   let sessionKey = '';
@@ -3183,7 +1649,7 @@
       '</p>' +
       row(0) +
       row(1) +
-      (original().edition && original().story ? situation(c, seat) : '') +
+      (original().story ? situation(c, seat) : '') +
       '</section>'
     );
   }
@@ -3368,8 +1834,8 @@
   }
   function disposition(s, i) {
     const c = s.c;
-    const e = s.edition ? s.log.at(-1) : s.pending || s.log.at(-1);
-    const source = s.edition ? (e?.i ?? 1) : s.pending ? 0 : 1;
+    const e = s.log.at(-1);
+    const source = e?.i ?? 1;
     const me = t('You|Du|Вы');
     const ai = t('AI|AI|ИИ');
     const goal = [
@@ -3395,17 +1861,16 @@
         'Make sure it works for everyone and fits your budget.|Se till att det fungerar för alla och ryms i budgeten.|Проверьте, что это сработает для всех и денег хватит.',
       );
     }
-    const prior = s.edition && e ? s.log.at(-2) : null;
-    const thread =
-      s.edition && e
-        ? '<div class="lastWords"><b>' +
-          roleName(1 - source).split(' ')[0] +
-          '</b> “' +
-          (prior
-            ? spokenCard(s, prior.i, prior.id, prior.after.rate, prior.after.term, false)
-            : openLine(c)) +
-          '”</div>'
-        : '';
+    const prior = e ? s.log.at(-2) : null;
+    const thread = e
+      ? '<div class="lastWords"><b>' +
+        roleName(1 - source).split(' ')[0] +
+        '</b> “' +
+        (prior
+          ? spokenCard(s, prior.i, prior.id, prior.after.rate, prior.after.term, false)
+          : openLine(c)) +
+        '”</div>'
+      : '';
     const who = (k) =>
       '<div class="party flex ' +
       (i === k ? 'isYou' : '') +
@@ -3419,15 +1884,11 @@
       '</h2><p>' +
       goal[k] +
       '</p></div></div>';
-    const words = s.edition ? (e ? message(s, e, s.log.at(-2)) : openLine(c)) : quote(s);
+    const words = e ? message(s, e, s.log.at(-2)) : openLine(c);
     const facts =
       (s.story ? '<b>' + situationName(c) + '</b> · ' : '') +
       (c >= 3 ? t('Test result|Testresultat|Итог теста') + ' · ' + metric(c) : brief(c));
-    const intro = !e
-      ? t('First words|Första orden|Первые слова')
-      : s.edition
-        ? nameDeal(e.i, e.id)
-        : label(source, source ? e.b : e.m);
+    const intro = !e ? t('First words|Första orden|Первые слова') : nameDeal(e.i, e.id);
     return (
       '<section class="scene">' +
       who(0) +
@@ -3469,7 +1930,7 @@
       '</div>'
     );
   }
-  // Both the Academy and a live hand use the same face and effect calculations.
+  // Both the list of all cards and a live hand use the same face and effect calculations.
   function intentFace(s, i, id, rx, r, t0) {
     const bonus = id >= 50;
     const g = bonus ? 2 + (id % 2) : which(id);
@@ -4464,8 +2925,8 @@
         btn('map', I('map') + t('What if?|Tänk om?|А что, если?'), '', pressed(map));
     } else {
       $('.switch').innerHTML =
-        btn('board', I('board') + t('Game board|Spelbord|Игровой стол'), '', pressed(!academy)) +
-        btn('academy', I('cards') + academyTitle(), '', pressed(academy));
+        btn('board', I('board') + t('Game board|Spelbord|Игровой стол'), '', pressed(true)) +
+        btn('academy', I('cards') + academyTitle());
     }
     let body = '';
     if (playback) {
@@ -4567,15 +3028,7 @@
   }
   function dealTimer() {
     clearTimeout(timer);
-    if (
-      atMenu() ||
-      waitingForBrief() ||
-      academy ||
-      modal.open ||
-      document.hidden ||
-      paused ||
-      thinking
-    ) {
+    if (atMenu() || waitingForBrief() || modal.open || document.hidden || paused || thinking) {
       return;
     }
     if (playback) {
@@ -5413,15 +3866,11 @@
     lamps,
     lights4,
     atMenu,
-    classicRules: rules,
     focusGuide,
   });
   function ruleBook() {
-    const active = !atMenu() && !academy;
-    lessons.open(
-      active && !original().edition,
-      active && original().edition && !playback && game.mode !== 3 ? viewer(original()) : 0,
-    );
+    const isPlaying = !atMenu() && !playback && game.mode !== 3;
+    lessons.open(isPlaying ? viewer(original()) : 0);
   }
   const modelLabel = (m) =>
     m === 'openrouter-free' ? t('Free AI|Gratis-AI|Бесплатный ИИ') : 'GPT-5.4 mini';
@@ -5537,7 +3986,6 @@
     url.searchParams.delete('code');
     url.searchParams.delete('state');
     history.replaceState(null, '', url.pathname + url.search + url.hash);
-    modern = true;
     tabMode = 3;
     tabLimit = limits.includes(saved.limit) ? saved.limit : 5;
     tabCase = deals[saved.c] ? saved.c : randomCase();
@@ -5605,9 +4053,6 @@
     if (!resume) {
       disconnect();
       save();
-      if (academy) {
-        visit(false);
-      }
       start(3, 0, tabCase);
       game.id = id;
     }
@@ -5760,7 +4205,6 @@
     });
   }
   function startStudy(r) {
-    academy = false;
     history.replaceState(null, '', location.pathname);
     watch(r);
     window.scrollTo(0, 0);
@@ -6107,7 +4551,7 @@
       [...cloudRecords.values()].filter((r) => r.points != null).map((r) => [r.id, r]),
     );
     for (const local of localMatches()) {
-      if (local.s.edition && local.s.signed) {
+      if (local.s.signed) {
         wins.set(local.id, {
           id: local.id,
           points: scoreDeal(local.s).points,
@@ -6266,7 +4710,7 @@
             : t('The first place is open|Förstaplatsen är ledig|Первое место свободно')) +
           '</h3><p>' +
           t(
-            'Finish a Mandates deal and select Share score in the review.|Slutför en affär i Mandat och välj Dela resultat.|Завершите сделку в режиме Мандаты и опубликуйте результат в разборе.',
+            'Sign a deal, then choose Share score.|Skriv på en affär och välj sedan Dela resultat.|Заключите сделку, а потом нажмите «Опубликовать результат».',
           ) +
           '</p></div>';
       if (mine.some((id) => !rows.some((x) => x.mine === id))) {
@@ -6480,7 +4924,6 @@
       return;
     }
     disconnect();
-    modern = true;
     tabLimit = 5;
     start(2, 0, pool.find((c) => !closed().includes(c)) ?? pool[0]);
   }

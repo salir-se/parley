@@ -1,18 +1,15 @@
 // Online duels. A room code invites one guest. A random key per seat authorizes every request.
-import { deals, end, initial, limits, mission, moveDeal, pkg, play, roll } from '../engine';
-import type { ClassicState, MatchState, Move } from '../engine';
+import { deals, limits, mission, moveDeal, visible } from '../engine';
+import type { MatchState, Move, Side } from '../engine';
 import type { Database, RoomRow } from './database';
 import type { Input } from './http';
 import { isIntegerBetween, isJsonPost, isOneOf, isRecord, isSameOrigin, json } from './http';
 import { randomCode } from './identity';
-import { registerSeat, saveRoom, seatView } from './library';
-
-type RoomGame = MatchState | ClassicState;
-type SeatNumber = 0 | 1;
+import { registerSeat, saveRoom } from './library';
 
 interface Room {
   code: string;
-  game: RoomGame;
+  game: MatchState;
   revision: number;
   hasBothPlayers: boolean;
 }
@@ -20,14 +17,12 @@ interface Room {
 const DAY = 86_400_000;
 const fail = (error: string, status = 400): Response => json({ error }, status);
 
-const isMatch = (game: RoomGame): game is MatchState => 'edition' in game;
-
-const sendRoom = (room: Room, key: string, seat: SeatNumber): Response =>
+const sendRoom = (room: Room, key: string, seat: Side): Response =>
   json({
     code: room.code,
     key,
     seat,
-    s: seatView(room.game, seat),
+    s: visible(room.game, seat),
     rev: room.revision,
     joined: room.hasBothPlayers,
   });
@@ -42,10 +37,8 @@ async function createRoom(db: Database, input: Input): Promise<Response> {
     return fail('invalid');
   }
 
-  const isModern = input['edition'] === 3;
-  const game: RoomGame = isModern
-    ? { ...mission(story, limit), matchid: [crypto.randomUUID(), crypto.randomUUID()] }
-    : initial(story, limit);
+  const matchid = [crypto.randomUUID(), crypto.randomUUID()];
+  const game: MatchState = { ...mission(story, limit), matchid };
   const code = randomCode(10);
   const key = crypto.randomUUID();
   const now = Date.now();
@@ -67,12 +60,7 @@ async function createRoom(db: Database, input: Input): Promise<Response> {
   return sendRoom({ code, game, revision: 0, hasBothPlayers: false }, key, seat);
 }
 
-async function joinRoom(
-  db: Database,
-  room: Room,
-  freeSeat: SeatNumber,
-  input: Input,
-): Promise<Response> {
+async function joinRoom(db: Database, room: Room, freeSeat: Side, input: Input): Promise<Response> {
   if (room.hasBothPlayers) {
     return fail('full', 409);
   }
@@ -92,52 +80,26 @@ async function joinRoom(
   return sendRoom({ ...room, revision: room.revision + 1, hasBothPlayers: true }, key, freeSeat);
 }
 
-function isTurnOf(game: RoomGame, seat: SeatNumber): boolean {
-  if (isMatch(game)) {
-    return game.over === '' && game.turn === seat;
-  }
-  return end(game) === 0 && (game.pending ? 1 : 0) === seat;
-}
-
-/** Plays a move, or throws. The engine checks every field, so the input can stay unchecked here. */
-function applyMove(game: RoomGame, input: Input): RoomGame {
-  if (isMatch(game)) {
-    const { action } = input;
-    if (!isRecord(action)) {
-      throw new TypeError('action');
-    }
-    return moveDeal(game, action as unknown as Move);
-  }
-
-  const { i: card, d: discount, pack = pkg(game), pitch = null } = input;
-  if (!isIntegerBetween(card, 0, 4)) {
-    throw new TypeError('card');
-  }
-  return play(
-    game,
-    card,
-    Number(discount),
-    roll(),
-    null,
-    Number(pack),
-    pitch === null ? null : Number(pitch),
-  );
-}
-
 async function playMove(
   db: Database,
   room: Room,
-  player: { key: string; seat: SeatNumber },
+  player: { key: string; seat: Side },
   input: Input,
 ): Promise<Response> {
   const isCurrent = room.hasBothPlayers && room.revision === input['rev'];
-  if (!isCurrent || !isTurnOf(room.game, player.seat)) {
+  const isMyTurn = room.game.over === '' && room.game.turn === player.seat;
+  if (!isCurrent || !isMyTurn) {
     return fail('stale', 409);
   }
 
-  let game: RoomGame;
+  const { action } = input;
+  if (!isRecord(action)) {
+    return fail('invalid');
+  }
+  let game: MatchState;
   try {
-    game = applyMove(room.game, input);
+    // The engine checks every field of the move itself.
+    game = moveDeal(room.game, action as unknown as Move);
   } catch {
     return fail('invalid');
   }
@@ -150,11 +112,11 @@ async function playMove(
     return fail('stale', 409);
   }
 
-  await saveRoom(db, room.code, (seat) => seatView(game, seat));
+  await saveRoom(db, room.code, (seat) => visible(game, seat));
   return sendRoom({ ...room, game, revision: room.revision + 1 }, player.key, player.seat);
 }
 
-function seatOf(row: RoomRow, key: unknown): SeatNumber | null {
+function seatOf(row: RoomRow, key: unknown): Side | null {
   if (typeof key !== 'string' || key === '') {
     return null;
   }
@@ -192,7 +154,7 @@ export async function roomApi(request: Request, db: Database): Promise<Response>
 
   const room: Room = {
     code,
-    game: JSON.parse(row.board) as RoomGame,
+    game: JSON.parse(row.board) as MatchState,
     revision: row.rev,
     hasBothPlayers: Boolean(row.seat0 && row.seat1),
   };

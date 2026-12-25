@@ -1,6 +1,5 @@
 import { at, otherSide } from './at';
-import { prices } from './classic';
-import { PLAIN, storyRules } from './scenarios';
+import { PLAIN, prices, storyRules } from './scenarios';
 import type { MatchState, MatchView, Random, Secret, Side, StoryRules } from './types';
 
 /** The five stacks: ask, benefit, proof, price, sign. */
@@ -169,13 +168,6 @@ export const eligible = (state: MatchView): boolean => !state.over && canSignNow
 
 /** Hides everything `side` must not know. Only this may leave a live room. */
 export function visible(state: MatchView, side: Side): MatchView {
-  // Classic games share the room code but have nothing to hide. The type can't say so until
-  // the server is converted.
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-  if (!state.edition) {
-    return state;
-  }
-
   // A match ID claims a leaderboard entry, so each seat only ever receives its own.
   const own = state.matchid
     ? { ...state, matchid: state.matchid.map((id, seat) => (seat === side ? id : null)) }

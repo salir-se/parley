@@ -1,7 +1,6 @@
-import { at, otherSide } from './at';
+import { at, clamp, otherSide } from './at';
 import { intentEffect } from './card-effects';
 import { isTrick, luckChance, ruleOf } from './card-rules';
-import { clamp } from './classic';
 import { ACCEPT, canSignNow, gates, LISTEN, ownSecret, shuffle, visible, WALK_AWAY } from './match';
 import { canAgree, LEAVE, SILENT, stories } from './scenarios';
 import type { LuckEnd, MatchView, Move, Random, Reaction, Secret, Side } from './types';

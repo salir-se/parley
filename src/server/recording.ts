@@ -1,10 +1,8 @@
-import { achievements, cap, deals, end, goodWalk, limits, scoreDeal } from '../engine';
-import type { ClassicState, MatchView } from '../engine';
+import { achievements, cap, deals, goodWalk, limits, scoreDeal } from '../engine';
+import type { MatchView } from '../engine';
 import type { Input } from './http';
 import { isIntegerBetween, isOneOf, isRecord } from './http';
 import { isUuid } from './identity';
-
-export type AnyGame = MatchView | ClassicState;
 
 export interface Recording {
   id: string;
@@ -13,7 +11,7 @@ export interface Recording {
   seat: number;
   practice: boolean;
   model: string | null;
-  s: AnyGame;
+  s: MatchView;
   rolls: number[];
   aiRolls: number[];
 }
@@ -26,7 +24,7 @@ export interface RecordingSummary {
   c: number;
   limit: number;
   edition: number;
-  result: string | number;
+  result: string;
   turns: number;
   model: string | null;
   practice: boolean;
@@ -39,15 +37,12 @@ const DAY = 86_400_000;
 const MODELS = ['gpt-5.4-mini', 'openrouter-free'];
 const ENDINGS = ['', 'signed', 'time', 'walk', 'trust', 'risk'];
 const FORBIDDEN_FIELDS = ['token', 'key', 'owner', 'code', 'grant', 'constructor', 'prototype'];
-const CLASSIC_FIELDS = ['c', 'limit', 'meeting', 'variant', 'log', 'pending', 'opening'];
 const MATCH_FIELDS = [
   ...['edition', 'story', 'cards', 'later', 'c', 'limit', 'turn', 'log', 'secret'],
   ...['trust', 'risk', 'crisis', 'rate', 'term', 'seen', 'over', 'event', 'count'],
   ...['failed', 'signed', 'openingHands', 'surprise', 'rollTape', 'challenge'],
   ...['matchid', 'canAccept'],
 ];
-
-export const isMatch = (game: AnyGame): game is MatchView => 'edition' in game;
 
 /**
  * Saved play consists of card choices, random draws, public flags and outcome codes.
@@ -82,13 +77,7 @@ const isMatchEntry = (entry: unknown): boolean =>
   isRecord(entry['before']) &&
   isRecord(entry['after']);
 
-const isClassicEntry = (entry: unknown): boolean =>
-  isRecord(entry) &&
-  isIntegerBetween(entry['m'], 0, 4) &&
-  isIntegerBetween(entry['b'], 0, 4) &&
-  isIntegerBetween(entry['o'], 0, 3);
-
-function checkGame(game: unknown): AnyGame {
+function checkGame(game: unknown): MatchView {
   if (!isRecord(game)) {
     throw new Error('state');
   }
@@ -100,29 +89,23 @@ function checkGame(game: unknown): AnyGame {
   if (!isKnownStory || !isKnownLength || !Array.isArray(log) || log.length > 100) {
     throw new Error('state');
   }
-  if (log.length === 0 && !game['pending']) {
-    throw new Error('state');
-  }
-
-  const isModern = Boolean(game['edition']);
-  const fields = isModern ? MATCH_FIELDS : CLASSIC_FIELDS;
-  const kept = Object.fromEntries(
-    fields.filter((name) => Object.hasOwn(game, name)).map((name) => [name, game[name]]),
-  );
-  checkValue(kept, 0);
-
-  const isValid = isModern
-    ? game['edition'] === 3 &&
-      Array.isArray(game['secret']) &&
-      isOneOf(game['over'], ENDINGS) &&
-      log.every(isMatchEntry)
-    : log.every(isClassicEntry);
+  const isValid =
+    game['edition'] === 3 &&
+    log.length > 0 &&
+    log.every(isMatchEntry) &&
+    Array.isArray(game['secret']) &&
+    isOneOf(game['over'], ENDINGS);
   if (!isValid) {
     throw new Error('game');
   }
 
+  const kept = Object.fromEntries(
+    MATCH_FIELDS.filter((name) => Object.hasOwn(game, name)).map((name) => [name, game[name]]),
+  );
+  checkValue(kept, 0);
+
   // The checks above are what makes this true. The compiler can't follow them.
-  return kept as unknown as AnyGame;
+  return kept as unknown as MatchView;
 }
 
 const checkRolls = (rolls: unknown): number[] =>
@@ -158,33 +141,23 @@ export function checkRecording(input: unknown): Recording {
   };
 }
 
-export const revisionOf = (game: AnyGame): number =>
-  game.log.length * 2 + (!isMatch(game) && game.pending ? 1 : 0);
-
-export const isFinished = (game: AnyGame): boolean =>
-  isMatch(game) ? game.over !== '' : end(game) !== 0;
+/** Grows with every move, so an older copy never replaces a newer one. */
+export const revisionOf = (game: MatchView): number => game.log.length * 2;
 
 export function summarize({ s: game, ...recording }: Recording): RecordingSummary {
   const { id, date, mode, seat, model, practice } = recording;
-  const shared = { id, date, mode, seat, c: game.c, limit: cap(game), model, practice };
-  if (!isMatch(game)) {
-    const turns = revisionOf(game);
-    return {
-      ...shared,
-      edition: 0,
-      result: end(game),
-      turns,
-      challenge: false,
-      points: null,
-      badges: 0,
-    };
-  }
-
   return {
-    ...shared,
+    id,
+    date,
+    mode,
+    seat,
+    c: game.c,
+    limit: cap(game),
     edition: game.edition,
     result: game.over,
     turns: game.log.length,
+    model,
+    practice,
     challenge: Boolean(game.challenge),
     points: game.signed || goodWalk(game) ? scoreDeal(game).points : null,
     badges: achievements(game),

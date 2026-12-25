@@ -3,8 +3,6 @@ export * from './ai';
 export * from './at';
 export * from './card-effects';
 export * from './card-rules';
-export * from './classic';
-export * from './classic-planner';
 export * from './match';
 export * from './move';
 export * from './planner';

@@ -123,7 +123,6 @@ flowchart LR
 - A native speaker hasn't checked the newest Swedish and Russian texts yet.
 - Free AI and GPT matches have been tested with stand-ins, not with a real account.
 - Scores from matches against the computer are for practice. A player could fake them.
-- The older **Classic** version is still under **More ways to play**, with simpler rules and older texts.
 
 ## Documentation
 

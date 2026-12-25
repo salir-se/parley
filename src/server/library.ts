@@ -1,12 +1,11 @@
 // Every player's saved games, and the links between their devices.
-import { visible } from '../engine';
-import type { MatchState } from '../engine';
+import type { MatchView, Side } from '../engine';
 import type { Database } from './database';
 import type { Input } from './http';
 import { isJsonPost, isSameOrigin, json, parseInput } from './http';
 import { deviceOf, findOwner, isUuid, linkedCredential, randomCode } from './identity';
-import { checkRecording, isFinished, revisionOf, summarize } from './recording';
-import type { AnyGame, RecordingSummary } from './recording';
+import { checkRecording, revisionOf, summarize } from './recording';
+import type { RecordingSummary } from './recording';
 
 const MAX_BODY = 160_000;
 const PAGE_SIZE = 50;
@@ -16,7 +15,7 @@ const PRIVATE = { 'Cache-Control': 'private, no-store' };
 const reply = (payload: unknown, status = 200): Response => json(payload, status, PRIVATE);
 
 interface SeatRow {
-  seat: number;
+  seat: Side;
   owner: string;
   gameid: string;
   played: number;
@@ -51,7 +50,7 @@ async function storeRecording(
       recording.id,
       recording.date,
       revision,
-      Number(isFinished(recording.s)),
+      Number(recording.s.over !== ''),
       Number(isVerified),
       JSON.stringify(summarize(recording)),
       JSON.stringify(recording),
@@ -87,7 +86,7 @@ export async function registerSeat(
 export async function saveRoom(
   db: Database,
   code: string,
-  viewFor: (seat: number) => AnyGame,
+  viewFor: (seat: Side) => MatchView,
 ): Promise<void> {
   const seats = await db
     .prepare('SELECT seat,owner,gameid,played FROM replay_seats WHERE room=?')
@@ -99,9 +98,6 @@ export async function saveRoom(
     await storeRecording(db, owner, recording, true);
   }
 }
-
-export const seatView = (game: MatchState | AnyGame, seat: number): AnyGame =>
-  'edition' in game ? visible(game, seat === 0 ? 0 : 1) : game;
 
 async function claimLink(db: Database, pin: unknown, now: number): Promise<Response> {
   if (typeof pin !== 'string' || !/^[A-Z2-9]{16}$/.test(pin)) {
@@ -151,11 +147,13 @@ async function listGames(db: Database, owner: string, input: Input): Promise<Res
   const date = isNextPage ? Number(before) : Number.MAX_SAFE_INTEGER;
   const lastId = isNextPage ? id : '';
 
-  // One row more than a page shows whether there is another page.
+  // One row more than a page shows whether there is another page. Edition 3 is today's game:
+  // recordings of the first version of Parley can't be played any more.
   const rows = await db
     .prepare(
       `SELECT summary,verified FROM replay_library
-       WHERE owner=? AND (played<? OR (played=? AND gameid<?))
+       WHERE owner=? AND json_extract(summary,'$.edition')=3
+         AND (played<? OR (played=? AND gameid<?))
        ORDER BY played DESC,gameid DESC LIMIT ?`,
     )
     .bind(owner, date, date, lastId, PAGE_SIZE + 1)

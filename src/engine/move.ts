@@ -1,7 +1,6 @@
-import { at, otherSide, SIDES } from './at';
+import { at, clamp, otherSide, SIDES } from './at';
 import { intentEffect } from './card-effects';
 import { luckChance, ruleOf } from './card-rules';
-import { clamp } from './classic';
 import { ACCEPT, canSignNow, catalog, LISTEN, WALK_AWAY, which } from './match';
 import type {
   CardEffect,

@@ -6,7 +6,6 @@ import type { Database, RoomRow } from './database';
 import type { Input } from './http';
 import { isIntegerBetween, isJsonPost, isSameOrigin, json, parseInput } from './http';
 import { findOwner, isUuid } from './identity';
-import { isMatch } from './recording';
 import type { Recording } from './recording';
 import { replaySubmission } from './submission';
 
@@ -143,7 +142,7 @@ async function findSavedGame(db: Database, owner: string, input: Input): Promise
 
   const { s: game, seat, mode } = JSON.parse(saved.recording) as Recording;
   const isOwnSeat = seat === input['seat'] && mode === ONLINE;
-  if (!isOwnSeat || !isMatch(game) || game.matchid?.[seat] !== input['matchid']) {
+  if (!isOwnSeat || game.matchid?.[seat] !== input['matchid']) {
     throw new NotYours();
   }
   return game;

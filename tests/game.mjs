@@ -19,6 +19,7 @@ const call = async (body, status = 200) => {
   assert.equal(r.status, status);
   return r.json();
 };
+// Room rules: one guest, a key per seat, one turn at a time, and only legal moves.
 for (let seat = 0; seat <= 1; seat++) {
   const host = await call({ a: 'create', seat, c: 0 });
   const { code } = host;
@@ -27,126 +28,32 @@ for (let seat = 0; seat <= 1; seat++) {
   assert.notEqual(host.key, guest.key);
   await call({ a: 'join', code }, 409);
   await call({ a: 'sync', code, key: 'x' }, 403);
-  const keys = seat ? [guest.key, host.key] : [host.key, guest.key];
-  const move = (role, rev, i, fail = 200) =>
-    call({ a: 'move', code, key: keys[role], rev, i, d: 5 }, fail);
-  await move(1, 1, 1, 409);
-  const p = await move(0, 1, 3);
-  await move(0, 1, 2, 409);
-  assert.equal(p.s.pending.d, 5);
-  const q = await move(1, 2, 4);
-  const res = await call({ a: 'sync', code, key: keys[0] });
-  assert.deepEqual(res.s, q.s);
-  assert.equal(q.s.log.length, 1);
+
+  const [seller, buyer] = seat ? [guest, host] : [host, guest];
+  const move = (player, rev, action, status = 200) =>
+    call({ a: 'move', code, key: player.key, rev, action }, status);
+  const opening = { id: seller.s.secret[0].hand[0][0], rx: -1 };
+  await move(buyer, 1, { id: buyer.s.secret[1].hand[0][0], rx: -1 }, 409);
+  await move(seller, 1, { id: 99, rx: -1 }, 400);
+  await move(seller, 1, null, 400);
+  const first = await move(seller, 1, opening);
+  await move(seller, 1, opening, 409);
+  assert.equal(first.s.log.length, 1);
+  const second = await move(buyer, 2, { id: buyer.s.secret[1].hand[0][0], rx: 1 });
+  const seen = await call({ a: 'sync', code, key: buyer.key });
+  assert.deepEqual(seen.s, second.s);
+  assert.equal(seen.s.secret[0], null);
 }
-const source =
-  engineScript +
-  '\n' +
-  ['words'].map((k) => fs.readFileSync('src/web/' + k + '.js', 'utf8')).join('\n');
-new Function(
-  'assert',
-  'localStorage',
-  source +
-    `
-for(lang=0;lang<3;lang++)for(let c=0;c<30;c++){
- for(let x=0;x<5;x++)for(let y=0;y<5;y++){
- let s=initial(c),p=play(s,x,5)
- for(let txt of [say(s,0,x,x===3?5:0),say(p,1,y,p.pending.d),effect(1,y),ability(0,x,5),label(0,x),label(1,y),lens(0,x,c)])assert.ok(txt&&!/undefined|NaN|[|]/.test(txt))
- }
-}
-let tally=[0,0,0,0]
-for(let i=0;i<2000;i++){
- let s=initial(i%3)
- while(!end(s)){
- const {m,d}=sellerAI(s),b=sample(policy(s,m,d),roll()),{p}=pairing(s,m,b,d)
- for(const odds of [p,policy(s,m,d),forecast(s,m,d)]){
- assert.equal(odds.reduce((a,b)=>a+b),100)
- assert.ok(odds.every(v=>Number.isInteger(v)&&v>=0))
- }
- if(b!==4)assert.equal(p[0],0)
- const next=play(play(s,m,d,0,null,0,infer(s)),b)
- assert.deepEqual(rewind(next,s.log.length),s)
- s=next
- }
- tally[end(s)]++
-}
-console.log('2000 games (signed, exit, timeout)',tally.slice(1))
-`,
-)(assert, {
-  getItem() {
-    return '0';
-  },
-});
-console.log('Passed both host roles, stale and invalid moves, all pairings and locales');
-new Function(
-  'assert',
-  'localStorage',
-  source +
-    `
-for(let c=0;c<30;c++){
- for(let z=0;z<80;z++)assert.notEqual(randomCase(c),c)
- for(let limit of limits){
-  let s=initial(c,limit)
-  for(let i=0;i<limit;i++){
-   assert(!end(s))
-   s=play(play(s,0,0,0,null,0,0),0,0,50,2)
-  }
-  assert.equal(end(s),3)
- }
- for(let pack=0;pack<10;pack++)for(let d of [5,10,15]){
-  let s=initial(c),pending=play(s,3,d,0,null,pack)
-  assert.equal(pkg(pending),pack)
-  const x=play(pending,4,0,50)
-  assert.equal(pkg(x),pack);assert.equal(discount(x),d)
-  assert.deepEqual(rewind(x,0),s)
- }
-}
-`.replace("Number(localStorage.getItem('parley-language'))", '0'),
-)(assert, {
-  getItem() {
-    return '0';
-  },
-});
-console.log('Passed random selection, 120 deadline cases and 900 offer configurations');
+console.log('Passed both host roles, stale moves and illegal moves.');
+
+const source = engineScript + '\n' + fs.readFileSync('src/web/words.js', 'utf8');
 new Function(
   'assert',
   engineScript +
     `
-for(let answer=0;answer<4;answer++){
- const s={...initial(1),meeting:3,log:[{m:0,b:0,d:0,o:1,hints:[Math.floor(answer/2)]},{m:2,b:2,d:0,o:1,hints:[2+answer%2]}]}
- const odds=[]
- for(let pitch=0;pitch<4;pitch++){
-  const p=play(s,1,0,50,null,0,pitch)
-  assert.equal(p.pending.answer,answer)
-  odds.push(pairing(p,1,4,0).p[0])
-  assert.equal(play(p,4,0,20).log.at(-1).pitch,pitch)
- }
- assert.equal(odds.indexOf(Math.max(...odds)),answer)
-}
+for(let c=0;c<deals.length;c++)for(let n=0;n<80;n++)assert.notEqual(randomCase(c),c)
 `,
 )(assert);
-const h = await call({ a: 'create', seat: 0, c: 29, limit: 20 });
-const code = h.code;
-const g = await call({ a: 'join', code });
-let s = h.s;
-let rev = 1;
-for (let round = 1; round <= h.s.meeting; round++) {
-  const msg = { a: 'move', code, key: h.key, rev, i: round === 1 ? 3 : 2, d: 10, pack: 4 };
-  if (round === h.s.meeting) {
-    await call(msg, 400);
-    msg.pitch = 0;
-  }
-  const v = await call(msg);
-  rev = v.rev;
-  const res = await call({ a: 'move', code, key: g.key, rev, i: 0 });
-  s = res.s;
-  rev = res.rev;
-}
-assert.equal(s.log.at(-1).pitch, 0);
-assert.equal(s.log.at(-1).pack, 4);
-assert.equal(s.log.flatMap((x) => x.hints).length, 2);
-assert.deepEqual((await call({ a: 'sync', code, key: h.key })).s, s);
-console.log('Passed decision tests and synchronized a long room through the pivotal meeting');
 
 // Mandates. No model requests or paid keys are used in these checks.
 const mandateSource =
@@ -543,32 +450,34 @@ const lostGame = new Function(engineScript + ';return moveDeal(rescueDeal(),{id:
 assert.equal(lostGame.over, 'risk');
 const lostRecord = saveFixture(lostGame);
 await archiveTest({ a: 'save', record: lostRecord }, 200, linked);
-const oldGame = new Function(engineScript + ';return play(play(initial(5),1,0),2)')();
-const classic = saveFixture(oldGame);
-await archiveTest({ a: 'save', record: classic });
-assert.deepEqual((await archiveTest({ a: 'read', id: classic.id }, 200, linked)).record.s, oldGame);
+// A recording from the first version of Parley can't be saved, and an old one is not listed.
+const oldGame = { c: 5, limit: 5, log: [{ m: 1, b: 2, o: 1, d: 0 }], pending: null };
+await archiveTest({ a: 'save', record: saveFixture(oldGame) }, 400);
+await env.DB.prepare('INSERT INTO replay_library VALUES(?,?,?,?,?,?,?,?)')
+  .bind(ticketA, crypto.randomUUID(), Date.now(), 2, 1, 0, '{"edition":0}', '{}')
+  .run();
 const short = structuredClone(privateGame);
 short.s.log.pop();
 short.s.over = '';
 await archiveTest({ a: 'save', record: short });
 assert.deepEqual((await archiveTest({ a: 'read', id: gameid })).record.s, privateGame.s);
 const again = await archiveTest({ a: 'list' });
-assert.equal(again.items.length, baselineSize + 3);
+assert.equal(again.items.length, baselineSize + 2);
 assert(again.items.some((x) => x.result === 'risk'));
 const linkedBoard = await resultTest({ a: 'board' }, 200, linked);
 assert(linkedBoard.mine.length > 0);
 await archiveTest({ a: 'revoke' });
 await archiveTest({ a: 'list' }, 403, linked);
 for (let k = 0; k < 52; k++) {
-  await archiveTest({ a: 'save', record: { ...classic, id: crypto.randomUUID() } });
+  await archiveTest({ a: 'save', record: { ...lostRecord, id: crypto.randomUUID() } });
 }
 const page1 = await archiveTest({ a: 'list' });
 const cursor = page1.items.at(-1);
 const page2 = await archiveTest({ a: 'list', before: cursor.date, id: cursor.id });
 assert(page1.more && !page2.more);
-assert.equal(new Set([...page1.items, ...page2.items].map((r) => r.id)).size, baselineSize + 55);
+assert.equal(new Set([...page1.items, ...page2.items].map((r) => r.id)).size, baselineSize + 54);
 console.log(
-  'Verified private Mandates and Classic archive, losses, stale-write protection, paging, one-use links and revocation.',
+  'Verified the private archive, losses, stale-write protection, paging, one-use links and revocation.',
 );
 const unpublished = createScore(runs[0]);
 await resultTest(unpublished);
@@ -647,7 +556,7 @@ for (let i = 0; i < 2; i++) {
 }
 console.log('Verified server-side storage of both seats beyond room expiry.');
 
-// Exercise the actual #cards dispatch, including redacted replay records.
+// Exercise the real screens without a browser.
 const academyUI =
   ['rules', 'guide'].map((k) => fs.readFileSync('src/web/' + k + '.js', 'utf8')).join('\n') +
   '\n' +
@@ -681,7 +590,7 @@ new Function(
     academyUI +
     `
 for(lang=0;lang<3;lang++){
- menu=true;academy=false;hasMatch=false
+ menu=true;hasMatch=false
  draw()
  for(const act of ['quick','setup','leader','guide','archive']){
   assert.ok((app.innerHTML+$('.tools').innerHTML).includes('data-act="'+act+'"'))
@@ -733,7 +642,6 @@ for(lang=0;lang<3;lang++){
  handle('setup')
  assert.equal(tabMode,2)
  assert.equal(tabSeat,0)
- assert.equal(modern,true)
  game.mode=2
  for(const c of deals.keys()){
   const fresh=mission(c)
@@ -798,11 +706,12 @@ for(lang=0;lang<3;lang++){
    assert.equal(turnChoices(clean,i).split('data-act="intent"').length-1,2)
   }
  }
- menu=false;academy=false;hasMatch=true
+ menu=false;hasMatch=true
  game.showBrief=true
  for(const mode of [0,1,2,3]){
   game.mode=mode;game.joined=true
-  for(const first of [initial(0),mission(0)]){
+  {
+   const first=mission(0)
    game.s=first
    draw()
    assert.ok(app.innerHTML.includes('data-act="takeSeat"'))
@@ -811,52 +720,30 @@ for(lang=0;lang<3;lang++){
   }
  }
  game.showBrief=false
- game.mode=0;game.seat=0;academy=true
+ game.mode=0;game.seat=0
  menu=false;hasMatch=true
- const classic=initial(1),mandates=mission(1)
- game.s=classic
- academy=false;handle('help')
- assert.ok(modal.innerHTML.includes('lessonClassic'))
- game.s=mandates;handle('help');handle('lessonPage',4)
+ game.s=mission(1);handle('help');handle('lessonPage',4)
  assert.ok(modal.innerHTML.includes('data-act="dismiss"')&&!modal.innerHTML.includes('data-act="setup"'))
- academy=true;game.s=classic
- draw()
- const html=app.innerHTML
- assert.equal(html.split('data-act="learnS"').length-1,5)
- assert.equal(html.split('data-act="learnB"').length-1,5)
- assert.equal(html.split('data-act="pair"').length-1,25)
- game.s=mandates
- draw()
- assert.ok(html===app.innerHTML)
  const snapshot=structuredClone(game)
  for(const i of [0,1])for(let j=0;j<=5;j++){
   handle('variants',10*i+j)
   assert.equal(modal.innerHTML.split('<article class="card actionFace').length-1,j===5?6:10)
   assert.doesNotMatch(modal.innerHTML,/NaN|undefined/)
  }
- for(const m of all)for(const b of all){
-  studyM=m;studyB=b
-  handle('practice')
-  assert.match(modal.innerHTML,/<article>/)
-  assert.doesNotMatch(modal.innerHTML,/NaN|undefined/)
- }
  assert.deepEqual(game,snapshot)
- studyM=studyB=0
- playback={record:{publicView:true,s:{edition:3,c:1,log:[]}}}
- draw()
- assert.ok(html===app.innerHTML)
+ // A public replay has no secrets, and the list of cards must still open on it.
+ playback={record:{publicView:true,s:{edition:3,c:1,log:[]}},pos:0}
+ handle('academy')
+ assert.doesNotMatch(modal.innerHTML,/NaN|undefined/)
  playback=null
 }
 })();`,
 )(assert, storageStub, storageStub, docStub, docStub, { hash: '#cards' });
 console.log(
-  'Verified identical illustrated Academy for Classic, Mandates and replay, 64 lessons and all pair trials in three languages.',
+  'Verified the help pages, nine board regions for both seats and the list of all cards.',
 );
 console.log(
-  'Verified the price puzzle, nine board regions for both seats, nine practice pairs, game isolation and Classic help in all three languages.',
-);
-console.log(
-  'Verified start menu, both human seats and all hand categories across 30 scenarios and three languages.',
+  'Verified start menu, both human seats and all hand categories across all stories and three languages.',
 );
 const shell = await worker.fetch(new Request('https://localhost/'), env);
 assert.equal(shell.headers.get('cache-control'), 'no-cache');
