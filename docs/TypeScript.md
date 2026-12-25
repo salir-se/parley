@@ -13,7 +13,7 @@ The code moves one layer at a time, and the game stays playable after each step.
 
 ## Rules for converted code
 
-- `bun run check` must pass: strict types, linting and formatting.
+- `bun run verify` must pass. It runs Bun's own `bun check`, `bun lint` and `bun fmt`, set up in `bunfig.toml` and `tsconfig.json`. No other tools are needed.
 - No `any`, no `!`. Read list items the rules guarantee with `at()`, which fails loudly.
 - `MatchState` holds both players' secrets. `MatchView` is what one player may see. Only a view may leave the server.
 - Recorded matches replay from their random numbers, so never change the order of random draws in `src/engine/`.

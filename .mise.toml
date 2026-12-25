@@ -6,8 +6,7 @@ sops.strict = false
 
 [tools]
 bun = "1.5.0"
-# Wrangler itself still runs on Node.
-node = "26.3.0"
+node = "26.3.0" # Only for `wrangler dev` in tests/cloudflare.mjs, which can't run on Bun yet.
 # Keep in step with the version in scripts/deploy.mjs and tests/cloudflare.mjs.
 wrangler = "4.155.0"
 sops = "3.13.3"

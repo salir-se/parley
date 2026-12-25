@@ -20,7 +20,9 @@ try{
   assert.equal(spawnSync('bun',['run','build']).status,0)
   const applied=spawnSync('bunx',[...cli,'d1','migrations','apply','DB','--local',...common],{encoding:'utf8',env:{...process.env,CI:'1'}})
   assert.equal(applied.status,0,applied.stdout+applied.stderr)
-  server=spawn('bunx',[...cli,'dev','--local','--ip','127.0.0.1','--port',String(port),'--host','127.0.0.1:'+port,'--local-upstream','127.0.0.1:'+port,...common],{stdio:['ignore','pipe','pipe'],detached:true,env:{...process.env,CI:'1'}})
+  // Wrangler's local proxy can't run on Bun yet: https://github.com/oven-sh/bun/issues/39247
+  // This is the only command in the project that needs Node.js.
+  server=spawn('npx',['--yes',...cli,'dev','--local','--ip','127.0.0.1','--port',String(port),'--host','127.0.0.1:'+port,'--local-upstream','127.0.0.1:'+port,...common],{stdio:['ignore','pipe','pipe'],detached:true,env:{...process.env,CI:'1'}})
   let log='';for(const s of [server.stdout,server.stderr])s.on('data',d=>log+=d)
   let page
   for(let n=0;n<80&&!page?.ok;n++){await new Promise(r=>setTimeout(r,500));page=await fetch(origin).catch(()=>null)}

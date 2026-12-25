@@ -23,7 +23,7 @@ bun run start    # http://localhost:3000, keeps games in data/
 
 With `dev`, changes in `src/web/` appear when you reload the page. For any other change, restart it.
 
-Parley is [moving to TypeScript](../docs/TypeScript.md) step by step. After changing a `.ts` file, run `bun install` once and then `bun run check`.
+Parley is [moving to TypeScript](../docs/TypeScript.md) step by step. Before you send a `.ts` change, run `bun run verify`: it type checks, lints and checks the formatting with Bun's own tools. `bun fmt` and `bun lint --fix` repair most problems.
 
 ## Run the tests
 
@@ -31,7 +31,7 @@ Parley is [moving to TypeScript](../docs/TypeScript.md) step by step. After chan
 | --- | --- |
 | `bun run test` | Rules, cards, scoring, texts, search pages, links in the docs |
 | `bun run test:hosting` | The server, online rooms and saved games after a restart |
-| `bun run test:cloudflare` | The same on Cloudflare's local runtime. Needs Node 22 or later |
+| `bun run test:cloudflare` | The same on Cloudflare's local runtime. The only command that also needs Node.js, 22 or later |
 | `bun run test:smoke` | Real matches in a browser, checked turn by turn |
 
 The browser test needs two extra steps the first time:

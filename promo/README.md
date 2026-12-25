@@ -6,12 +6,12 @@ The films and captions point to the existing public site. Once you have a new ad
 
 ## Optional trailer build
 
-The game runs independently of this toolchain. The animation uses the two WebP sheets from the game and the included instrumental master. The existing QR matrix is in film/qr.txt. For another address, run the following from the project root using Node and a short HTTPS URL.
+The game runs independently of this toolchain. The animation uses the two WebP sheets from the game and the included instrumental master. The existing QR matrix is in film/qr.txt. For another address, run the following from the project root using Bun and a short HTTPS URL.
 
 ```sh
 cd promo/film
-npm install --no-save --package-lock=false --prefix . qrcode-terminal@0.12.0
-node qr.cjs https://play.example.org/ > qr-new.txt && mv qr-new.txt qr.txt
+bun add --no-save qrcode-terminal@0.12.0
+bun qr.cjs https://play.example.org/ > qr-new.txt && mv qr-new.txt qr.txt
 ./render.sh
 ```
 

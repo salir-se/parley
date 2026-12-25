@@ -10,12 +10,7 @@
     "deploy:staging": "bun scripts/deploy.mjs staging",
     "deploy:production": "bun scripts/deploy.mjs production",
     "test:smoke": "bun scripts/build.mjs && bun tests/smoke.mjs",
-    "typecheck": "tsc --noEmit",
-    "lint": "eslint . --max-warnings=0",
-    "lint:fix": "eslint . --fix",
-    "format": "prettier --write '**/*.ts' eslint.config.mjs",
-    "format:check": "prettier --check '**/*.ts' eslint.config.mjs",
-    "check": "bun run typecheck && bun run lint && bun run format:check"
+    "verify": "bun check && bun lint --max-warnings=0 && bun fmt --check"
   },
   "name": "parley",
   "private": true,
@@ -25,14 +20,6 @@
   },
   "packageManager": "bun@1.5.0",
   "devDependencies": {
-    "@cloudflare/workers-types": "5.20261223.1",
-    "@eslint/js": "10.0.1",
-    "@types/bun": "1.5.0",
-    "eslint": "10.17.0",
-    "eslint-config-prettier": "10.2.0",
-    "playwright-core": "1.58.2",
-    "prettier": "3.10.3",
-    "typescript": "6.0.3",
-    "typescript-eslint": "8.77.0"
+    "playwright-core": "1.58.2"
   }
 }
