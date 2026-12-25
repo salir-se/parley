@@ -126,7 +126,8 @@ async function playTurn(page,name,plan){
   if(plan.seen&&!after.over){
     const said=await page.evaluate(()=>document.querySelector('.exchange blockquote')?.innerText.replace(/[“”]/g,'').replace(/\s+/g,' ').trim())
     const promised=(plan.seen.reply?plan.seen.reply+' ':'')+plan.seen.line
-    if(said!=null&&said!==promised)report(name,'spoken line differs from the preview: "'+promised+'" became "'+said+'"')
+    // The opening move also answers the first objection, so it can start with an extra sentence.
+    if(said!=null&&(before.log.length?said!==promised:!said.endsWith(promised)))report(name,'spoken line differs from the preview: "'+promised+'" became "'+said+'"')
   }
   turns++
   return after

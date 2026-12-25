@@ -203,9 +203,9 @@ body:has(.handArea,.waitingMove) header .wrap{height:clamp(60px,7vh,76px)}
 .reactionRow .rx[aria-pressed=true]{background:#e2c47d1e;box-shadow:inset 0 0 0 1px #edc681}
 .handArea .playhead{margin:clamp(8px,1.6vh,18px) 0 12px;gap:22px}
 .handArea .playhead .rule{margin-inline:8px}
-.field{display:grid;grid-template-columns:clamp(186px,14vw,245px) minmax(0,1fr) clamp(304px,21vw,370px);align-items:center;gap:clamp(15px,1.7vw,32px);padding:0 0 20px}
-.piles{display:grid;gap:clamp(9px,1.4vh,16px)}
-.pile{display:grid;grid-template-columns:32% auto 27px;align-items:center;gap:10px;text-align:left;background:#0b252cbf;color:#e0eae5;padding:4px 10px 4px 4px;border-radius:11px;border:1px solid #cfe7d440;box-shadow:0 3px #385254,0 5px #071d21;min-height:clamp(52px,6.6vh,75px)}
+.field{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:0 0 16px}
+.piles{display:flex;gap:8px;flex:1 1 0;min-width:0;justify-content:safe center}
+.pile{display:grid;grid-template-columns:44px auto 25px;align-items:center;gap:8px;text-align:left;background:#0b252cbf;color:#e0eae5;padding:4px 10px 4px 4px;border-radius:11px;border:1px solid #cfe7d440;box-shadow:0 3px #385254,0 5px #071d21;min-height:44px}
 .pile .art{border-radius:7px;aspect-ratio:1.2;background-size:250% 304%;background-position-x:9%}
 .pile :is(.a1,.a3){background-position-x:91%}
 .pile b{font:400 clamp(1rem,1.14vw,1.3rem) var(--serif);letter-spacing:-.02em}
@@ -226,18 +226,18 @@ body:has(.handArea,.waitingMove) header .wrap{height:clamp(60px,7vh,76px)}
 .bidFields label{font-size:.8rem;color:var(--muted);min-width:0}
 .bidFields select{padding:10px 24px 10px 6px;font-size:.86rem;margin:3px 0;background-position:right 5px center}
 .prompt{font-size:.9rem;color:var(--gold);text-align:center;margin:0 0 3px}
-/* Fan positions keep the exposed edge of every card clickable. */
-.spread{container-type:inline-size;display:grid;place-items:center;isolation:isolate;position:relative;padding:14px 0 62px;min-height:clamp(398px,45vh,510px)}
-.spread .actionFace{grid-area:1/1;--size:clamp(232px,32cqw,350px);--step:min(calc((100cqw - var(--size) - 14px)/var(--steps)),calc(var(--size) * .68));width:var(--size);align-self:stretch;z-index:var(--z);min-height:clamp(317px,36vh,405px);position:relative}
+/* The hand is as wide as the table, so every card shows its whole printed face in a gentle arc. */
+.spread{container-type:inline-size;display:grid;place-items:center;isolation:isolate;position:relative;padding:20px 0 30px}
+.spread .actionFace{grid-area:1/1;--size:clamp(194px,calc((100cqw - 64px)/5),276px);--step:min(calc((100cqw - var(--size) - 20px)/var(--steps)),calc(var(--size) + 12px));width:var(--size);align-self:stretch;z-index:var(--z);position:relative;transform-origin:50% 100%}
 .spread .actionFace{transition:transform .2s cubic-bezier(.2,.8,.3,1),box-shadow .2s}
-.spread .actionFace:not(.chosen){transform:translate(calc(var(--pos)*var(--step)),calc(18px + var(--drop)*6px)) rotate(calc(var(--pos)*3.5deg));min-height:0}
-.spread .actionFace.chosen{z-index:22;transform:translate(calc(var(--pos)*var(--step)),-4px) perspective(900px) rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg))}
-.spread .actionFace.peek:not(.chosen){z-index:24;transform:translate(calc(var(--pos)*var(--step)),-8px) perspective(900px) rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg)) scale(1.02);box-shadow:0 0 0 2px var(--gold),0 22px 38px #000a}
+.spread .actionFace:not(.chosen){transform:translate(calc(var(--pos)*var(--step)),calc(8px + var(--drop)*4px)) rotate(calc(var(--pos)*1.5deg))}
+.spread .actionFace.chosen{z-index:22;transform:translate(calc(var(--pos)*var(--step)),-10px) perspective(900px) rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg))}
+.spread .actionFace.peek:not(.chosen){z-index:24;transform:translate(calc(var(--pos)*var(--step)),-6px) perspective(900px) rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg)) scale(1.02);box-shadow:0 0 0 2px var(--gold),0 22px 38px #000a}
 /* Light slides over the card you are looking at */
 .actionFace::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .2s;background:radial-gradient(circle at var(--gx,50%) var(--gy,0%),#fff9 0,#fff2 28%,transparent 55%);mix-blend-mode:soft-light}
 .actionFace.shine::after{opacity:1}
 .actionFace{font-weight:400;text-align:center;border:0}
-.actionFace .art{height:clamp(112px,15.5vh,172px);aspect-ratio:auto;background-size:202% auto}
+.actionFace .art{height:clamp(96px,12.6vh,165px);aspect-ratio:auto;background-size:202% auto}
 .art.own{background-size:cover!important;background-position-x:50%;background-color:var(--s,#14605c)}
 .actionFace :is(.a0,.a1){background-position-y:8%}
 .actionFace .a4{background-position-y:92%}
@@ -246,25 +246,11 @@ body:has(.handArea,.waitingMove) header .wrap{height:clamp(60px,7vh,76px)}
 .actionFace .paper strong{font-size:clamp(1.2rem,1.3vw,1.5rem);letter-spacing:-.025em;line-height:1.1}
 .actionFace .script{font:400 clamp(.95rem,.94vw,1.09rem)/1.29 var(--serif);margin:8px 0 10px;text-wrap:pretty}
 .actionFace .rank{position:absolute;top:14px;left:14px;border:1px solid #edd293;background:#14282ae6;color:#ffdda0;font:bold .9rem var(--serif);padding:6px;border-radius:6px;min-width:34px}
-.actionFace.afterPick .rank{left:auto;right:14px}
 .impacts{margin-top:auto;border-top:1px solid #9a764872;width:100%;padding-top:6px;font-size:clamp(.79rem,.78vw,.88rem);font-variant-numeric:tabular-nums}
 .impacts>div{display:flex;align-items:center;justify-content:space-between;gap:3px}
 .impacts>div>span{display:inline;font:inherit;color:#414637;max-width:none;text-wrap:initial;margin:0}
 .impacts .improve{color:#09634a}.impacts .worsen{color:#a33623}
 .signal{font-weight:bold;font-size:.73rem;color:#824216;margin-bottom:5px}
-/* Like a real hand: every card shows its whole face, fitted to the part the next card leaves open. */
-@media(min-width:1101px){
- .spread .actionFace:not(.chosen,.peek) .paper{--hidden:calc(var(--size) - var(--step) + 10px);padding:0 var(--hidden) 12px 10px;align-items:stretch;text-align:left;container-type:inline-size}
- .spread .actionFace.afterPick:not(.chosen,.peek) .paper{padding:0 10px 12px var(--hidden)}
- .spread .actionFace:not(.chosen,.peek) .paper .lead{display:none}
- .spread .actionFace:not(.chosen,.peek) .suit{display:none}
- .spread .actionFace:not(.chosen,.peek) .paper strong{margin-top:12px;font-size:clamp(.92rem,1.8cqw,1.12rem);overflow-wrap:anywhere;hyphens:auto;line-height:1.12}
- .spread .actionFace:not(.chosen,.peek) .script{font-size:.84rem;line-height:1.24;margin:6px 0 8px;overflow-wrap:anywhere;hyphens:auto}
- .spread .actionFace:not(.chosen,.peek) .cardRule{font-size:.72rem;padding:4px 6px}
- .spread .actionFace:not(.chosen,.peek) .impacts{font-size:.73rem;line-height:1.3}
- .spread .actionFace:not(.chosen,.peek) .impacts>div>span{text-align:left}
- @container(max-width:128px){.cardRule{display:none}.script{font-size:.76rem!important;line-height:1.2!important}.impacts{font-size:.68rem!important}}
-}
 @media(prefers-reduced-motion:no-preference){
  .spread.dealing .actionFace{animation:drawHand .32s ease-out}
  @keyframes drawHand{from{transform:translateY(25px) rotate(0deg);opacity:.2}}
@@ -290,18 +276,17 @@ dialog:has(.studyTabs){width:min(1080px,96%)}
  .reactionRow{margin-top:9px}
  .reactionRow .rx{padding:8px 12px}
  .piles{gap:9px}
- .pile{min-height:53px}
  .controlRail{gap:6px}
  .controlRail .mandate{padding:10px 12px}
  .controlRail .mandate .meter{padding:2px 0}
  .controlRail .milestones{padding:6px 0}
  .controlRail .primary{min-height:46px}
- .spread{padding:10px 0 46px;min-height:375px}
- .spread .actionFace{min-height:304px}
+ .spread{padding:14px 0 24px}
+ .spread .actionFace .art{height:clamp(84px,12.5vh,112px)}
 }
 @media(max-width:1250px){
- .field{grid-template-columns:minmax(0,1fr) 300px;gap:14px 20px}
- .piles{grid-column:1/-1;display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px}
+ .handArea .playhead{flex-wrap:wrap}
+ .piles{order:3;flex:1 0 100%;gap:10px;overflow-x:auto;padding:3px 2px 9px}
  .pile{flex:1 0 auto;min-width:132px;padding-right:6px;grid-template-columns:42px auto 23px;gap:6px;min-height:46px}
  .pile b{font-size:.98rem}
  .pile small{width:22px;height:22px}
@@ -313,8 +298,6 @@ dialog:has(.studyTabs){width:min(1080px,96%)}
  .reactionRow{grid-template-columns:auto 1fr}
  .reactionRow .rx{padding:8px 10px;font-size:.86rem}
  .scene .metric{font-size:.81rem}
- .spread .actionFace{--size:clamp(240px,38cqw,310px)}
- .spread .actionFace[aria-pressed=false] .paper strong{font-size:.88rem}
 }
 @media(max-width:1020px){
  .scene{grid-template-columns:1fr 1fr;gap:12px;padding:12px 0}
@@ -552,8 +535,6 @@ dialog>.primary,dialog>.secondary{margin-top:10px}
 .cardRule .odds{display:block}
 .fresh{position:absolute;top:14px;right:14px;z-index:2;background:#ffd78c;color:#17302f;font:700 .72rem DM,sans-serif;padding:4px 8px;border-radius:12px;box-shadow:0 1px 5px #0006}
 .actionFace.chosen .fresh{right:34px}
-.actionFace.beforePick .fresh{right:auto;left:14px;top:52px}
-.actionFace.afterPick .fresh{top:52px}
 .pile{position:relative}.freshDot{position:absolute;top:-4px;right:-4px;width:13px;height:13px;border-radius:50%;background:#ffd78c;border:2px solid #14282a}
 .actionFace.lucky{box-shadow:0 0 0 2px #ffd78c,0 0 26px #ffd78c80}
 .drew{display:flex;align-items:center;justify-content:center;gap:7px;color:#f0dfb6;font-size:.93rem;margin:8px 0}.drew b{color:#ffd78c}
@@ -578,3 +559,45 @@ dialog>.primary,dialog>.secondary{margin-top:10px}
  .spread .actionFace.card{flex:none;--size:240px;min-height:330px;scroll-snap-align:center;transform:none}
  .spread .actionFace.card.chosen{transform:translateY(-4px)}
 }
+
+/* Below the hand: limits, the four lights, the offer and the move, in one bar. */
+@media(min-width:1101px){
+ .controlRail{display:grid;grid-template-columns:minmax(300px,1.35fr) minmax(290px,1fr) minmax(230px,.85fr);gap:4px 28px;align-items:center;background:linear-gradient(116deg,#091c25b8,#081c21aa);border:1px solid #aecec840;border-radius:16px;padding:10px 20px}
+ .controlRail:has(.bidFields){grid-template-columns:minmax(290px,1.2fr) minmax(280px,1fr) minmax(250px,.95fr) minmax(220px,.8fr)}
+ .controlRail>*{min-width:0}
+ .controlRail .mandate{grid-column:1;grid-row:1/3;background:none;border:0;padding:0;font-size:.85rem}
+ .controlRail .mandate>.flex{display:none}
+ .controlRail .mandate .meter{padding:1px 0}
+ .controlRail .wish{margin-top:3px;padding-top:4px;font-size:.78rem}
+ .controlRail .lightRow{grid-column:2;grid-row:1;border:0;padding:4px 0}
+ .controlRail>.flex{grid-column:2;grid-row:2;border-top:1px solid var(--line)}
+ .controlRail .bidFields{grid-column:3;grid-row:1/3}
+ .controlRail .moveBox{grid-column:-2/-1;grid-row:1/3}
+ .controlRail .primary{margin:0;min-height:46px}
+ .controlRail .below{margin:2px 0 0}
+}
+@media(min-width:1251px) and (max-width:1500px){.pile .art{display:none}.pile{grid-template-columns:auto 25px;padding:4px 8px 4px 14px}.pile:has(>svg){grid-template-columns:22px auto 25px}.handArea .playhead{gap:14px}}
+
+/* Keep the move within reach, and give the height to the cards. */
+@media(min-width:1101px){
+ .controlRail{background:#0b242cf5;box-shadow:0 8px 26px #0008}
+ .field{padding-bottom:10px}
+ #app:has(.handArea) .scene{padding-block:8px}
+ #app:has(.handArea) .party .portrait{width:clamp(66px,5.4vw,104px)}
+ .handArea .playhead{margin:6px 0 2px}
+ .planNudge{padding-block:7px!important}
+}
+@media(min-width:1101px) and (max-height:900px){
+ .spread{padding:12px 0 18px}
+ .spread .actionFace .art{height:clamp(72px,10.5vh,96px)}
+ .actionFace .script{margin:5px 0 7px}.cardRule{margin-bottom:6px;padding:4px 7px}
+}
+
+@media(min-width:1101px) and (min-height:900px){.controlRail{position:sticky;bottom:10px;z-index:40}}
+@media(min-width:1101px){
+ .handArea .playhead h2{flex:none;white-space:nowrap}
+ .handArea .playhead .gold,.controlRail .gold{white-space:nowrap}
+ .controlRail>.flex .gold{font-size:.8rem;gap:5px}
+ .controlRail .lightRow{gap:4px 8px;font-size:.8rem}
+}
+@media(min-width:1251px) and (max-width:1400px){.handArea .playhead{gap:9px}.piles{gap:6px}.pile{padding:3px 6px 3px 10px;gap:6px}.pile b{font-size:.98rem}.handArea .playhead .gold{font-size:.84rem;padding-inline:6px}}
