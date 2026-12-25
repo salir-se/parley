@@ -1,7 +1,7 @@
 // Turns content.ts into plain HTML pages, for crawlers, link previews and people without JavaScript.
 import { LANGUAGES, pageText, quickQuestions, talks } from './content';
 import type { Language, Talk } from './content';
-import { LANGUAGE_IDS, ORIGIN, renderHead, shareImage } from './head';
+import { DEFAULT_LANGUAGE, LANGUAGE_IDS, ORIGIN, renderHead, shareImage } from './head';
 import type { PageInfo, PathIn } from './head';
 import { escapeHtml, summarize } from './html';
 import {
@@ -193,8 +193,11 @@ ${renderHead(language, page)}
 </html>`;
 }
 
-function breadcrumbs(language: Language, trail: [name: string, path: string][]): object {
-  const all: [string, string][] = [[pageText.home[language], homePath(language)], ...trail];
+type Crumb = [name: string, path: string];
+
+/** The way from the start page to this one, for search engines. */
+function breadcrumbs(language: Language, trail: Crumb[]): object {
+  const all: Crumb[] = [[pageText.home[language], homePath(language)], ...trail];
   return {
     '@type': 'BreadcrumbList',
     itemListElement: all.map(([name, path], index) => ({
@@ -380,27 +383,30 @@ Sitemap: ${ORIGIN}/sitemap.xml
 `;
 
 function renderLlmsText(): string {
+  const english = DEFAULT_LANGUAGE;
   const talkLinks = talks.map(
     (talk) =>
-      `- [${talk.question[0]}](${ORIGIN}${talkPath(talk)(0)}): ${summarize(talk.answer[0])}`,
+      `- [${talk.question[english]}](${ORIGIN}${talkPath(talk)(english)}): ${summarize(talk.answer[english])}`,
   );
-  const questions = quickQuestions.map(({ question, answer }) => `- ${question[0]} ${answer[0]}`);
+  const questions = quickQuestions.map(
+    ({ question, answer }) => `- ${question[english]} ${answer[english]}`,
+  );
 
   return `# Parley
 
-> ${pageText.aboutText[0]}
+> ${pageText.aboutText[english]}
 
 Available in English, Swedish and Russian. Swap /en for /sv or /ru in any address below.
 
 ## Play
 
-- [Play Parley](${ORIGIN}/en): ${pageText.description[0]}
+- [Play Parley](${ORIGIN}${homePath(english)}): ${pageText.description[english]}
 
-## ${pageText.learnTitle[0]}
+## ${pageText.learnTitle[english]}
 
 ${talkLinks.join('\n')}
 
-## ${pageText.faqTitle[0]}
+## ${pageText.faqTitle[english]}
 
 ${questions.join('\n')}
 `;

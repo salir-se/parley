@@ -56,4 +56,4 @@ None of the tests use a paid AI service.
 2. Run the tests.
 3. Open a pull request that says what changes for the player.
 
-To record the README demo again, see `scripts/art/record-demo.mjs`.
+To record the README demo again, see `scripts/art/record-demo.ts`.

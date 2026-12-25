@@ -5,6 +5,8 @@ import { escapeHtml, jsonLd } from './html';
 /** The server puts the real site address in here, so each host links to itself. */
 export const ORIGIN = '__ORIGIN__';
 
+/** The language for visitors and crawlers that did not ask for another one. */
+export const DEFAULT_LANGUAGE: Language = 0;
 export const LANGUAGE_IDS: readonly Language[] = [0, 1, 2];
 
 const LOCALES = ['en_US', 'sv_SE', 'ru_RU'] as const;
@@ -41,7 +43,7 @@ export function renderHead(language: Language, page: PageInfo): string {
 <meta name="description" content="${description}">
 <link rel="canonical" href="${url}">
 ${translations.join('\n')}
-<link rel="alternate" hreflang="x-default" href="${ORIGIN}${page.path(0)}">
+<link rel="alternate" hreflang="x-default" href="${ORIGIN}${page.path(DEFAULT_LANGUAGE)}">
 <meta name="robots" content="max-image-preview:large">
 <meta name="theme-color" content="#0b1c21">
 <meta property="og:type" content="${page.type ?? 'website'}">

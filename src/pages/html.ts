@@ -11,12 +11,15 @@ export const jsonLd = (graph: object[]): string => {
   return `<script type="application/ld+json">${data.replaceAll('<', '\\u003c')}</script>`;
 };
 
-/** Search results cut long descriptions, so stop at a full sentence. */
+/** Search results cut descriptions that are longer than about this many characters. */
+const MAX_SUMMARY_LENGTH = 165;
+
+/** The first sentences that fit in a search result, and always at least one. */
 export function summarize(text: string): string {
   const sentences = text.match(/[^.!?]+[.!?]+/g) ?? [text];
   let summary = '';
   for (const sentence of sentences) {
-    if (summary !== '' && summary.length + sentence.length > 165) {
+    if (summary !== '' && summary.length + sentence.length > MAX_SUMMARY_LENGTH) {
       break;
     }
     summary += sentence;
