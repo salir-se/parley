@@ -51,7 +51,8 @@ async function inspect(page,name,screen){
     const out=[],root=document.querySelector('dialog[open]')||document.body,text=root.innerText
     for(const m of text.matchAll(/.{0,30}(undefined|NaN|\[object|null\b|\{\w+\}|\|).{0,30}/g))out.push('broken text: '+m[0].trim())
     for(const m of text.matchAll(/.{0,30}(\.\.(?!\.)|,\.|\s[,.;](?=\s)|\?\.|!\.|“\s|(?<!\p{L}[.,]?)\s”(?!\p{L})|\b(\p{L}{3,}) \2\b).{0,20}/giu))out.push('punctuation or repeated word: '+m[0].trim())
-    if(ru)for(const m of text.matchAll(/\b[A-Za-z]{4,}(?: [A-Za-z]{3,})+\b/g))if(!/Alex|Maya|Reed|Chen|English|Parley|GPT|OpenAI|API/i.test(m[0]))out.push('untranslated: '+m[0])
+    // A room code can be all letters, so it is not a missing translation.
+    if(ru)for(const m of text.matchAll(/\b[A-Za-z]{4,}(?: [A-Za-z]{3,})+\b/g))if(!/^[A-Z2-9]{5} [A-Z2-9]{5}$/.test(m[0])&&!/Alex|Maya|Reed|Chen|English|Parley|GPT|OpenAI|API/i.test(m[0]))out.push('untranslated: '+m[0])
     if(document.documentElement.scrollWidth>innerWidth+1)out.push('page scrolls sideways by '+(document.documentElement.scrollWidth-innerWidth)+'px')
     // A dialog scrolls on its own, so the page check above can't see it.
     if(root.matches('dialog')&&root.scrollWidth>root.clientWidth+1){
