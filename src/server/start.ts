@@ -70,10 +70,12 @@ async function compress(request: Request, response: Response): Promise<Response>
 
 process.umask(0o077);
 const port = readPort();
-const publicOrigin = process.env['PUBLIC_ORIGIN'];
-const publicUrl = readPublicUrl(publicOrigin ? publicOrigin : `http://localhost:${port}`);
+// An empty value counts as not set, which is how Docker Compose passes a missing variable.
+const configuredOrigin = process.env['PUBLIC_ORIGIN'] ?? '';
+const isPublic = configuredOrigin !== '';
+const publicUrl = readPublicUrl(isPublic ? configuredOrigin : `http://localhost:${port}`);
 // Without PUBLIC_ORIGIN, accept either loopback name so both work in a browser.
-const loopbackHosts = publicOrigin ? [] : [`localhost:${port}`, `127.0.0.1:${port}`];
+const loopbackHosts = isPublic ? [] : [`localhost:${port}`, `127.0.0.1:${port}`];
 
 const bundle = (await import(join(ROOT, 'dist/server/index.js'))) as { default: Worker };
 const database = openDatabase(resolve(ROOT, process.env['PARLEY_DB'] ?? 'data/parley.sqlite'));
