@@ -227,6 +227,20 @@ const belowTheGame = defineGlobalStyles({
     _focusVisible: outline,
     _max720: { gridRow: '1', justifySelf: 'center' },
   },
+  '.madeBy': {
+    gridColumn: '1 / -1',
+    margin: '0',
+    color: 'fg.muted',
+    fontSize: '0.875rem',
+    textAlign: 'center',
+  },
+  '.madeBy a': {
+    display: 'inline-block',
+    padding: '6px 0',
+    color: 'accent',
+    textUnderlineOffset: '3px',
+    _focusVisible: outline,
+  },
   '.coffeeButton svg': { flex: 'none', width: '1.4rem', height: '1.7rem' },
 });
 

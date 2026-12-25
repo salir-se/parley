@@ -143,7 +143,7 @@ The [privacy page](https://parley.salir.one/en/privacy) has the full story. In s
 
 Questions, bugs and ideas are welcome in [GitHub Issues](https://github.com/salir-se/parley/issues). Better Swedish and Russian wording is especially useful. See [CONTRIBUTING.md](.github/CONTRIBUTING.md) to get started.
 
-Parley is maintained by [salir-se](https://github.com/salir-se).
+Parley is developed by [salir.one](https://salir.one) (Your AI sales automation).
 
 ## License
 

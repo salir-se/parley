@@ -171,6 +171,13 @@ function renderHome(template: string, language: Language): string {
 const LOGO =
   '<svg viewBox="0 0 32 32" width="30" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#123b40"/><path d="M16 4Q17 15 27 16Q17 17 16 28Q15 17 5 16Q15 15 16 4" fill="#edc681"/></svg>';
 
+const SALIR = '<a href="https://salir.one">salir.one</a>';
+const MADE_BY = [
+  `Parley is developed by ${SALIR} (Your AI sales automation)`,
+  `Parley utvecklas av ${SALIR} (Din AI-automation för försäljning)`,
+  `Разработчик Parley — ${SALIR} (ваша ИИ-автоматизация продаж)`,
+] as const;
+
 /** The frame around every page that is not the game itself. */
 function renderShell(language: Language, css: string, page: PageInfo, body: string): string {
   const links = LANGUAGE_IDS.map((id) => {
@@ -194,6 +201,7 @@ ${renderHead(language, page)}
 <a class="play" href="${homePath(language)}">${pageText.play[language]}</a>
 </header>
 <main>${body}</main>
+<footer>${MADE_BY[language]}</footer>
 </body>
 </html>`;
 }
