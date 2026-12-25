@@ -1,7 +1,9 @@
 import { at } from './at';
 import { cardFx, isTrick, ruleOf } from './card-rules';
-import { which } from './match';
-import * as situation from './scenarios';
+import { BUYER, DISCOUNT_CARD, Kind, Payment, Reply, SELLER } from './codes';
+import { LISTEN, which } from './match';
+import { stories } from './scenarios';
+import * as situation from './situations';
 import type { CardEffect, MatchView, Reaction, Side } from './types';
 
 export interface IntentEffect {
@@ -16,9 +18,16 @@ export interface IntentEffect {
   hit?: boolean | null;
 }
 
-/** Offering a discount (seller card 4) is not a real question. */
-export const isQuestion = (side: Side, id: number): boolean =>
-  id < 20 && !(side === 0 && (id === 4 || isTrick(side, id)));
+/** Asks and benefits count as questions, but a seller's discount or trick does not. */
+export function isQuestion(side: Side, id: number): boolean {
+  if (which(id) > Kind.benefit) {
+    return false;
+  }
+  return side === BUYER || (id !== DISCOUNT_CARD && !isTrick(side, id));
+}
+
+/** What each kind of card adds to the other side's trust. */
+const BASE_TRUST = [3, 3, 4, 1, 0, 0];
 
 /**
  * The one rule that makes each situation different. It is part of the numbers on the card,
@@ -36,57 +45,62 @@ function storyTwist(
     return null;
   }
 
-  const [kind] = at(situation.stories, state.c);
-  if (kind === situation.STRETCHED) {
-    return side === 0 && reaction === 0 ? { mine: 8 } : null;
+  const [story] = at(stories, state.c);
+  if (story === situation.STRETCHED) {
+    return side === SELLER && reaction === Reply.pushBack ? { mine: 8 } : null;
   }
   // Every other rule is about how the seller handles Maya.
-  if (side !== 0) {
+  if (side !== SELLER) {
     return null;
   }
 
-  const suit = which(id);
-  const asksForSomething = suit === 3 || suit === 4;
-  const own = state.log.filter((entry) => entry.i === 0);
-  const asked = own.some((entry) => isQuestion(0, entry.id));
-  const showed = (wanted: number): boolean =>
-    own.some((entry) => entry.kind === wanted && !(state.cards && ruleOf(0, entry.id)?.weak));
+  const kind = which(id);
+  const offersPrice = kind === Kind.price;
+  const wantsSomething = offersPrice || kind === Kind.sign;
+  const givesDiscount = offersPrice && rate < 100;
+  const own = state.log.filter((entry) => entry.i === SELLER);
+  const hasAsked = own.some((entry) => isQuestion(SELLER, entry.id));
+  const hasShown = (wanted: number): boolean =>
+    own.some((entry) => entry.kind === wanted && !(state.cards && ruleOf(SELLER, entry.id)?.weak));
 
-  switch (kind) {
+  switch (story) {
     case situation.BURNED:
-      return asksForSomething && !asked ? { trust: -12 } : null;
+      return wantsSomething && !hasAsked ? { trust: -12 } : null;
     case situation.BARGAIN:
-      return suit === 3 && !asked ? { trust: -9, mine: 6 } : null;
+      return offersPrice && !hasAsked ? { trust: -9, mine: 6 } : null;
     case situation.WORRIED:
-      return asksForSomething && !showed(2) ? { other: 14 } : null;
+      return wantsSomething && !hasShown(Kind.proof) ? { other: 14 } : null;
     case situation.RIVAL:
-      return asksForSomething && !showed(1) ? { trust: -11 } : null;
+      return wantsSomething && !hasShown(Kind.benefit) ? { trust: -11 } : null;
     case situation.PROMISE:
       // A promise is not money. A discount needs something real today: payment up front.
-      return suit === 3 && rate < 100 && term === 1 ? { mine: 14 } : null;
+      return givesDiscount && term === Payment.startSmall ? { mine: 14 } : null;
     case situation.OVERCHARGED: {
-      if (reaction === 0) {
+      if (reaction === Reply.pushBack) {
         return { trust: -12 };
       }
-      const listened = reaction === 1 || own.some((entry) => entry.rx === 1);
-      return asksForSomething && !listened ? { trust: -10 } : null;
+      const hasListened =
+        reaction === Reply.listen || own.some((entry) => entry.rx === Reply.listen);
+      return wantsSomething && !hasListened ? { trust: -10 } : null;
     }
     case situation.MIDDLEMAN:
-      if (!asksForSomething || asked) {
+      if (!wantsSomething || hasAsked) {
         return null;
       }
-      return suit === 3 ? { mine: 12 } : { trust: -14 };
+      return offersPrice ? { mine: 12 } : { trust: -14 };
     case situation.CASHBACK:
-      return suit === 3 && !showed(2) ? { mine: 13 } : null;
+      return offersPrice && !hasShown(Kind.proof) ? { mine: 13 } : null;
     case situation.AGAIN:
-      return suit === 3 && rate < 100 && !showed(1) ? { mine: 10, trust: -5 } : null;
+      return givesDiscount && !hasShown(Kind.benefit) ? { mine: 10, trust: -5 } : null;
     case situation.SILENT: {
-      const heard = state.log.at(-1);
-      const wentQuiet = heard?.i === 1 && heard.id === 60;
-      return asksForSomething && wentQuiet ? { trust: -13 } : null;
+      const previous = state.log.at(-1);
+      const buyerWentQuiet = previous?.i === BUYER && previous.id === LISTEN;
+      return wantsSomething && buyerWentQuiet ? { trust: -13 } : null;
     }
-    case situation.RUSHED:
-      return suit < 2 && state.log.length >= 4 ? { other: 12 } : null;
+    case situation.RUSHED: {
+      const isStillAsking = kind === Kind.ask || kind === Kind.benefit;
+      return isStillAsking && state.log.length >= 4 ? { other: 12 } : null;
+    }
     default:
       return null;
   }
@@ -94,30 +108,30 @@ function storyTwist(
 
 /** Matches recorded before every card was different had small bonuses for a few card numbers. */
 function oldCardEffect(state: MatchView, id: number): Required<CardEffect> {
-  const effect = { trust: 0, mine: 0, other: 0 };
+  const kind = which(id);
+  if (kind === Kind.luck) {
+    return { trust: 8, mine: -10, other: -8 };
+  }
+  if (kind > Kind.luck) {
+    return { trust: 0, mine: 0, other: 0 };
+  }
+
   const variant = id % 10;
-
-  if (id < 10 && variant === 2) {
-    effect.trust += state.log.at(-1)?.kind === 3 ? 6 : -7;
+  if (variant === 3) {
+    return { trust: -2, mine: -4, other: 0 };
   }
-  if (id < 10 && variant === 4) {
-    effect.trust += state.seen[1] ? 3 : -5;
-  }
-  if (id < 50 && variant === 5) {
-    effect.mine += 3;
-    effect.trust += 3;
-  }
-  if (id < 50 && variant === 3) {
-    effect.mine -= 4;
-    effect.trust -= 2;
-  }
-  if (id >= 50 && id < 60) {
-    effect.mine -= 10;
-    effect.other -= 8;
-    effect.trust += 8;
+  if (variant === 5) {
+    return { trust: 3, mine: 3, other: 0 };
   }
 
-  return effect;
+  let trust = 0;
+  if (kind === Kind.ask && variant === 2) {
+    trust = state.log.at(-1)?.kind === Kind.price ? 6 : -7;
+  }
+  if (kind === Kind.ask && variant === 4) {
+    trust = state.seen[Kind.benefit] ? 3 : -5;
+  }
+  return { trust, mine: 0, other: 0 };
 }
 
 /** What a card and a reply would do now. `trust` is the other side's, `mine` is your own risk. */
@@ -129,18 +143,21 @@ export function intentEffect(
   term = state.term,
   rate = state.rate,
 ): IntentEffect {
-  const suit = which(id);
-  const pushesBack = reaction === 0;
-  const listens = reaction === 1;
-  const playsSafe = reaction === 2;
+  const kind = which(id);
+  const pushesBack = reaction === Reply.pushBack;
+  const listens = reaction === Reply.listen;
+  const playsSafe = reaction === Reply.playSafe;
 
-  const hasProof = Boolean(state.seen[2]) || suit === 2;
-  const repeats = state.log.at(-2)?.kind === suit;
-  const combo = ((pushesBack || playsSafe) && suit === 2) || (listens && suit === 0);
+  const hasProof = Boolean(state.seen[Kind.proof]) || kind === Kind.proof;
+  const repeats = state.log.at(-2)?.kind === kind;
+  const combo =
+    ((pushesBack || playsSafe) && kind === Kind.proof) || (listens && kind === Kind.ask);
   const pressure =
-    (pushesBack && !hasProof) || (playsSafe && suit === 4) || (suit === 4 && !hasProof);
+    (pushesBack && !hasProof) ||
+    (playsSafe && kind === Kind.sign) ||
+    (kind === Kind.sign && !hasProof);
 
-  let trust = [3, 3, 4, 1, 0, 0][suit] ?? Number.NaN;
+  let trust = BASE_TRUST[kind] ?? 0;
   let mine = 0;
   let other = 0;
 
@@ -162,25 +179,25 @@ export function intentEffect(
   mine += card.mine;
   other += card.other;
 
-  if (suit === 1) {
+  if (kind === Kind.benefit) {
     other -= 4;
-    trust += state.seen[0] ? 4 : -2;
+    trust += state.seen[Kind.ask] ? 4 : -2;
   }
-  if (suit === 2) {
-    mine += side === 0 ? 3 : -8;
-    other += side === 0 ? -12 : 2;
+  if (kind === Kind.proof) {
+    mine += side === SELLER ? 3 : -8;
+    other += side === SELLER ? -12 : 2;
     mine -= playsSafe ? 6 : 0;
   }
-  if (suit === 3) {
+  if (kind === Kind.price) {
     // Paying now is safer for the seller. Starting small is safer for the buyer.
     const [myShare, theirShare] = paymentRisk(side, term);
     mine += 4 + myShare;
     other += -3 + theirShare;
   }
-  if (suit === 4 && !state.seen[3]) {
+  if (kind === Kind.sign && !state.seen[Kind.price]) {
     trust -= 6;
   }
-  if (id === 60) {
+  if (id === LISTEN) {
     trust = listens ? 1 : -2;
   }
 
@@ -200,10 +217,11 @@ export function intentEffect(
   };
 }
 
+/** How the payment plan moves the risk of both sides. */
 function paymentRisk(side: Side, term: number): [mine: number, theirs: number] {
-  const startsSmall = term === 1;
+  const startsSmall = term === Payment.startSmall;
   if (startsSmall) {
-    return side === 0 ? [5, -6] : [-6, 5];
+    return side === SELLER ? [5, -6] : [-6, 5];
   }
-  return side === 0 ? [-4, 3] : [3, -4];
+  return side === SELLER ? [-4, 3] : [3, -4];
 }

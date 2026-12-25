@@ -1,8 +1,9 @@
-import { at } from './at';
+import { at, otherSide } from './at';
+import { Payment, Reply, SELLER, Surprises } from './codes';
 import { mission, which } from './match';
 import { moveDeal } from './move';
 import { deals } from './scenarios';
-import type { MatchState, Random } from './types';
+import type { MatchState, Random, Secret, Side } from './types';
 
 /** Rebuilds a finished match as it stood before move `k`, from its hands and random draws. */
 export function practiceAt(state: MatchState, k: number): MatchState {
@@ -33,6 +34,19 @@ export function practiceAt(state: MatchState, k: number): MatchState {
   return match;
 }
 
+/** Deals `id` into the hand if it is still in the draw pile, in exchange for the card at `place`. */
+function dealIntoHand(secret: Secret, id: number, place: number): void {
+  const hand = at(secret.hand, which(id));
+  const pile = at(secret.draw, which(id));
+  if (hand.includes(id)) {
+    return;
+  }
+  const index = place % hand.length;
+  pile.splice(pile.indexOf(id), 1);
+  pile.push(at(hand, index));
+  hand[index] = id;
+}
+
 /** The puzzle "Save the deal": always the same difficult position. */
 export function rescueDeal(): MatchState {
   let seed = 147;
@@ -43,28 +57,23 @@ export function rescueDeal(): MatchState {
 
   const luma = deals.findIndex((deal) => deal[3] === 'Luma');
   let match = mission(luma, 4, random, true);
-  Object.assign(match.secret[0], { money: 83, risk: 62, priority: 1, by: 4 });
-  Object.assign(match.secret[1], { money: 90, risk: 55, priority: 1, by: 4 });
+  Object.assign(match.secret[0], { money: 83, risk: 62, priority: Payment.startSmall, by: 4 });
+  Object.assign(match.secret[1], { money: 90, risk: 55, priority: Payment.startSmall, by: 4 });
   match.challenge = true;
-  match.surprise = { when: 3, type: 2 };
+  match.surprise = { when: 3, type: Surprises.busyCrew };
 
   // The opening moves must be in the hands they are played from.
   const sequence = [0, 22, 31, 25];
-  for (const [k, id] of sequence.entries()) {
-    const secret = at(match.secret, k % 2);
-    const pile = at(secret.draw, which(id));
-    const hand = at(secret.hand, which(id));
-    if (!hand.includes(id)) {
-      pile.splice(pile.indexOf(id), 1);
-      pile.push(at(hand, k % hand.length));
-      hand[k % hand.length] = id;
-    }
+  let side: Side = SELLER;
+  for (const [turn, id] of sequence.entries()) {
+    dealIntoHand(match.secret[side], id, turn);
+    side = otherSide(side);
   }
   match.openingHands = structuredClone(match.secret);
 
   for (const id of sequence) {
-    const rx = match.log.length > 0 ? 1 : -1;
-    match = moveDeal(match, { id, rx, term: 1, rate: 95 }, random);
+    const rx = match.log.length > 0 ? Reply.listen : Reply.none;
+    match = moveDeal(match, { id, rx, term: Payment.startSmall, rate: 95 }, random);
   }
   return match;
 }

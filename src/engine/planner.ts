@@ -1,5 +1,7 @@
 import { aiMove, cardValue } from './ai';
+import type { Offer } from './ai';
 import { at, otherSide } from './at';
+import { BUYER, DISCOUNT_CARD, Kind, OLD_DECK, Reply, SELLER } from './codes';
 import {
   ACCEPT,
   bonusBy,
@@ -11,6 +13,7 @@ import {
   ownSecret,
   priceFits,
   shuffle,
+  suits,
   which,
 } from './match';
 import { moveDeal } from './move';
@@ -89,13 +92,14 @@ function sampleWorld(base: MatchView, side: Side, random: Random): MatchState {
   const me = ownSecret(base, side);
   const other = otherSide(side);
   const rules = base.story ? storyRules(base.c) : PLAIN;
-  const cards = dossier(other, random, rules, base.cards ? DECK : 6);
+  const cards = dossier(other, random, rules, base.cards ? DECK : OLD_DECK);
   const guess: Secret = { ...cards, by: bonusBy(base.limit, random, rules) };
 
   applyKnownFacts(guess, me);
   if (base.canAccept) {
     // They just asked for a signature, so today's numbers must suit them.
-    guess.money = other === 1 ? Math.max(guess.money, base.rate) : Math.min(guess.money, base.rate);
+    guess.money =
+      other === BUYER ? Math.max(guess.money, base.rate) : Math.min(guess.money, base.rate);
     guess.risk = Math.max(guess.risk, base.risk[other]);
     guess.trust = Math.min(guess.trust, base.trust[other]);
   }
@@ -114,70 +118,75 @@ function sampleWorld(base: MatchView, side: Side, random: Random): MatchState {
     ...base,
     openingHands: null,
     rollTape: null,
-    secret: side === 0 ? [mine, guess] : [guess, mine],
+    secret: side === SELLER ? [mine, guess] : [guess, mine],
     surprise,
   };
 }
 
 function plannedReaction(state: MatchView, secret: Secret, first: PricedMove | null): Reaction {
   if (state.log.length === 0) {
-    return -1;
+    return Reply.none;
   }
   if (first && first.rx >= 0) {
     return first.rx;
   }
-  return state.risk[state.turn] > secret.risk - 10 ? 2 : 1;
+  return state.risk[state.turn] > secret.risk - 10 ? Reply.playSafe : Reply.listen;
 }
 
 function plannedRate(state: MatchView, secret: Secret): number | undefined {
   const side = state.turn;
   const fits = (rate: number): boolean => priceFits(side, rate, secret.money);
-  if (state.seen[3] && fits(state.rate)) {
+  if (state.seen[Kind.price] && fits(state.rate)) {
     return state.rate;
   }
 
   const possible = [95, 90, 85, 80, 100].filter(fits);
-  const modest = side === 1 ? possible.find((rate) => rate <= 90) : undefined;
+  const modest = side === BUYER ? possible.find((rate) => rate <= 90) : undefined;
   return modest ?? possible[0];
+}
+
+/** The card with the highest value. The first one wins a tie. */
+function bestCard(state: MatchView, side: Side, cards: number[], offer: Offer): number {
+  let best = at(cards, 0);
+  let bestValue = cardValue(state, side, best, offer);
+  for (const card of cards.slice(1)) {
+    const value = cardValue(state, side, card, offer);
+    if (value > bestValue) {
+      best = card;
+      bestValue = value;
+    }
+  }
+  return best;
 }
 
 /** The move a sensible player makes from one pile. A discount is never offered as a question. */
 export function planMove(state: MatchView, option: number, first: PricedMove | null): Move {
   if (option === SIGN) {
-    return { id: ACCEPT, rx: -1 };
+    return { id: ACCEPT, rx: Reply.none };
   }
 
   const side = state.turn;
   const secret = ownSecret(state, side);
-  const hand = option === 5 ? secret.bonus : at(secret.hand, option);
-  const sensible = hand.filter((id) => side === 1 || id !== 4);
+  const hand = option === Kind.luck ? secret.bonus : at(secret.hand, option);
+  const sensible = hand.filter((id) => side === BUYER || id !== DISCOUNT_CARD);
   const pool = sensible.length > 0 ? sensible : hand;
 
   const rx = plannedReaction(state, secret, first);
   const rate = first ? first.rate : (plannedRate(state, secret) ?? state.rate);
   const term = first ? first.term : secret.priority;
 
-  let id = at(pool, 0);
   if (first && hand.includes(first.id)) {
-    id = first.id;
-  } else if (state.cards && pool.length > 1) {
-    let best = -1e9;
-    for (const card of pool) {
-      const value = cardValue(state, side, card, { reaction: rx, term, rate });
-      if (value > best) {
-        best = value;
-        id = card;
-      }
-    }
+    return { id: first.id, rx, rate, term };
   }
-
+  // Matches with the old cards always took the first one.
+  const id = state.cards ? bestCard(state, side, pool, { reaction: rx, term, rate }) : at(pool, 0);
   return { id, rx, rate, term };
 }
 
 export const planPiles = (state: MatchView, side: Side): number[] => [
   ...(eligible(state) || state.canAccept ? [SIGN] : []),
-  ...[0, 1, 2, 3, 4],
-  ...(ownSecret(state, side).bonus.length > 0 ? [5] : []),
+  ...suits,
+  ...(ownSecret(state, side).bonus.length > 0 ? [Kind.luck] : []),
 ];
 
 const pointsOf = ({ state }: World): number => scoreDeal(state).points;
@@ -210,10 +219,10 @@ function usualCard(ids: number[]): number {
 /** Falls back to a playable option in worlds where the chosen one is missing. */
 function availableOption(state: MatchState, side: Side, option: number, isFirst: boolean): number {
   if (option === SIGN && !eligible(state) && !(state.canAccept && isFirst)) {
-    return 4;
+    return Kind.sign;
   }
-  if (option === 5 && state.secret[side].bonus.length === 0) {
-    return 2;
+  if (option === Kind.luck && state.secret[side].bonus.length === 0) {
+    return Kind.proof;
   }
   return option;
 }
@@ -302,8 +311,8 @@ export function* planTree(
       worlds.filter(({ state }) => test(state)).length >= worlds.length / 2;
     const laterPiles = [
       ...(inMost(eligible) ? [SIGN] : []),
-      ...[0, 1, 2, 3, 4],
-      ...(inMost((state) => state.secret[side].bonus.length > 0) ? [5] : []),
+      ...suits,
+      ...(inMost((state) => state.secret[side].bonus.length > 0) ? [Kind.luck] : []),
     ];
 
     const nodes: PlanNode[] = [];

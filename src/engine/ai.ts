@@ -1,8 +1,10 @@
 import { at, clamp, otherSide } from './at';
+import { BUYER, Clue, Kind, Reply, SELLER } from './codes';
 import { intentEffect } from './card-effects';
 import { isTrick, luckChance, ruleOf } from './card-rules';
 import { ACCEPT, canSignNow, gates, LISTEN, ownSecret, shuffle, visible, WALK_AWAY } from './match';
-import { canAgree, LEAVE, SILENT, stories } from './scenarios';
+import { canAgree, stories } from './scenarios';
+import { LEAVE, SILENT } from './situations';
 import type { LuckEnd, MatchView, Move, Random, Reaction, Secret, Side } from './types';
 
 export interface Offer {
@@ -34,7 +36,7 @@ export function cardValue(state: MatchView, side: Side, id: number, offer: Offer
   }
 
   const trickPenalty = isTrick(side, id) ? 5 : 0;
-  const weakPenalty = card?.weak && !state.seen[2] ? 25 : 0;
+  const weakPenalty = card?.weak && !state.seen[Kind.proof] ? 25 : 0;
   return value - trickPenalty - weakPenalty;
 }
 
@@ -60,24 +62,24 @@ function pickCard(
 
 function chooseReaction(state: MatchView, secret: Secret, random: Random): Reaction {
   if (state.log.length === 0) {
-    return -1;
+    return Reply.none;
   }
   if (state.risk[state.turn] > secret.risk - 9) {
-    return 2;
+    return Reply.playSafe;
   }
-  return state.seen[2] && random() < 0.32 ? 0 : 1;
+  return state.seen[Kind.proof] && random() < 0.32 ? Reply.pushBack : Reply.listen;
 }
 
 /** Never bids past its own limit, and comes down a step each time the price stays blocked. */
 function chooseRate(state: MatchView, secret: Secret, hasRoom: boolean, random: Random): number {
   const side = state.turn;
   const aimsHigh = hasRoom && random() < 0.4;
-  if (side === 1) {
+  if (side === BUYER) {
     return Math.min(Math.floor(secret.money / 5) * 5, aimsHigh ? 85 : 90);
   }
 
-  const tried = state.log.filter((entry) => entry.i === side && entry.kind === 3).length;
-  let wanted = state.seen[3] ? 90 - 5 * Math.max(0, tried - 1) : 95;
+  const tried = state.log.filter((entry) => entry.i === side && entry.kind === Kind.price).length;
+  let wanted = state.seen[Kind.price] ? 90 - 5 * Math.max(0, tried - 1) : 95;
   if (aimsHigh) {
     wanted = 100;
   }
@@ -87,20 +89,23 @@ function chooseRate(state: MatchView, secret: Secret, hasRoom: boolean, random: 
 /** Which stack the talk needs next. */
 function neededKind(state: MatchView, blockers: string[], random: Random): number {
   const side = state.turn;
-  const hasAsked = state.log.some((entry) => entry.i === side && entry.kind < 2);
+  const hasAsked = state.log.some(
+    (entry) => entry.i === side && (entry.kind === Kind.ask || entry.kind === Kind.benefit),
+  );
   if (!hasAsked && state.log.length < 4 && !state.crisis[side]) {
-    return 0;
+    return Kind.ask;
   }
-  if (!state.seen[2]) {
-    return 2;
+  if (!state.seen[Kind.proof]) {
+    return Kind.proof;
   }
-  if (!state.seen[3] || blockers.includes('budget') || blockers.includes('floor')) {
-    return 3;
+  if (!state.seen[Kind.price] || blockers.includes('budget') || blockers.includes('floor')) {
+    return Kind.price;
   }
   if (blockers.length > 0) {
-    return 2;
+    return Kind.proof;
   }
-  return !state.seen[1] && state.log.length < 5 && random() < 0.48 ? 1 : 4;
+  const mayShowValue = !state.seen[Kind.benefit] && state.log.length < 5;
+  return mayShowValue && random() < 0.48 ? Kind.benefit : Kind.sign;
 }
 
 interface Situation {
@@ -114,32 +119,34 @@ function chooseKind(state: MatchView, now: Situation, random: Random): number {
   const other = otherSide(side);
   let kind = neededKind(state, now.blockers, random);
 
-  if (state.log.at(-1)?.kind === 4 && now.blockers.length === 0) {
-    kind = state.crisis[other] ? 2 : 3;
+  // Later checks win. Each one that applies draws its own random number, so none may return early.
+  const isAskedToSign = state.log.at(-1)?.kind === Kind.sign;
+  if (isAskedToSign && now.blockers.length === 0) {
+    kind = state.crisis[other] ? Kind.proof : Kind.price;
   }
-  if (state.seen[3] && now.isUnfavorable && now.hasRoom && random() < 0.4) {
-    kind = 3;
+  if (state.seen[Kind.price] && now.isUnfavorable && now.hasRoom && random() < 0.4) {
+    kind = Kind.price;
   }
   if (state.crisis[other] && random() < 0.65) {
-    kind = 2;
+    kind = Kind.proof;
   }
-  return state.crisis[side] ? 2 : kind;
+  return state.crisis[side] ? Kind.proof : kind;
 }
 
 /** In matches with the old cards, prefer the ones about the issue just raised. */
 function oldFollowUps(kind: number, side: Side, topic: number | undefined): number[] {
   const isAbout = (...cards: number[]): boolean => topic !== undefined && cards.includes(topic);
 
-  if (kind === 0) {
+  if (kind === Kind.ask) {
     return [0, 4, 1];
   }
-  if (kind === 3) {
+  if (kind === Kind.price) {
     return [30, 31, 34, 35];
   }
-  if (kind !== 2) {
+  if (kind !== Kind.proof) {
     return [];
   }
-  if (side === 1) {
+  if (side === BUYER) {
     return isAbout(2, 3, 4, 5, 11, 12) ? [20, 22, 21] : [20, 22];
   }
   if (isAbout(23, 24)) {
@@ -160,42 +167,38 @@ function chooseOldCard(state: MatchView, secret: Secret, kind: number, random: R
 
   const [star] = secret.bonus;
   const usesStar =
-    kind !== 2 &&
+    kind !== Kind.proof &&
     star !== undefined &&
     (state.crisis[state.turn] || random() < 0.18) &&
     state.log.length < 2 * state.limit - 3;
   return usesStar ? star : picked;
 }
 
-/** Moves that depend on the story: leaving in peace, or a buyer who goes quiet. */
-function storyMove(
-  state: MatchView,
-  secret: Secret,
-  hasRoom: boolean,
-  random: Random,
-): Move | null {
-  if (!state.story) {
-    return null;
-  }
-
-  const [situation, level] = at(stories, state.c);
+/** In a story where no price may fit, the seller leaves once it knows that. */
+function shouldLeave(state: MatchView, secret: Secret): boolean {
   // Only the seller's AI leaves on its own. A human seller should make that call.
-  if (situation === LEAVE && state.turn === 0 && secret.intel.includes(0)) {
-    const buyerPrice = state.secret[1]?.money ?? secret.facts?.[0] ?? 100;
-    if (!canAgree(secret.money, buyerPrice)) {
-      return { id: WALK_AWAY, rx: -1 };
-    }
+  if (!state.story || state.turn !== SELLER || !secret.intel.includes(Clue.price)) {
+    return false;
   }
+  const [situation] = at(stories, state.c);
+  const buyerPrice = state.secret[BUYER]?.money ?? secret.facts?.[Clue.price] ?? 100;
+  return situation === LEAVE && !canAgree(secret.money, buyerPrice);
+}
 
+/** In a story with a silent buyer, she sometimes says nothing, more often when it is hard. */
+function goesQuiet(state: MatchView, hasRoom: boolean, random: Random): boolean {
+  if (!state.story || state.turn !== BUYER) {
+    return false;
+  }
+  const [situation, level] = at(stories, state.c);
   const previous = state.log.at(-1);
   const mayGoQuiet =
     situation === SILENT &&
-    state.turn === 1 &&
     previous !== undefined &&
     previous.id !== LISTEN &&
-    !state.crisis[1] &&
+    !state.crisis[BUYER] &&
     hasRoom;
-  return mayGoQuiet && random() < at([0.25, 0.35, 0.45], level) ? { id: LISTEN, rx: 1 } : null;
+  return mayGoQuiet && random() < at([0.25, 0.35, 0.45], level);
 }
 
 /** The computer's move for whoever's turn it is, using only what that player can see. */
@@ -205,16 +208,19 @@ export function aiMove(state: MatchView, random: Random = Math.random): Move {
   const blockers = gates(visible(state, side));
   const rx = chooseReaction(state, secret, random);
 
-  const isUnfavorable = side === 1 ? state.rate >= secret.money : state.rate <= secret.money + 2;
+  const isUnfavorable =
+    side === BUYER ? state.rate >= secret.money : state.rate <= secret.money + 2;
   const hasRoom = state.log.length < 2 * state.limit - 3;
   const wantsMore = hasRoom && isUnfavorable && state.term !== secret.priority && random() < 0.72;
   if (canSignNow(state) && !wantsMore) {
-    return { id: ACCEPT, rx: -1 };
+    return { id: ACCEPT, rx: Reply.none };
   }
 
-  const special = storyMove(state, secret, hasRoom, random);
-  if (special) {
-    return special;
+  if (shouldLeave(state, secret)) {
+    return { id: WALK_AWAY, rx: Reply.none };
+  }
+  if (goesQuiet(state, hasRoom, random)) {
+    return { id: LISTEN, rx: Reply.listen };
   }
 
   const term = secret.priority;
@@ -226,7 +232,10 @@ export function aiMove(state: MatchView, random: Random = Math.random): Move {
 
   const rate = chooseRate(state, secret, hasRoom, random);
   const triesLuck =
-    secret.bonus.length > 0 && (state.crisis[side] || random() < 0.22) && hasRoom && kind !== 2;
+    secret.bonus.length > 0 &&
+    (state.crisis[side] || random() < 0.22) &&
+    hasRoom &&
+    kind !== Kind.proof;
   const id = triesLuck
     ? at(secret.bonus, Math.floor(random() * secret.bonus.length))
     : pickCard(state, side, at(secret.hand, kind), { reaction: rx, term, rate }, random);
