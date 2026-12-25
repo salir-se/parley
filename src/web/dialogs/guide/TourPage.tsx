@@ -21,7 +21,7 @@ import {
   stackName,
 } from '../../texts/common';
 import type { BySide } from '../../texts/common';
-import { firstStory, openLine, storyTitle } from '../../texts/stories';
+import { openLine, storyTitle } from '../../texts/stories';
 
 interface Stop {
   name: Text;
@@ -172,6 +172,11 @@ const buyersQuestion = d({
 });
 
 const EXAMPLE_STORY = 0;
+const exampleGoal = d({
+  en: 'quick answers on weekends',
+  sv: 'snabba svar på helgen',
+  ru: 'быстрые ответы по выходным',
+});
 const LIST_PRICE = 48_000;
 const PRICE_LIMITS: BySide<number> = [0.88 * LIST_PRICE, 0.95 * LIST_PRICE];
 const CARDS_LEFT = [3, 5, 4, 3, 4];
@@ -194,14 +199,13 @@ function Person({ side, isYou }: { side: Side; isYou: boolean }): ReactElement {
 }
 function Talk({ seat }: { seat: Side }): ReactElement {
   const { t } = useT();
-  const need = firstStory(EXAMPLE_STORY)?.need;
   return (
     <>
       <Person side={SELLER} isYou={seat === SELLER} />
       <span className="gWords">
         {fullNames[otherSide(seat)]}
         <b>“{seat === BUYER ? t(buyersQuestion) : openLine(t, EXAMPLE_STORY)}”</b>
-        {t(text.goal)} · {need && t(need)}
+        {t(text.goal)} · {t(exampleGoal)}
       </span>
       <Person side={BUYER} isYou={seat === BUYER} />
     </>

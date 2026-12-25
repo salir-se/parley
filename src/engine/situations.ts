@@ -13,3 +13,11 @@ export const OVERCHARGED = 10;
 export const MIDDLEMAN = 11;
 export const CASHBACK = 12;
 export const AGAIN = 13;
+/** One question isn't enough. Ask two before a price or a signature. */
+export const DIG_DEEPER = 14;
+/** Ask what counts before you show proof. */
+export const PROVE_HERE = 15;
+/** Paying for everything at once scares Maya. */
+export const BIG_BITE = 16;
+/** Bad news gets worse the longer Alex waits. */
+export const BAD_NEWS = 17;

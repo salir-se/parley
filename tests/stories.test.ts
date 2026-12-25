@@ -1,15 +1,19 @@
-// The 54 stories: levels, possible prices, and the one special rule of each situation.
+// The 64 stories: levels, possible prices, and the one special rule of each situation.
 import assert from 'node:assert/strict';
 import { describe, test } from 'bun:test';
 
 import {
   AGAIN,
   at,
+  BAD_NEWS,
   BARGAIN,
+  BIG_BITE,
   BURNED,
   canAgree,
   CASHBACK,
   deals,
+  DIG_DEEPER,
+  FRIENDLY,
   goodWalk,
   intentEffect,
   LEAVE,
@@ -18,6 +22,7 @@ import {
   moveDeal,
   OVERCHARGED,
   PROMISE,
+  PROVE_HERE,
   randomCase,
   RIVAL,
   RUSHED,
@@ -34,25 +39,30 @@ import type { MatchState, Reaction } from '../src/engine';
 import { logOf } from './support/log';
 import { playToEnd } from './support/matches';
 
-const SITUATIONS = 14;
+/** Levels of the situations that don't have all three. */
+const FEWER_LEVELS = new Map([
+  [FRIENDLY, [0, 1]],
+  [PROVE_HERE, [0, 2]],
+  [BAD_NEWS, [1, 2]],
+]);
+const SITUATIONS = 18;
 const LEVELS = [0, 1, 2] as const;
 const PRICE_STEPS = [80, 85, 90, 95, 100];
 /** The first card of the stacks and moves these tests play. */
 const [ASK, BENEFIT, PROOF, PRICE, SIGN, LISTEN] = [0, 10, 20, 30, 40, 60] as const;
 
-test('every situation has its levels, and every level has 18 stories', () => {
+test('every situation has its levels, and every level has about as many stories', () => {
   assert.equal(stories.length, deals.length);
   for (let situation = 0; situation < SITUATIONS; situation += 1) {
     const levels = stories.filter(([kind]) => kind === situation).map(([, level]) => level);
     assert.deepEqual(
       [...new Set(levels)].sort(),
-      situation === 0 ? [0, 1] : [0, 1, 2],
+      FEWER_LEVELS.get(situation) ?? [0, 1, 2],
       'each situation needs its levels',
     );
   }
-  for (const level of LEVELS) {
-    assert.equal(stories.filter((story) => story[1] === level).length, 18);
-  }
+  const sizes = LEVELS.map((level) => stories.filter((story) => story[1] === level).length);
+  assert.deepEqual(sizes, [21, 21, 22]);
 });
 
 test('a random story is never the one just played', () => {
@@ -151,6 +161,34 @@ describe('each situation has one rule, which goes away when the player does the 
       wrong: [ASK, LISTEN],
       right: [ASK, PROOF],
     },
+    {
+      name: 'DIG_DEEPER: ask twice before the price',
+      situation: DIG_DEEPER,
+      card: PRICE,
+      wrong: [ASK, ASK],
+      right: [ASK, ASK, BENEFIT, ASK],
+    },
+    {
+      name: 'PROVE_HERE: ask before showing proof',
+      situation: PROVE_HERE,
+      card: PROOF,
+      wrong: [BENEFIT + 9, ASK],
+      right: [ASK, ASK],
+    },
+    {
+      name: 'BAD_NEWS: no price before the proof',
+      situation: BAD_NEWS,
+      card: PRICE,
+      wrong: [ASK, ASK],
+      right: [PROOF, ASK],
+    },
+    {
+      name: 'BAD_NEWS: the proof may not wait until the third turn',
+      situation: BAD_NEWS,
+      card: PROOF,
+      wrong: [ASK, ASK, BENEFIT, ASK],
+      right: [ASK, ASK],
+    },
   ])('$name', ({ situation, card, wrong, right }) => {
     const tripped = talkAfter(situation, wrong);
     assert(intentEffect(tripped, 0, card, 1).twist);
@@ -158,6 +196,17 @@ describe('each situation has one rule, which goes away when the player does the 
 
     const { story: _, ...oldRecording } = tripped;
     assert(!intentEffect(oldRecording, 0, card, 1).twist, 'old recordings keep the old numbers');
+  });
+
+  test('BIG_BITE: only starting small is safe, and signing looks at the terms on the table', () => {
+    const [PAY_NOW, START_SMALL] = [0, 1];
+    const talk = talkAfter(BIG_BITE, [ASK, ASK]);
+    assert(intentEffect(talk, 0, PRICE, 1, PAY_NOW).twist);
+    assert(!intentEffect(talk, 0, PRICE, 1, START_SMALL).twist);
+
+    const agreed = { ...talk, term: START_SMALL };
+    assert(!intentEffect(agreed, 0, SIGN, 1, PAY_NOW).twist);
+    assert(intentEffect({ ...talk, term: PAY_NOW }, 0, SIGN, 1, START_SMALL).twist);
   });
 
   test('STRETCHED: don’t push back', () => {

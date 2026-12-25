@@ -2,14 +2,18 @@
 import {
   AGAIN,
   at,
+  BAD_NEWS,
   BARGAIN,
+  BIG_BITE,
   BURNED,
   CASHBACK,
+  DIG_DEEPER,
   FRIENDLY,
   LEAVE,
   MIDDLEMAN,
   OVERCHARGED,
   PROMISE,
+  PROVE_HERE,
   RIVAL,
   RUSHED,
   SILENT,
@@ -316,6 +320,74 @@ const situations: Readonly<Record<number, Situation>> = {
       en: 'I’m glad you came back.',
       sv: 'Vad roligt att ni är tillbaka.',
       ru: 'Рад, что вы вернулись.',
+    }),
+  },
+  [DIG_DEEPER]: {
+    name: d({ en: 'Not the whole story', sv: 'Inte hela sanningen', ru: 'Это ещё не всё' }),
+    mood: d({
+      en: 'Maya hasn’t told Alex everything.',
+      sv: 'Maya har inte berättat allt för Alex.',
+      ru: 'Майя рассказала Алексу не всё.',
+    }),
+    tip: d({
+      en: 'The first answer is rarely the whole story. Ask twice before you name a price.',
+      sv: 'Det första svaret är sällan hela sanningen. Fråga två gånger innan du nämner ett pris.',
+      ru: 'Первый ответ редко говорит всё. Спросите дважды, а потом называйте цену.',
+    }),
+    twist: d({
+      en: 'You haven’t asked enough',
+      sv: 'Du har inte frågat tillräckligt',
+      ru: 'Вы спросили слишком мало',
+    }),
+  },
+  [PROVE_HERE]: {
+    name: d({ en: 'Prove it here', sv: 'Visa det här hos oss', ru: 'Докажите у нас' }),
+    mood: d({
+      en: 'Maya won’t trust just any test.',
+      sv: 'Maya litar inte på vilket test som helst.',
+      ru: 'Майя поверит не всякой проверке.',
+    }),
+    tip: d({
+      en: 'Ask what the test must show before you show anything.',
+      sv: 'Fråga vad testet måste visa innan du visar något.',
+      ru: 'Сначала спросите, что должна показать проверка, а потом показывайте.',
+    }),
+    twist: d({
+      en: 'What should this prove?',
+      sv: 'Vad ska det här bevisa?',
+      ru: 'А что это докажет?',
+    }),
+  },
+  [BIG_BITE]: {
+    name: d({ en: 'Too big a bite', sv: 'För mycket på en gång', ru: 'Слишком много сразу' }),
+    mood: d({
+      en: 'The deal on the table is too big for Maya.',
+      sv: 'Affären på bordet är för stor för Maya.',
+      ru: 'Сделка на столе слишком велика для Майи.',
+    }),
+    tip: d({
+      en: 'Offer to start small. All at once is too much for her.',
+      sv: 'Föreslå att ni börjar smått. Allt på en gång är för mycket för henne.',
+      ru: 'Предложите начать с малого. Всё сразу для неё слишком много.',
+    }),
+    twist: d({ en: 'Too much at once', sv: 'För mycket på en gång', ru: 'Слишком много сразу' }),
+  },
+  [BAD_NEWS]: {
+    name: d({ en: 'Bad news first', sv: 'Dåliga nyheter först', ru: 'Сначала плохая новость' }),
+    mood: d({
+      en: 'Something isn’t right yet, and it has to come out.',
+      sv: 'Något stämmer inte än, och det måste fram.',
+      ru: 'Что-то пока не так, и об этом надо сказать.',
+    }),
+    tip: d({
+      en: 'Show it in your first two turns. Bad news gets worse with time.',
+      sv: 'Visa det i dina två första drag. Dåliga nyheter blir värre med tiden.',
+      ru: 'Покажите это в первые два хода. Плохая новость со временем только хуже.',
+    }),
+    twist: d({
+      en: 'She needs to know first',
+      sv: 'Hon behöver veta först',
+      ru: 'Сначала расскажите ей',
     }),
   },
 };

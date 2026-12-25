@@ -17,7 +17,7 @@ import { useApp } from '../parts/use-app';
 import { progressText } from '../screens/HomeScreen';
 import { common, levelNames, modeNames, sideNames } from '../texts/common';
 import { levelOf, situationOf } from '../texts/situations';
-import { storyTitle } from '../texts/stories';
+import { sellerTip, storyTitle } from '../texts/stories';
 import { Frame } from './Frame';
 
 const text = {
@@ -180,12 +180,12 @@ function StoryHint({ setup }: { setup: Setup }): ReactElement {
       </p>
     );
   }
-  const { mood, tip } = situationOf(setup.story);
+  const { mood } = situationOf(setup.story);
   // The tip is written for the seller.
   const playsBuyer = setup.mode === Mode.computer && setup.seat === BUYER;
   return (
     <p>
-      {t(mood)} {!playsBuyer && t(tip)}
+      {t(mood)} {!playsBuyer && sellerTip(t, setup.story)}
     </p>
   );
 }

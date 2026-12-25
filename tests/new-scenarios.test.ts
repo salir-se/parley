@@ -1,11 +1,16 @@
-// The fifty scenarios that wait to join the game: complete data and texts in every language.
+// The owner's fifty scenarios: complete data and texts, and each one is used where it belongs.
 import assert from 'node:assert/strict';
 import { describe, test } from 'bun:test';
 
 import { NEW_RULES, newScenarios } from '../src/engine/new-scenarios';
-import { talks } from '../src/pages/content';
+import { at, stories } from '../src/engine';
+import { LANGUAGES, r, setLanguage } from '../src/i18n';
+import { classicTalks } from '../src/pages/content';
 import type { Localized } from '../src/pages/content';
 import { newRuleTexts, newTalks, toPage } from '../src/pages/new-talks';
+import { talks } from '../src/pages/talks';
+import { levelOf } from '../src/web/texts/situations';
+import { openLine, ownStory } from '../src/web/texts/stories';
 
 const SCENARIOS = 50;
 const LANGUAGE_COUNT = 3;
@@ -33,12 +38,12 @@ test('there are 50 scenarios with their own ids and slugs', () => {
     newScenarios.map(({ id }) => String(id)),
     ids,
   );
-  const slugs = [...newScenarios, ...talks].map(({ slug }) => slug);
-  assert.equal(new Set(slugs).size, SCENARIOS + talks.length, 'a slug is used twice');
+  const slugs = [...newScenarios, ...classicTalks].map(({ slug }) => slug);
+  assert.equal(new Set(slugs).size, SCENARIOS + classicTalks.length, 'a slug is used twice');
 });
 
-test('every new rule has a scenario', () => {
-  const used = newScenarios.flatMap((scenario) => (scenario.fit === 'game' ? scenario.rule : []));
+test('every rule that is still to be built has a scenario', () => {
+  const used = newScenarios.flatMap((scenario) => ('rule' in scenario ? scenario.rule : []));
   assert.deepEqual(new Set(used), new Set(NEW_RULES));
 });
 
@@ -59,9 +64,9 @@ describe('the texts', () => {
     }
   });
 
-  test('include a warning and a lesson exactly when the scenario can be played', () => {
+  test('include a warning and a lesson while the scenario waits for its story', () => {
     for (const [n, { id, fit }] of newScenarios.entries()) {
-      assert.equal(newTalks[n]?.game !== undefined, fit === 'game', id);
+      assert.equal(newTalks[n]?.game !== undefined, fit === 'waiting', id);
     }
   });
 
@@ -74,4 +79,31 @@ describe('the texts', () => {
       }
     }
   });
+});
+
+test('a scenario in the game has a story with its own level, words, warning and lesson', () => {
+  const playable = newScenarios.flatMap((scenario) => (scenario.fit === 'story' ? scenario : []));
+  assert.equal(playable.length, 10);
+  for (const { id, story, level } of playable) {
+    assert(stories[story], id);
+    assert.equal(levelOf(story), level, id);
+    const own = ownStory(story);
+    assert(own?.warning && own.lesson, id);
+    const talk = newTalks.find((other) => other.id === id);
+    for (const [n, language] of LANGUAGES.entries()) {
+      setLanguage(language);
+      assert.equal(openLine(r, story), at(talk?.opening ?? [], n), `${id} opens differently`);
+    }
+  }
+});
+
+test('every scenario has a page, except those that wait for their story', () => {
+  const waiting = newScenarios.filter(({ fit }) => fit === 'waiting');
+  assert.equal(talks.length, classicTalks.length + SCENARIOS - waiting.length);
+  for (const { slug, fit } of newScenarios) {
+    const page = talks.find((talk) => talk.slug === slug);
+    assert.equal(page === undefined, fit === 'waiting', slug);
+    const canPractise = page?.kind !== undefined || page?.story !== undefined;
+    assert.equal(canPractise, fit === 'story' || fit === 'overlap', slug);
+  }
 });

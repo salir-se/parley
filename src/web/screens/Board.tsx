@@ -27,7 +27,7 @@ import type { BySide } from '../texts/common';
 import { cardName, lastMessage, wordsBefore } from '../texts/dialogue';
 import { surpriseTexts } from '../texts/results';
 import { situationOf } from '../texts/situations';
-import { annualSavings, firstStory, storyFacts } from '../texts/stories';
+import { annualSavings, ownStory, storyFacts } from '../texts/stories';
 import { TurnChoices } from './TurnChoices';
 
 const text = {
@@ -92,7 +92,7 @@ export function Warning({ children }: { children: ReactNode }): ReactElement {
   return <div className="warning">{children}</div>;
 }
 
-const goalsOfFirstStories: BySide = [
+const goalsOfOwnStories: BySide = [
   d({
     en: 'Show why it’s worth the price.',
     sv: 'Visa varför det är värt priset.',
@@ -117,8 +117,8 @@ const worksForEveryone = d({
 function Party({ match, side, tag }: { match: MatchView; side: Side; tag: string }): ReactElement {
   const { t } = useT();
   const goal = (): string => {
-    if (firstStory(match.c)) {
-      return t(goalsOfFirstStories[side]);
+    if (ownStory(match.c)) {
+      return t(goalsOfOwnStories[side]);
     }
     return side === SELLER
       ? t(showWorth, { value: money(t, annualSavings(match.c)) })
@@ -176,7 +176,7 @@ export function Scene({ match, side, isAgainstComputer }: SceneProps): ReactElem
               <b>{t(situationOf(match.c).name)}</b> ·{' '}
             </>
           )}
-          {!firstStory(match.c) && `${t(text.testResult)} · `}
+          {!ownStory(match.c) && `${t(text.testResult)} · `}
           {storyFacts(t, match.c)}
         </div>
       </div>

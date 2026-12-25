@@ -2,14 +2,18 @@ import { at } from './at';
 import { BUYER, EASY, HARD, SELLER, Surprises } from './codes';
 import {
   AGAIN,
+  BAD_NEWS,
   BARGAIN,
+  BIG_BITE,
   BURNED,
   CASHBACK,
+  DIG_DEEPER,
   FRIENDLY,
   LEAVE,
   MIDDLEMAN,
   OVERCHARGED,
   PROMISE,
+  PROVE_HERE,
   RIVAL,
   RUSHED,
   SILENT,
@@ -155,6 +159,21 @@ function applySituation(rules: StoryRules, situation: number, level: Level): voi
         [90, 95],
       ];
       rules.risk[SELLER] = byLevel(35, 37, 39);
+      break;
+    case DIG_DEEPER:
+      rules.trust[BUYER] = byLevel(52, 50, 47);
+      break;
+    case PROVE_HERE:
+      rules.trust[BUYER] = byLevel(48, 42, 38);
+      rules.risk[BUYER] = byLevel(42, 45, 47);
+      break;
+    case BIG_BITE:
+      rules.trust[BUYER] = byLevel(47, 43, 40);
+      rules.risk[BUYER] = byLevel(43, 45, 47);
+      rules.riskMax[BUYER] = isHard ? [48, 55] : [55, 62];
+      break;
+    case BAD_NEWS:
+      rules.trust[BUYER] = byLevel(47, 43, 41);
       break;
     default:
       throw new Error('Unknown situation: ' + String(situation));

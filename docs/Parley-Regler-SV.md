@@ -33,7 +33,7 @@ Fyra saker behövs: ni har pratat om bevis, det finns ett pris på bordet, prise
 - **Tiden är ute:** be om underskrift medan det finns ett drag kvar att svara på.
 - **Oj!** En gång per spel händer något som ingen hade planerat.
 
-## Fjorton sorters samtal
+## Arton sorters samtal
 
 Varje berättelse har sin egen utmaning, och stjärnorna visar hur svår den är. **Spela nu** börjar lätt och går vidare när du gör affärer.
 
@@ -51,6 +51,10 @@ Varje berättelse har sin egen utmaning, och stjärnorna visar hur svår den är
 - **Mellanhanden:** ta reda på vem som bestämmer innan du nämner ett pris.
 - **Pengar tillbaka:** kom överens om resultatet först, sedan om pengarna.
 - **Samma rabatt igen:** visa vad de fick innan du rör priset.
+- **Inte hela sanningen:** fråga två gånger innan du nämner ett pris.
+- **Visa det här hos oss:** fråga vad testet måste visa och visa det sedan.
+- **För mycket på en gång:** föreslå att ni börjar smått.
+- **Dåliga nyheter först:** visa problemet i dina två första drag.
 
 ## Planera innan du pratar
 

@@ -5,7 +5,8 @@ import { join } from 'node:path';
 import { describe, test } from 'bun:test';
 
 import { stories } from '../src/engine';
-import { LANGUAGES, pageText, quickQuestions, talks } from '../src/pages/content';
+import { LANGUAGES, pageText, quickQuestions } from '../src/pages/content';
+import { talks } from '../src/pages/talks';
 import type { Language } from '../src/pages/content';
 import { r, setLanguage } from '../src/i18n';
 import { pageTitle } from '../src/web/texts/common';
@@ -34,10 +35,16 @@ const pages = await Promise.all(
 /** What people see: everything outside scripts and styles. */
 const visibleHtml = (html: string): string => html.replace(/<(script|style)\b.*?<\/\1>/gs, '');
 
-test('there is one talk for every situation in the game', () => {
+test('there is a talk for every situation in the game, and the title counts them all', () => {
   const situations = new Set(stories.map(([situation]) => situation));
-  assert.deepEqual(new Set(talks.map((talk) => talk.kind)), situations);
-  assert.equal(new Set(talks.map((talk) => talk.slug)).size, situations.size);
+  const practised = talks.flatMap(({ kind, story }) =>
+    story === undefined ? (kind ?? []) : (stories[story]?.[0] ?? []),
+  );
+  assert.deepEqual(new Set(practised), situations);
+  assert.equal(new Set(talks.map((talk) => talk.slug)).size, talks.length);
+  for (const text of [...pageText.learnTitle, ...pageText.all]) {
+    assert.ok(text.includes(String(talks.length)), text);
+  }
 });
 
 test('the site map lists every page in every language, each with its own title', () => {

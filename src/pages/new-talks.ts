@@ -1,4 +1,4 @@
-// Texts of the fifty scenarios in src/engine/new-scenarios.ts. No page or screen uses them yet.
+// Texts of the fifty scenarios in src/engine/new-scenarios.ts, for the "what to say" pages.
 // The English is the owner's. Translate by meaning, and keep facts and numbers the same.
 import type { NewRule, ScenarioId } from '../engine/new-scenarios';
 import type { Localized, Talk } from './content';
@@ -19,7 +19,7 @@ export interface NewTalk {
   why: Localized;
   /** What a good ending looks like. */
   answer: Localized;
-  /** Only for scenarios that can be played. */
+  /** Only for scenarios that wait for their story. src/web/texts/own-stories.ts has the others. */
   game?: {
     /** On the card, before the player makes the mistake. */
     warning: Localized;
@@ -34,8 +34,8 @@ function quoted([en, sv, ru]: Localized): Localized {
   return [`“${en}”`, `”${sv}”`, russian];
 }
 
-/** The scenario as a "what to say" page. A page also needs a situation to practise. */
-export function toPage(talk: NewTalk, slug: string): Omit<Talk, 'kind'> {
+/** The scenario as a "what to say" page. */
+export function toPage(talk: NewTalk, slug: string): Omit<Talk, 'group'> {
   const reply = quoted(talk.reply);
   const followUp = quoted(talk.followUp);
   return {
@@ -54,30 +54,6 @@ export function toPage(talk: NewTalk, slug: string): Omit<Talk, 'kind'> {
 
 /** What the player sees about each new rule before the talk starts. */
 export const newRuleTexts: Record<NewRule, { name: Localized; hint: Localized }> = {
-  askTwice: {
-    name: ['Not the whole story', 'Inte hela sanningen', 'Это ещё не всё'],
-    hint: [
-      'The first answer is rarely the whole story. Ask twice before you name a price.',
-      'Det första svaret är sällan hela sanningen. Fråga två gånger innan du nämner ett pris.',
-      'Первый ответ редко говорит всё. Спросите дважды, а потом называйте цену.',
-    ],
-  },
-  askThenProve: {
-    name: ['Prove it here', 'Visa det här hos oss', 'Докажите у нас'],
-    hint: [
-      'Ask what the test must show before you show anything.',
-      'Fråga vad testet måste visa innan du visar något.',
-      'Сначала спросите, что должна показать проверка, а потом показывайте.',
-    ],
-  },
-  startSmall: {
-    name: ['Too big a bite', 'För mycket på en gång', 'Слишком много сразу'],
-    hint: [
-      'Offer to start small. All at once is too much for her.',
-      'Föreslå att ni börjar smått. Allt på en gång är för mycket för henne.',
-      'Предложите начать с малого. Всё сразу для неё слишком много.',
-    ],
-  },
   getPaidFirst: {
     name: ['Who pays until then?', 'Vem betalar så länge?', 'А пока платит кто?'],
     hint: [
@@ -92,14 +68,6 @@ export const newRuleTexts: Record<NewRule, { name: Localized; hint: Localized }>
       'When she asks for more, “I hear you” sounds like a yes. Push back or play it safe.',
       'När hon vill ha mer låter ”Jag hör dig” som ett ja. Säg emot eller ta det lugnt.',
       'Когда она просит больше, «Понимаю» звучит как «да». Возразите или ответьте осторожно.',
-    ],
-  },
-  tellEarly: {
-    name: ['Bad news first', 'Dåliga nyheter först', 'Сначала плохая новость'],
-    hint: [
-      'You know something she doesn’t. Show it in your first two turns.',
-      'Du vet något som hon inte vet. Visa det i dina två första drag.',
-      'Вы знаете то, чего не знает она. Покажите это в первые два хода.',
     ],
   },
 };
@@ -153,18 +121,6 @@ export const newTalks: readonly NewTalk[] = [
       'Ta reda på hur många som ska äta middag och när de bestämmer sig. Annars tackar du nej till att lämna en offert bara för syns skull.',
       'Узнайте, на сколько человек нужен ужин и когда его выберут. Или вежливо откажитесь считать для галочки.',
     ],
-    game: {
-      warning: [
-        'She only wants a third price',
-        'Hon vill bara ha ett tredje pris',
-        'Ей нужна только третья цена',
-      ],
-      lesson: [
-        'Find the part that’s still open before you name a price. If nothing is open, don’t spend your evening on it.',
-        'Hitta det som inte är bestämt än innan du nämner ett pris. Är allt redan klart ska du inte lägga kvällen på det.',
-        'Прежде чем называть цену, найдите то, что ещё не решено. Если решено всё, не тратьте на это вечер.',
-      ],
-    },
   },
   {
     id: 'P02',
@@ -373,14 +329,6 @@ export const newTalks: readonly NewTalk[] = [
       'Hitta var det tar stopp och testa en ändring i packningen innan du ger pris på utrustning.',
       'Найдите, где всё застревает, и попробуйте что-то поменять на сборке. А цену на печь называйте потом.',
     ],
-    game: {
-      warning: ['Is it really the oven?', 'Är det verkligen ugnen?', 'Точно ли дело в печи?'],
-      lesson: [
-        'Follow one order from start to finish. Fix the spot where it gets stuck, even if you sell less today.',
-        'Följ en beställning från början till slut. Lös det där det tar stopp, även om du säljer mindre i dag.',
-        'Проследите один заказ от начала до конца. Исправьте то место, где он застревает, даже если сегодня продадите меньше.',
-      ],
-    },
   },
   {
     id: 'P06',
@@ -540,18 +488,6 @@ export const newTalks: readonly NewTalk[] = [
       'Räkna om med övertiden i centrum, eller avsluta om det inte passar längre.',
       'Пересчитайте выгоду через переработки. А если она больше не сходится, закройте сделку.',
     ],
-    game: {
-      warning: [
-        'That was the old boss’s reason',
-        'Det var förra chefens skäl',
-        'Это было важно прежнему директору',
-      ],
-      lesson: [
-        'A new boss has new goals. Ask what they are before you bring out the old offer.',
-        'En ny chef har nya mål. Fråga vilka de är innan du tar fram det gamla förslaget.',
-        'У нового директора новые цели. Спросите о них, а потом доставайте старое предложение.',
-      ],
-    },
   },
   {
     id: 'P09',
@@ -699,14 +635,6 @@ export const newTalks: readonly NewTalk[] = [
       'Gör en första beställning med en person som ni har valt ut, och bestäm vilken dag de ska ge besked.',
       'Выберите, кто оформит первый заказ, сделайте его вместе и назначьте день решения.',
     ],
-    game: {
-      warning: ['What would this test show?', 'Vad ska testet visa?', 'А что покажет эта проба?'],
-      lesson: [
-        'More time won’t fix a stuck test. Ask what got in the way, then try one real order.',
-        'Mer tid hjälper inte ett test som har kört fast. Fråga vad som kom emellan och testa sedan en riktig beställning.',
-        'Лишнее время не спасёт застрявшую пробу. Спросите, что помешало, а потом попробуйте один настоящий заказ.',
-      ],
-    },
   },
   {
     id: 'P12',
@@ -931,14 +859,6 @@ export const newTalks: readonly NewTalk[] = [
       'Ge ett eget löfte och en reservplan för leveranser som måste komma i tid.',
       'Для заказов, которым нельзя опаздывать, дайте отдельное обещание и запасной план.',
     ],
-    game: {
-      warning: ['98% of what?', '98 % av vad?', '98 % чего?'],
-      lesson: [
-        'Ask which orders can never be late. Then show how you did on exactly those.',
-        'Fråga vilka leveranser som aldrig får bli sena. Visa sedan hur det gick med just dem.',
-        'Спросите, какие заказы никак не могут опоздать. И покажите, как вы справились именно с ними.',
-      ],
-    },
   },
   {
     id: 'P16',
@@ -1147,18 +1067,6 @@ export const newTalks: readonly NewTalk[] = [
       'Kom överens om ett lyssningstest och föreslå den minsta anläggningen som klarar det.',
       'Договоритесь послушать звук в зале и предложите самую маленькую систему, которая справится.',
     ],
-    game: {
-      warning: [
-        'A stadium for eighty seats?',
-        'En arena för åttio platser?',
-        'Стадион на восемьдесят мест?',
-      ],
-      lesson: [
-        'Try the smallest thing that could work. You can always go up a size.',
-        'Testa det minsta som kan räcka. Ni kan alltid gå upp en storlek.',
-        'Попробуйте самое маленькое из того, что может подойти. Взять побольше всегда успеете.',
-      ],
-    },
   },
   {
     id: 'P20',
@@ -2279,18 +2187,6 @@ export const newTalks: readonly NewTalk[] = [
       'Visa proverna som inte höll och kom överens om ett nytt test med vatten eller en annan yta innan de godkänner.',
       'Покажите испорченные образцы и до запуска договоритесь проверить их водой или взять другое покрытие.',
     ],
-    game: {
-      warning: [
-        'She hasn’t seen the wet ones',
-        'Hon har inte sett de blöta',
-        'Мокрых она ещё не видела',
-      ],
-      lesson: [
-        'Bad news gets worse the longer you wait. Tell her early, and bring a plan.',
-        'Dåliga nyheter blir värre ju längre du väntar. Berätta tidigt och ha en plan med dig.',
-        'Чем дольше тянуть, тем хуже плохая новость. Скажите сразу и предложите план.',
-      ],
-    },
   },
   {
     id: 'P40',
@@ -2389,18 +2285,6 @@ export const newTalks: readonly NewTalk[] = [
       'Bestäm när kunden får en lösning som är godkänd hos er och en förklaring att visa vidare.',
       'Договоритесь, когда клиент получит решение, одобренное у вас, и объяснение, которое можно показать.',
     ],
-    game: {
-      warning: [
-        'She still doesn’t know about the freight',
-        'Hon vet fortfarande inte om frakten',
-        'Она ещё не знает про доставку',
-      ],
-      lesson: [
-        'Say “my mistake” early. Then there’s still time to fix it together.',
-        'Säg ”mitt fel” tidigt. Då hinner ni lösa det tillsammans.',
-        'Скажите «моя ошибка» сразу. Тогда ещё есть время всё исправить вместе.',
-      ],
-    },
   },
   {
     id: 'P42',
@@ -2658,18 +2542,6 @@ export const newTalks: readonly NewTalk[] = [
       'Jämför kostnaden för vanliga månader och månader med mycket folk. Föreslå det som passar, även om det är att säga upp.',
       'Сравните расходы в обычный месяц и в самый людный. Посоветуйте то, что подходит, даже если это отказ.',
     ],
-    game: {
-      warning: [
-        'That’s more than they use',
-        'Det är mer än de använder',
-        'Это больше, чем им нужно',
-      ],
-      lesson: [
-        'Sell what they’ll really use. A smaller deal that fits can last for years.',
-        'Sälj det de verkligen använder. En mindre affär som passar kan hålla i många år.',
-        'Продавайте то, чем правда будут пользоваться. Маленькая, но подходящая сделка может жить годами.',
-      ],
-    },
   },
   {
     id: 'P47',
@@ -2719,14 +2591,6 @@ export const newTalks: readonly NewTalk[] = [
       'Testa bemanningen på ett kontor som liknar de flesta, och bestäm med dem som jobbar där vad som måste stämma innan alla börjar.',
       'Проверьте в обычном филиале, хватает ли людей, и вместе с ними решите, при каком условии запускать везде.',
     ],
-    game: {
-      warning: ['All 40 at once?', 'Alla 40 på en gång?', 'Все 40 сразу?'],
-      lesson: [
-        'One good test isn’t forty. Try the hardest branch next.',
-        'Ett bra test är inte fyrtio. Testa det svåraste kontoret härnäst.',
-        'Одна удачная проба — это ещё не сорок. Теперь попробуйте в самом трудном филиале.',
-      ],
-    },
   },
   {
     id: 'P48',

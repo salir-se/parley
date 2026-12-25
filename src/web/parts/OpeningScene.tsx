@@ -5,12 +5,19 @@ import type { ReactElement } from 'react';
 import { AGAIN, at, cap, OVERCHARGED, prices, SIDES } from '../../engine';
 import type { MatchView, Side } from '../../engine';
 import { BUYER } from '../../engine/codes';
-import { d, useT } from '../../i18n';
+import { d, fill, useT } from '../../i18n';
 import type { Text, Translate } from '../../i18n';
 import { common, fullNames, levelNames, money, sideNames } from '../texts/common';
 import type { BySide } from '../texts/common';
 import { levelOf, situationKind, situationOf } from '../texts/situations';
-import { firstStory, openLine, startingPrice, storyFacts, testResult } from '../texts/stories';
+import {
+  openLine,
+  ownStory,
+  sellerTip,
+  startingPrice,
+  storyFacts,
+  testResult,
+} from '../texts/stories';
 import { Portrait } from './Art';
 
 const text = {
@@ -32,23 +39,6 @@ const text = {
   startingPrice: d({ en: 'Starting price', sv: 'Startpris', ru: 'Начальная цена' }),
   rounds: d({ en: 'Rounds', sv: 'Rundor', ru: 'Раундов' }),
 };
-const firstOffers = [
-  d({
-    en: 'We can help all 120 people for {{price}} a year, weekends too.',
-    sv: 'Vi kan hjälpa alla 120 för {{price}} per år, även på helgen.',
-    ru: 'Поможем всем 120 сотрудникам за {{price}} в год, и по выходным тоже.',
-  }),
-  d({
-    en: 'We can get all eight teams going for {{price}} a year.',
-    sv: 'Vi kan få i gång alla åtta team för {{price}} per år.',
-    ru: 'Подключим все восемь команд за {{price}} в год.',
-  }),
-  d({
-    en: 'We can move your orders to the new system before October for {{price}} a year.',
-    sv: 'Vi kan flytta era beställningar till det nya systemet före oktober för {{price}} per år.',
-    ru: 'Перенесём заказы в новую систему до октября за {{price}} в год.',
-  }),
-];
 const goals: BySide = [
   d({
     en: 'Wants to sell without losing money.',
@@ -72,8 +62,9 @@ export function openingOffer(t: Translate, story: number): string {
   if (kind === AGAIN) {
     return t(text.welcomeBack, { price });
   }
-  return firstStory(story)
-    ? t(at(firstOffers, story), { price })
+  const own = ownStory(story);
+  return own
+    ? fill(t, own.offer, { price })
     : `${testResult(t, story)} ${t(text.offer, { price })}`;
 }
 
@@ -110,7 +101,7 @@ function Speaker({
 /** The mood is for everyone. The tip helps the person playing the seller. */
 function SituationNote({ story, hasTip }: { story: number; hasTip: boolean }): ReactElement {
   const { t } = useT();
-  const { name, mood, tip } = situationOf(story);
+  const { name, mood } = situationOf(story);
   return (
     <div className="situation">
       <b>{t(name)}</b>{' '}
@@ -122,7 +113,7 @@ function SituationNote({ story, hasTip }: { story: number; hasTip: boolean }): R
         {hasTip && (
           <>
             {' '}
-            <em>{t(tip)}</em>
+            <em>{sellerTip(t, story)}</em>
           </>
         )}
       </p>

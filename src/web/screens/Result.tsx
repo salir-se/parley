@@ -26,6 +26,7 @@ import { common, money, paymentNames, perYear, sideNames } from '../texts/common
 import { cardName } from '../texts/dialogue';
 import { endingOf, takeaway } from '../texts/results';
 import { situationOf } from '../texts/situations';
+import { lessonOf } from '../texts/stories';
 import { progressText } from './HomeScreen';
 
 const text = {
@@ -146,7 +147,7 @@ export function Result({ state }: { state: AppState }): ReactElement {
       )}
       {match.story && !match.challenge && (
         <p className="lesson">
-          <b>{t(situation.name)}.</b> {t(situation.tip)}
+          <b>{t(situation.name)}.</b> {t(lessonOf(match.c))}
         </p>
       )}
       {isWin && isOwnMatch && <p className="progress">{progressText(t)}</p>}

@@ -116,9 +116,9 @@ export const ruleSections: readonly RuleSection[] = [
   },
   {
     heading: d({
-      en: 'Fourteen kinds of talks',
-      sv: 'Fjorton sorters samtal',
-      ru: 'Четырнадцать видов переговоров',
+      en: 'Eighteen kinds of talks',
+      sv: 'Arton sorters samtal',
+      ru: 'Восемнадцать видов переговоров',
     }),
     text: d({
       en: 'Every story has its own challenge, and stars show how hard it is. <b>Play now</b> starts easy and moves on as you close deals.',
@@ -195,6 +195,26 @@ export const ruleSections: readonly RuleSection[] = [
         en: '<b>Same discount again:</b> show what they got before you touch the price.',
         sv: '<b>Samma rabatt igen:</b> visa vad de fick innan du rör priset.',
         ru: '<b>Снова скидка:</b> покажите, что клиент получил, прежде чем трогать цену.',
+      }),
+      d({
+        en: '<b>Not the whole story:</b> ask twice before you name a price.',
+        sv: '<b>Inte hela sanningen:</b> fråga två gånger innan du nämner ett pris.',
+        ru: '<b>Это ещё не всё:</b> спросите дважды, прежде чем называть цену.',
+      }),
+      d({
+        en: '<b>Prove it here:</b> ask what the test must show, then show it.',
+        sv: '<b>Visa det här hos oss:</b> fråga vad testet måste visa och visa det sedan.',
+        ru: '<b>Докажите у нас:</b> спросите, что должна показать проверка, а потом показывайте.',
+      }),
+      d({
+        en: '<b>Too big a bite:</b> offer to start small.',
+        sv: '<b>För mycket på en gång:</b> föreslå att ni börjar smått.',
+        ru: '<b>Слишком много сразу:</b> предложите начать с малого.',
+      }),
+      d({
+        en: '<b>Bad news first:</b> show the problem in your first two turns.',
+        sv: '<b>Dåliga nyheter först:</b> visa problemet i dina två första drag.',
+        ru: '<b>Сначала плохая новость:</b> покажите проблему в первые два хода.',
       }),
     ],
   },

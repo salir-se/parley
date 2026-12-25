@@ -1,6 +1,6 @@
 # Fifty new scenarios: the plan
 
-Your 50 scenarios are ready in English, Swedish and Russian. Nothing is in the live game yet. This page says where each one fits, which new rules they need and what to build first.
+**Status, 25 December 2026.** Batch 1 is in the game: P01, P05, P08, P11, P15, P19, P39, P41, P46 and P47 are stories 54–63, with four new rules. These ten, the 11 pages and the 9 overlaps also have a what-to-say page. The other 20 wait for batches 2 and 3. The rest of this page is the plan as it was approved.
 
 **In short**
 
@@ -8,7 +8,7 @@ Your 50 scenarios are ready in English, Swedish and Russian. Nothing is in the l
 - **6** new rules cover all 30. Each is one more situation, like the 14 we have.
 - Start with **10 scenarios and 4 rules**. In a simulation, all four rules made the mistake lose more often.
 
-The data is in `src/engine/new-scenarios.ts` and the texts are in `src/pages/new-talks.ts`.
+`src/engine/new-scenarios.ts` says where each scenario is used. The page texts are in `src/pages/new-talks.ts`, and the words of the stories in `src/web/texts/own-stories.ts`.
 
 ## All 50
 
@@ -204,7 +204,7 @@ These don’t match how the game works:
 - **P01:** saying no is a good ending in your text. In the game, walking away scores only when no price fits. The playable version should be about winning the dinner order.
 - **P08 and P46:** cancelling can be right in your text. The playable version should be about the smaller or changed deal.
 
-## Questions for you
+## Questions, all answered with the recommendation
 
 1. **May the deal be something smaller than what the buyer asked for?** In P05 you would sell a packing trial, not an oven. *I recommend yes. That is the point of the story.*
 2. **Should the nine overlaps become new stories in the old situations, or only pages?** *I recommend pages now. The game gets more from new habits than from repeats.*

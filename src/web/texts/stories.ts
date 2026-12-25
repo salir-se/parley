@@ -1,153 +1,15 @@
-// What each story is about. The first three have their own words. The others are told with the
-// words in their project, and with the goal their trial reached.
+// What each story is about. Some have their own words, in own-stories.ts. The others are told with
+// the words in their project, and with the goal their trial reached.
 import { at, deals, prices } from '../../engine';
-import { d, fill, languageOf, unpack } from '../../i18n';
+import { d, fill, languageOf, noText, unpack } from '../../i18n';
 import type { Text, Translate } from '../../i18n';
 import { money, perYear } from './common';
+import { ownStories } from './own-stories';
+import type { OwnStory } from './own-stories';
 import { situationOf } from './situations';
 
-interface FirstStory {
-  title: Text;
-  opener: Text;
-  brief: Text;
-  need: Text;
-  /** What the players say about the result. */
-  value: Text;
-  goal: Text;
-  proof: Text;
-  /** How the seller answers the opener. */
-  answer: Text;
-}
-
-const firstStories: readonly FirstStory[] = [
-  {
-    title: d({
-      en: 'Northstar · Help on weekends',
-      sv: 'Northstar · Hjälp på helgen',
-      ru: 'Northstar · Помощь по выходным',
-    }),
-    opener: d({
-      en: 'Your competitor is 20% cheaper. Can you match their price?',
-      sv: 'Er konkurrent är 20 % billigare. Kan ni gå ner lika mycket?',
-      ru: 'У конкурента на 20% дешевле. Сможете предложить ту же цену?',
-    }),
-    brief: d({
-      en: '120 people answer customers all week. The cheaper rival is closed on weekends.',
-      sv: '120 personer svarar kunder hela veckan. Den billigare konkurrenten har stängt på helgen.',
-      ru: '120 человек отвечают клиентам всю неделю. У конкурента подешевле по выходным никто не отвечает.',
-    }),
-    need: d({
-      en: 'quick answers on weekends',
-      sv: 'snabba svar på helgen',
-      ru: 'быстрые ответы по выходным',
-    }),
-    value: d({
-      en: 'Our price covers weekends too.',
-      sv: 'Helger ingår också.',
-      ru: 'Выходные уже входят в цену.',
-    }),
-    goal: d({
-      en: 'We need help on weekends too.',
-      sv: 'Vi behöver hjälp på helgen också.',
-      ru: 'Нам нужна помощь и по выходным.',
-    }),
-    proof: d({
-      en: 'Let’s test a Saturday call.',
-      sv: 'Vi testar ett samtal på lördag.',
-      ru: 'Попробуем позвонить в субботу.',
-    }),
-    answer: d({
-      en: 'Their price leaves out weekends.',
-      sv: 'Deras pris gäller inte helger.',
-      ru: 'В их цену не входят выходные.',
-    }),
-  },
-  {
-    title: d({
-      en: 'Atlas · One tool for eight teams',
-      sv: 'Atlas · Ett verktyg för åtta team',
-      ru: 'Atlas · Одна программа на восемь команд',
-    }),
-    opener: d({
-      en: 'Why pay for everyone if only half the team uses it?',
-      sv: 'Varför betala för alla om bara hälften använder det?',
-      ru: 'Зачем платить за всех, если пользоваться будет только половина команды?',
-    }),
-    brief: d({
-      en: 'Eight teams need one tool. Two have already tried it.',
-      sv: 'Åtta team behöver samma verktyg. Två har redan testat.',
-      ru: 'Восьми командам нужна одна программа. Две её уже попробовали.',
-    }),
-    need: d({
-      en: 'everyone using it every week',
-      sv: 'att alla använder det varje vecka',
-      ru: 'чтобы все пользовались каждую неделю',
-    }),
-    value: d({
-      en: 'Two teams have already tried it.',
-      sv: 'Två team har redan testat.',
-      ru: 'Две команды уже попробовали.',
-    }),
-    goal: d({
-      en: 'All eight teams need to use it.',
-      sv: 'Alla åtta team måste använda det.',
-      ru: 'Нужно, чтобы все восемь команд этим пользовались.',
-    }),
-    proof: d({
-      en: 'Ask the two teams that tried it.',
-      sv: 'Fråga de två team som testade.',
-      ru: 'Спросим две команды, которые уже попробовали.',
-    }),
-    answer: d({
-      en: 'Let’s start with the two teams that tried it.',
-      sv: 'Vi börjar med de två team som testade.',
-      ru: 'Начнём с тех двух команд, которые уже попробовали.',
-    }),
-  },
-  {
-    title: d({
-      en: 'Beacon · Move the orders safely',
-      sv: 'Beacon · Flytta beställningarna tryggt',
-      ru: 'Beacon · Перенести заказы без потерь',
-    }),
-    opener: d({
-      en: 'Our last move took months. Why risk it again?',
-      sv: 'Förra bytet tog flera månader. Varför riskera det igen?',
-      ru: 'В прошлый раз переезд занял месяцы. Зачем снова рисковать?',
-    }),
-    brief: d({
-      en: 'All orders must move to a new system before October. None may get lost.',
-      sv: 'Alla beställningar ska flyttas till ett nytt system före oktober. Ingen får försvinna.',
-      ru: 'До октября все заказы надо перенести в новую систему и ни одного не потерять.',
-    }),
-    need: d({
-      en: 'no lost orders',
-      sv: 'inga tappade beställningar',
-      ru: 'ни одного потерянного заказа',
-    }),
-    value: d({
-      en: 'Keeping orders moving is what saves you money.',
-      sv: 'Ni sparar pengar om beställningarna inte stannar.',
-      ru: 'Если заказы не остановятся, вы не потеряете деньги.',
-    }),
-    goal: d({
-      en: 'Orders must keep coming in during the switch.',
-      sv: 'Beställningarna måste fungera under bytet.',
-      ru: 'Во время перехода заказы должны идти как обычно.',
-    }),
-    proof: d({
-      en: 'We can try switching one order first.',
-      sv: 'Vi kan prova med en beställning först.',
-      ru: 'Давайте сначала перенесём один заказ.',
-    }),
-    answer: d({
-      en: 'I wouldn’t risk losing orders either.',
-      sv: 'Jag vill inte heller riskera att tappa beställningar.',
-      ru: 'Я бы тоже не хотел терять заказы.',
-    }),
-  },
-];
-
+/** The first story with a project. The projects follow each other without a gap. */
+const FIRST_PROJECT = 3;
 /** The result each trial reached. {{value}} is the public trial value. */
 const trialGoals: readonly Text[] = [
   d({
@@ -407,7 +269,7 @@ const trialGoals: readonly Text[] = [
   }),
 ];
 
-export const firstStory = (story: number): FirstStory | undefined => firstStories[story];
+export const ownStory = (story: number): OwnStory | undefined => ownStories[story];
 
 interface Project {
   account: string;
@@ -454,7 +316,7 @@ export function trialResult(t: Translate, story: number): string {
 }
 
 export function storyTitle(t: Translate, story: number): string {
-  const own = firstStory(story);
+  const own = ownStory(story);
   if (own) {
     return t(own.title);
   }
@@ -464,7 +326,7 @@ export function storyTitle(t: Translate, story: number): string {
 
 /** The facts everybody knows before the talk starts. */
 export function storyFacts(t: Translate, story: number): string {
-  const own = firstStory(story);
+  const own = ownStory(story);
   return own ? t(own.brief) : trialResult(t, story);
 }
 
@@ -475,7 +337,7 @@ const tooExpensive = d({
 });
 /** The buyer's first words. */
 export function openLine(t: Translate, story: number): string {
-  const opener = situationOf(story).opener ?? firstStory(story)?.opener;
+  const opener = situationOf(story).opener ?? ownStory(story)?.opener;
   if (opener) {
     return t(opener);
   }
@@ -484,7 +346,7 @@ export function openLine(t: Translate, story: number): string {
 }
 
 export function trialGoal(t: Translate, story: number): string {
-  const goal = at(trialGoals, story - firstStories.length);
+  const goal = at(trialGoals, story - FIRST_PROJECT);
   return fill(t, goal, { value: localValue(t, projectOf(story).after) });
 }
 
@@ -502,3 +364,15 @@ export function testResult(t: Translate, story: number): string {
 }
 
 export const startingPrice = (t: Translate, story: number): string => perYear(t, at(prices, story));
+
+/** What the seller should do in this story. Some stories add something only the seller knows. */
+export function sellerTip(t: Translate, story: number): string {
+  const secret = ownStory(story)?.secret;
+  const tip = t(situationOf(story).tip);
+  return secret ? `${t(secret)} ${tip}` : tip;
+}
+/** What to remember after the match. */
+export const lessonOf = (story: number): Text => ownStory(story)?.lesson ?? situationOf(story).tip;
+/** Shown on a card that falls into the trap of the story. */
+export const warningOf = (story: number): Text =>
+  ownStory(story)?.warning ?? situationOf(story).twist ?? noText;

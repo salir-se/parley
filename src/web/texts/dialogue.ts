@@ -9,7 +9,7 @@ import type { StoryLine } from './card-words';
 import { money, replyNames } from './common';
 import type { BySide } from './common';
 import { situationKind, situationOf } from './situations';
-import { annualSavings, firstStory, openLine, testResult, trialGoal } from './stories';
+import { annualSavings, ownStory, openLine, testResult, trialGoal } from './stories';
 
 /** Moves that are not cards. */
 const actionWords: Readonly<Record<number, { name: Text; line: Text }>> = {
@@ -49,7 +49,7 @@ const goalText = d({
 });
 /** These lines may only use facts that both players can see. */
 function storyLine(t: Translate, line: StoryLine, story: number): string {
-  const own = firstStory(story);
+  const own = ownStory(story);
   switch (line) {
     case 'savings':
       return own ? t(own.value) : t(savingsText, { savings: money(t, annualSavings(story)) });
@@ -331,7 +331,7 @@ function firstAnswer(t: Translate, story: number, card: number): string {
   if (which(card) === Kind.price) {
     return t(letsTalkPrice);
   }
-  const own = firstStory(story);
+  const own = ownStory(story);
   if (own) {
     return card === SHOW_RESULT ? '' : t(own.answer);
   }

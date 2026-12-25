@@ -1,6 +1,8 @@
 // Text for the pages people find through search and AI assistants.
 // Translate by meaning. Keep it short, casual and true: no made-up numbers, reviews or player counts.
 
+import type { Category } from '../engine/new-scenarios';
+
 /** The same text in English, Swedish and Russian. */
 export type Localized<T = string> = readonly [en: T, sv: T, ru: T];
 
@@ -8,10 +10,14 @@ export type Language = 0 | 1 | 2;
 
 export const LANGUAGES = ['en', 'sv', 'ru'] as const;
 
+export type TalkGroup = 'classic' | Category;
+
 /** One tricky moment in a sales talk, and what to say in it. */
 export interface Talk {
-  /** The situation in src/engine/scenarios.ts, so "Practise this talk" opens the right story. */
-  kind: number;
+  /** What "Practise this talk" opens: a situation or one story. Some talks are only to read. */
+  kind?: number;
+  story?: number;
+  group: TalkGroup;
   slug: string;
   question: Localized;
   answer: Localized;
@@ -42,14 +48,14 @@ export const pageText = {
     'Карты Parley веером на тёмном столе и слова «Заключите сделку»',
   ],
   learnTitle: [
-    'What to say in 14 tricky sales talks',
-    'Vad du säger i 14 kluriga säljsamtal',
-    'Что говорить в 14 непростых разговорах с клиентом',
+    'What to say in 44 tricky sales talks',
+    'Vad du säger i 44 kluriga säljsamtal',
+    'Что говорить в 44 непростых разговорах с клиентом',
   ],
   learnIntro: [
-    'Short answers for real moments: the customer wants a discount, goes quiet or has a cheaper offer. Read one in a minute, then play it as a card game.',
-    'Korta svar för riktiga lägen: kunden vill ha rabatt, blir tyst eller har ett billigare bud. Läs ett på en minut och spela det sedan som kortspel.',
-    'Короткие ответы для живых ситуаций: клиент просит скидку, молчит или нашёл дешевле. Прочитайте за минуту, а потом сыграйте этот разговор в карты.',
+    'Short answers for real moments: the customer wants a discount, goes quiet or has a cheaper offer. Read one in a minute, then play most of them as a card game.',
+    'Korta svar för riktiga lägen: kunden vill ha rabatt, blir tyst eller har ett billigare bud. Läs ett på en minut. De flesta kan du sedan spela som kortspel.',
+    'Короткие ответы для живых ситуаций: клиент просит скидку, молчит или нашёл дешевле. Прочитайте за минуту. Почти каждый разговор можно потом сыграть в карты.',
   ],
   about: ['What is Parley?', 'Vad är Parley?', 'Что такое Parley?'],
   aboutText: [
@@ -65,7 +71,7 @@ export const pageText = {
   avoid: ['Don’t say this', 'Säg inte så här', 'Так не надо'],
   why: ['Why it works', 'Därför funkar det', 'Почему это работает'],
   more: ['More tricky talks', 'Fler kluriga samtal', 'Другие непростые разговоры'],
-  all: ['All 14 talks', 'Alla 14 samtal', 'Все 14 разговоров'],
+  all: ['All 44 talks', 'Alla 44 samtal', 'Все 44 разговора'],
   home: ['Home', 'Start', 'Главная'],
 } as const satisfies Record<string, Localized>;
 
@@ -108,7 +114,8 @@ export const quickQuestions: readonly Question[] = [
   },
 ];
 
-export const talks: readonly Talk[] = [
+/** One talk for each of the first situations. src/pages/talks.ts adds the others. */
+export const classicTalks: readonly Omit<Talk, 'group'>[] = [
   {
     kind: 9,
     slug: 'discount-now-big-order-later',

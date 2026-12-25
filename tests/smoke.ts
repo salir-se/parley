@@ -46,10 +46,26 @@ const SPREAD: Look[] = [
   { lang: 1, size: 'desktop' },
   { lang: 2, size: 'small' },
 ];
-/** One story of each situation, spread over languages and sizes. */
-const situationMatches = [28, 22, 29, 14, 25, 23, 32, 35, 38, 41, 44, 47, 50, 53].map(
-  (story, n): MatchOptions => ({ mode: COMPUTER, story, ...SPREAD[n % SPREAD.length] }),
-);
+/** The stories told in the owner's own words. */
+const NEW_STORIES = [54, 55, 56, 57, 58, 59, 60, 61, 62, 63];
+/** One story of each of the first situations and all new ones, spread over languages and sizes. */
+const situationMatches = [
+  28,
+  22,
+  29,
+  14,
+  25,
+  23,
+  32,
+  35,
+  38,
+  41,
+  44,
+  47,
+  50,
+  53,
+  ...NEW_STORIES,
+].map((story, n): MatchOptions => ({ mode: COMPUTER, story, ...SPREAD[n % SPREAD.length] }));
 /** The stories where leaving can be right, from both seats. */
 const leaveMatches: MatchOptions[] = [
   { mode: COMPUTER, story: 36, lang: 1, size: 'phone' },

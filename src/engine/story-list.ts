@@ -1,14 +1,18 @@
 import { EASY, HARD, MEDIUM } from './codes';
 import {
   AGAIN,
+  BAD_NEWS,
   BARGAIN,
+  BIG_BITE,
   BURNED,
   CASHBACK,
+  DIG_DEEPER,
   FRIENDLY,
   LEAVE,
   MIDDLEMAN,
   OVERCHARGED,
   PROMISE,
+  PROVE_HERE,
   RIVAL,
   RUSHED,
   SILENT,
@@ -35,7 +39,7 @@ export interface Story {
   level: Level;
   /** List price in dollars a year. */
   price: number;
-  /** The first three stories have their texts in src/web/texts/stories.ts instead. */
+  /** Stories without a project have their own words, in src/web/texts/own-stories.ts. */
   project?: Project;
 }
 
@@ -785,4 +789,14 @@ export const storyList: readonly Story[] = [
       fallback: 'keep only half of them|behålla bara hälften|оставить только половину',
     },
   },
+  { situation: DIG_DEEPER, level: EASY, price: 18000 },
+  { situation: BIG_BITE, level: EASY, price: 24000 },
+  { situation: PROVE_HERE, level: EASY, price: 15000 },
+  { situation: DIG_DEEPER, level: MEDIUM, price: 42000 },
+  { situation: BIG_BITE, level: MEDIUM, price: 38000 },
+  { situation: BAD_NEWS, level: MEDIUM, price: 56000 },
+  { situation: DIG_DEEPER, level: HARD, price: 120000 },
+  { situation: BIG_BITE, level: HARD, price: 210000 },
+  { situation: PROVE_HERE, level: HARD, price: 86000 },
+  { situation: BAD_NEWS, level: HARD, price: 64000 },
 ];

@@ -1,8 +1,9 @@
 // The address sets the language, and some addresses open something: an invitation, the help…
 import { LANGUAGES, setLanguage } from '../../i18n';
 import type { Language } from '../../i18n';
+import { stories } from '../../engine';
 import { SELLER } from '../../engine/codes';
-import { app, invitedTo, openDialog, tidyAddress } from './app';
+import { app, invitedTo, openDialog } from './app';
 import { startMatch } from './match';
 import { DEFAULT_ROUNDS, Mode } from './modes';
 import { storyToPractise } from './progress';
@@ -45,14 +46,19 @@ function openLinkedDialog(): void {
   }
 }
 
-/** Links from the "what to say" pages open the easiest unplayed story about that situation. */
-function practise(): void {
-  const kind = /^#practice=(\d+)$/.exec(location.hash)?.[1];
-  if (kind === undefined) {
-    return;
+/**
+ * Links from the "what to say" pages open one story, or the easiest unplayed story about a
+ * situation.
+ */
+function linkedStory(): number | undefined {
+  const [, target, number] = /^#(practice|story)=(\d+)$/.exec(location.hash) ?? [];
+  if (target === 'story') {
+    return stories[Number(number)] && Number(number);
   }
-  tidyAddress();
-  const story = storyToPractise(Number(kind));
+  return target === 'practice' ? storyToPractise(Number(number)) : undefined;
+}
+function practise(): void {
+  const story = linkedStory();
   if (story !== undefined) {
     startMatch({ mode: Mode.computer, seat: SELLER, story, limit: DEFAULT_ROUNDS });
   }

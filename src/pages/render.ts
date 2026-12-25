@@ -1,6 +1,6 @@
 // Turns content.ts into plain HTML pages, for crawlers, link previews and people without JavaScript.
-import { LANGUAGES, pageText, quickQuestions, talks } from './content';
-import type { Language, Talk } from './content';
+import { LANGUAGES, pageText, quickQuestions } from './content';
+import type { Language, Talk, TalkGroup } from './content';
 import { LANGUAGE_IDS, ORIGIN, renderHead, shareImage } from './head';
 import type { PageInfo, PathIn } from './head';
 import { escapeHtml, summarize } from './html';
@@ -12,6 +12,7 @@ import {
   privacyText,
 } from './privacy';
 import type { PrivacySection } from './privacy';
+import { talkGroups, talks } from './talks';
 
 export interface Page {
   type: string;
@@ -21,7 +22,7 @@ export interface Page {
 const PUBLISHED = '2026-12-25';
 const LANGUAGE_NAMES = ['English', 'Svenska', 'Русский'] as const;
 
-/** The card picture shown with each talk, by situation. */
+/** The card picture shown with each classic talk, by situation. The others use their group's. */
 const TALK_PICTURES = [
   's4-8', // Friendly buyer: a teapot
   's0-4', // Bargain hunter: scissors at a price tag
@@ -60,15 +61,17 @@ const PUBLISHER = {
 };
 const publisherLink = { '@id': PUBLISHER['@id'] };
 
-function talkList(language: Language, except?: Talk): string {
+function talkList(language: Language, group: TalkGroup, except?: Talk): string {
   const items = talks
-    .filter((talk) => talk !== except)
+    .filter((talk) => talk.group === group && talk !== except)
     .map(
       (talk) =>
         `<li><a href="${talkPath(talk)(language)}">${escapeHtml(talk.question[language])}</a></li>`,
     );
-  return `<ul class="talks">${items.join('')}</ul>`;
+  return items.length > 0 ? `<ul class="talks">${items.join('')}</ul>` : '';
 }
+const allTalksLink = (language: Language): string =>
+  `<p><a href="${learnPath(language)}">${pageText.all[language]}</a></p>`;
 
 /** The readable text under the start screen of the game. */
 function renderAbout(language: Language): string {
@@ -86,7 +89,8 @@ function renderAbout(language: Language): string {
 <p>${escapeHtml(pageText.aboutText[language])}</p>
 <h2>${escapeHtml(pageText.learnTitle[language])}</h2>
 <p>${escapeHtml(pageText.learnIntro[language])}</p>
-${talkList(language)}
+${talkList(language, 'classic')}
+${allTalksLink(language)}
 <h2>${escapeHtml(pageText.faqTitle[language])}</h2>
 ${questions.join('\n')}
 <nav class="langs">${links.join('')}</nav>
@@ -228,11 +232,18 @@ function renderTalkIndex(language: Language, css: string): string {
     data: [PUBLISHER, breadcrumbs(language, [[title, learnPath(language)]]), list],
   };
 
+  // A group stays out of the list until one of its talks has a page.
+  const groups = (Object.keys(talkGroups) as TalkGroup[])
+    .filter((group) => talks.some((talk) => talk.group === group))
+    .map(
+      (group) =>
+        `<h2>${escapeHtml(talkGroups[group].name[language])}</h2>${talkList(language, group)}`,
+    );
   return renderShell(
     language,
     css,
     page,
-    `<h1>${escapeHtml(title)}</h1><p class="answer">${escapeHtml(intro)}</p>${talkList(language)}`,
+    `<h1>${escapeHtml(title)}</h1><p class="answer">${escapeHtml(intro)}</p>${groups.join('\n')}`,
   );
 }
 
@@ -260,10 +271,21 @@ function talkData(talk: Talk, language: Language): object[] {
   return [PUBLISHER, trail, article];
 }
 
+function pictureOf({ group, kind }: Talk): string {
+  const own = group === 'classic' && kind !== undefined ? TALK_PICTURES[kind] : undefined;
+  return own ?? talkGroups[group].picture;
+}
+function practiceButton({ kind, story }: Talk, language: Language): string {
+  const target = story === undefined ? `practice=${kind ?? ''}` : `story=${story}`;
+  return story === undefined && kind === undefined
+    ? ''
+    : `<a class="play big" href="${homePath(language)}#${target}" rel="nofollow">${pageText.practise[language]}</a>`;
+}
+
 function renderTalk(talk: Talk, language: Language, css: string): string {
   const question = talk.question[language];
   const answer = talk.answer[language];
-  const picture = '/card-' + (TALK_PICTURES[talk.kind] ?? 's0-0');
+  const picture = '/card-' + pictureOf(talk);
   const lines = talk.say[language].map((line) => `<blockquote>${escapeHtml(line)}</blockquote>`);
   const page: PageInfo = {
     title: question + ' · Parley',
@@ -293,10 +315,11 @@ ${lines.join('\n')}
 <blockquote class="no">${escapeHtml(talk.avoid[language])}</blockquote>
 <h2>${pageText.why[language]}</h2>
 <p>${escapeHtml(talk.why[language])}</p>
-<a class="play big" href="${homePath(language)}#practice=${talk.kind}" rel="nofollow">${pageText.practise[language]}</a>
+${practiceButton(talk, language)}
 </article>
 <h2>${pageText.more[language]}</h2>
-${talkList(language, talk)}`,
+${talkList(language, talk.group, talk)}
+${allTalksLink(language)}`,
   );
 }
 

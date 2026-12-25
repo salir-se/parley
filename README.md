@@ -29,7 +29,7 @@ Parley turns them into a game you can play in a coffee break. You pick a line, t
 
 ## What you get
 
-- **14 real situations in 54 stories.** The customer wants a discount, goes quiet, was overcharged or has a cheaper offer.
+- **18 real situations in 64 stories.** The customer wants a discount, goes quiet, was overcharged or has a cheaper offer.
 - **100 different cards.** Each has its own line, effect and picture. 12 luck cards can go either way.
 - **A planner called What if?** Guess your next move, then see how the talk is likely to go, up to five turns ahead.
 - **Four ways to play.** Against the computer, online with a friend, two people on one screen, or watch two AIs.
@@ -80,7 +80,7 @@ Then open <http://localhost:3000>. To stop it and keep your games, run the same 
 Want more?
 
 - **Play a friend:** choose **More ways to play**, start an online duel and send the link.
-- **Practise one situation:** pick one of the [14 tricky sales talks](https://parley.salir.one/en/learn), read the short answer, then play it.
+- **Practise one situation:** pick one of the [44 tricky sales talks](https://parley.salir.one/en/learn), read the short answer, then play it.
 
 ## Is it for you?
 
@@ -133,7 +133,7 @@ The [privacy page](https://parley.salir.one/en/privacy) has the full story. In s
 | I want to… | Read |
 | --- | --- |
 | Learn the rules | [English](docs/Parley-Rules-EN.md) · [Svenska](docs/Parley-Regler-SV.md) · [Русский](docs/Parley-Rules-RU.md) |
-| Know what to say to a customer | [14 tricky sales talks](https://parley.salir.one/en/learn) |
+| Know what to say to a customer | [44 tricky sales talks](https://parley.salir.one/en/learn) |
 | Host my own copy | [Self-hosting](docs/Self-hosting.md) |
 | Deploy to salir's Cloudflare | [Deploying](docs/Deploy.md) |
 | Change the game | [Contributing](.github/CONTRIBUTING.md) |

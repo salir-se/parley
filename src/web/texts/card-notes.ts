@@ -1,12 +1,12 @@
 // Short words about what a card does.
 import { at, otherSide } from '../../engine';
 import type { CardEffect, IntentEffect, LuckEnd, Moment, Side } from '../../engine';
-import { d, noText } from '../../i18n';
+import { d } from '../../i18n';
 import type { Text, Translate } from '../../i18n';
 import { wordsOf } from './card-words';
 import { plus, riskNames, trustNames } from './common';
 import type { BySide } from './common';
-import { situationOf } from './situations';
+import { warningOf } from './stories';
 
 export const moments: Readonly<Record<Moment, Text>> = {
   open: d({ en: 'as your first move', sv: 'som ditt första drag', ru: 'первым ходом' }),
@@ -125,8 +125,7 @@ const signals = {
 /** Why a card does something special right now. */
 export function effectSignal(t: Translate, effect: IntentEffect, story: number): string {
   if (effect.twist) {
-    const { twist = noText } = situationOf(story);
-    return `! ${t(twist)}`;
+    return `! ${t(warningOf(story))}`;
   }
   if (effect.combo) {
     return `✦ ${t(signals.match)}`;

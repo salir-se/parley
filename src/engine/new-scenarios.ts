@@ -1,11 +1,15 @@
-// Fifty scenarios waiting to join the game. Nothing imports them yet: see docs/New-scenarios.md.
+// Fifty scenarios from the owner of the game, and where each one is used. See docs/New-scenarios.md.
 // Their texts are in src/pages/new-talks.ts.
 import { EASY, HARD, MEDIUM } from './codes';
 import {
   AGAIN,
+  BAD_NEWS,
   BARGAIN,
+  BIG_BITE,
+  DIG_DEEPER,
   MIDDLEMAN,
   OVERCHARGED,
+  PROVE_HERE,
   RIVAL,
   RUSHED,
   STRETCHED,
@@ -13,20 +17,12 @@ import {
 } from './situations';
 import type { Level } from './types';
 
-/** The new game rules. Each one is a new situation when it joins the game. */
+/** Game rules that are still to be built. Each one becomes a new situation. */
 export const NEW_RULES = [
-  /** One question isn't enough. Ask two before a price or a signature. */
-  'askTwice',
-  /** Ask what counts before you show proof. */
-  'askThenProve',
-  /** Paying for everything at once scares Maya. */
-  'startSmall',
   /** Starting small leaves Alex with the bill. */
   'getPaidFirst',
   /** "I hear you" sounds like a yes when Maya names a price or asks to sign. */
   'dontNodAlong',
-  /** Bad news gets worse the longer Alex waits. */
-  'tellEarly',
 ] as const;
 
 export type NewRule = (typeof NEW_RULES)[number];
@@ -45,9 +41,16 @@ export type Category =
 
 export type ScenarioId = `P${number}`;
 
-/** Where a scenario belongs: a new talk to play, a page to read, or a situation the game has. */
+/**
+ * Where a scenario belongs: a story in the game, a talk still waiting for its story, a page to
+ * read, or a page about a situation the game already has.
+ */
 export type Fit =
-  { fit: 'game'; rule: NewRule } | { fit: 'page' } | { fit: 'overlap'; situation: number };
+  | { fit: 'story'; story: number }
+  | { fit: 'waiting'; rule: NewRule }
+  | { fit: 'waiting'; situation: number }
+  | { fit: 'page' }
+  | { fit: 'overlap'; situation: number };
 
 export type NewScenario = Fit & {
   id: ScenarioId;
@@ -62,8 +65,8 @@ export const newScenarios: readonly NewScenario[] = [
     slug: 'the-third-quote',
     category: 'openDeal',
     level: MEDIUM,
-    fit: 'game',
-    rule: 'askTwice',
+    fit: 'story',
+    story: 57,
   },
   {
     id: 'P02',
@@ -78,7 +81,7 @@ export const newScenarios: readonly NewScenario[] = [
     slug: 'a-free-blueprint',
     category: 'openDeal',
     level: EASY,
-    fit: 'game',
+    fit: 'waiting',
     rule: 'dontNodAlong',
   },
   {
@@ -94,8 +97,8 @@ export const newScenarios: readonly NewScenario[] = [
     slug: 'the-wrong-purchase',
     category: 'openDeal',
     level: EASY,
-    fit: 'game',
-    rule: 'askTwice',
+    fit: 'story',
+    story: 54,
   },
   { id: 'P06', slug: 'the-closed-door', category: 'decisionMakers', level: MEDIUM, fit: 'page' },
   {
@@ -103,16 +106,16 @@ export const newScenarios: readonly NewScenario[] = [
     slug: 'two-bosses-one-order',
     category: 'decisionMakers',
     level: HARD,
-    fit: 'game',
-    rule: 'askTwice',
+    fit: 'waiting',
+    situation: DIG_DEEPER,
   },
   {
     id: 'P08',
     slug: 'the-disappearing-sponsor',
     category: 'decisionMakers',
     level: HARD,
-    fit: 'game',
-    rule: 'askTwice',
+    fit: 'story',
+    story: 60,
   },
   { id: 'P09', slug: 'the-job-at-risk', category: 'decisionMakers', level: HARD, fit: 'page' },
   {
@@ -128,40 +131,40 @@ export const newScenarios: readonly NewScenario[] = [
     slug: 'the-endless-trial',
     category: 'proof',
     level: EASY,
-    fit: 'game',
-    rule: 'askThenProve',
+    fit: 'story',
+    story: 56,
   },
   {
     id: 'P12',
     slug: 'the-moving-finish-line',
     category: 'proof',
     level: HARD,
-    fit: 'game',
-    rule: 'askThenProve',
+    fit: 'waiting',
+    situation: PROVE_HERE,
   },
   {
     id: 'P13',
     slug: 'the-missing-baseline',
     category: 'proof',
     level: HARD,
-    fit: 'game',
-    rule: 'askThenProve',
+    fit: 'waiting',
+    situation: PROVE_HERE,
   },
   {
     id: 'P14',
     slug: 'the-star-operator',
     category: 'proof',
     level: HARD,
-    fit: 'game',
-    rule: 'askThenProve',
+    fit: 'waiting',
+    situation: PROVE_HERE,
   },
   {
     id: 'P15',
     slug: 'the-misleading-average',
     category: 'proof',
     level: HARD,
-    fit: 'game',
-    rule: 'askThenProve',
+    fit: 'story',
+    story: 62,
   },
   {
     id: 'P16',
@@ -184,16 +187,16 @@ export const newScenarios: readonly NewScenario[] = [
     slug: 'the-sunk-investment',
     category: 'value',
     level: MEDIUM,
-    fit: 'game',
-    rule: 'startSmall',
+    fit: 'waiting',
+    situation: BIG_BITE,
   },
   {
     id: 'P19',
     slug: 'the-popularity-contest',
     category: 'value',
     level: EASY,
-    fit: 'game',
-    rule: 'startSmall',
+    fit: 'story',
+    story: 55,
   },
   {
     id: 'P20',
@@ -208,7 +211,7 @@ export const newScenarios: readonly NewScenario[] = [
     slug: 'one-tiny-extra',
     category: 'scope',
     level: EASY,
-    fit: 'game',
+    fit: 'waiting',
     rule: 'dontNodAlong',
   },
   {
@@ -216,7 +219,7 @@ export const newScenarios: readonly NewScenario[] = [
     slug: 'what-does-done-mean',
     category: 'scope',
     level: MEDIUM,
-    fit: 'game',
+    fit: 'waiting',
     rule: 'dontNodAlong',
   },
   {
@@ -224,15 +227,15 @@ export const newScenarios: readonly NewScenario[] = [
     slug: 'the-missing-handoff',
     category: 'scope',
     level: MEDIUM,
-    fit: 'game',
-    rule: 'tellEarly',
+    fit: 'waiting',
+    situation: BAD_NEWS,
   },
   {
     id: 'P24',
     slug: 'the-unfinished-feature',
     category: 'scope',
     level: HARD,
-    fit: 'game',
+    fit: 'waiting',
     rule: 'dontNodAlong',
   },
   {
@@ -240,15 +243,15 @@ export const newScenarios: readonly NewScenario[] = [
     slug: 'the-blank-cheque',
     category: 'scope',
     level: HARD,
-    fit: 'game',
-    rule: 'startSmall',
+    fit: 'waiting',
+    situation: BIG_BITE,
   },
   {
     id: 'P26',
     slug: 'the-90-day-wait',
     category: 'cost',
     level: MEDIUM,
-    fit: 'game',
+    fit: 'waiting',
     rule: 'getPaidFirst',
   },
   {
@@ -256,7 +259,7 @@ export const newScenarios: readonly NewScenario[] = [
     slug: 'paid-only-on-results',
     category: 'cost',
     level: HARD,
-    fit: 'game',
+    fit: 'waiting',
     rule: 'getPaidFirst',
   },
   {
@@ -264,7 +267,7 @@ export const newScenarios: readonly NewScenario[] = [
     slug: 'the-uncertain-guest-list',
     category: 'cost',
     level: MEDIUM,
-    fit: 'game',
+    fit: 'waiting',
     rule: 'getPaidFirst',
   },
   {
@@ -272,7 +275,7 @@ export const newScenarios: readonly NewScenario[] = [
     slug: 'the-empty-calendar',
     category: 'cost',
     level: HARD,
-    fit: 'game',
+    fit: 'waiting',
     rule: 'getPaidFirst',
   },
   {
@@ -288,7 +291,7 @@ export const newScenarios: readonly NewScenario[] = [
     slug: 'exclusive-in-town',
     category: 'promises',
     level: HARD,
-    fit: 'game',
+    fit: 'waiting',
     rule: 'dontNodAlong',
   },
   {
@@ -296,7 +299,7 @@ export const newScenarios: readonly NewScenario[] = [
     slug: 'the-price-promise',
     category: 'promises',
     level: HARD,
-    fit: 'game',
+    fit: 'waiting',
     rule: 'dontNodAlong',
   },
   { id: 'P33', slug: 'who-owns-the-recipe', category: 'promises', level: HARD, fit: 'page' },
@@ -306,7 +309,7 @@ export const newScenarios: readonly NewScenario[] = [
     slug: 'the-architect-they-came-for',
     category: 'promises',
     level: HARD,
-    fit: 'game',
+    fit: 'waiting',
     rule: 'dontNodAlong',
   },
   { id: 'P36', slug: 'off-the-record', category: 'ethics', level: MEDIUM, fit: 'page' },
@@ -317,8 +320,8 @@ export const newScenarios: readonly NewScenario[] = [
     slug: 'the-inconvenient-finding',
     category: 'ethics',
     level: HARD,
-    fit: 'game',
-    rule: 'tellEarly',
+    fit: 'story',
+    story: 63,
   },
   { id: 'P40', slug: 'the-review-bargain', category: 'ethics', level: EASY, fit: 'page' },
   {
@@ -326,8 +329,8 @@ export const newScenarios: readonly NewScenario[] = [
     slug: 'your-mistake-on-the-quote',
     category: 'repair',
     level: MEDIUM,
-    fit: 'game',
-    rule: 'tellEarly',
+    fit: 'story',
+    story: 59,
   },
   {
     id: 'P42',
@@ -351,24 +354,24 @@ export const newScenarios: readonly NewScenario[] = [
     slug: 'the-fix-that-failed',
     category: 'repair',
     level: HARD,
-    fit: 'game',
-    rule: 'askThenProve',
+    fit: 'waiting',
+    situation: PROVE_HERE,
   },
   {
     id: 'P46',
     slug: 'the-honest-downgrade',
     category: 'relationship',
     level: MEDIUM,
-    fit: 'game',
-    rule: 'startSmall',
+    fit: 'story',
+    story: 58,
   },
   {
     id: 'P47',
     slug: 'the-nationwide-rollout',
     category: 'relationship',
     level: HARD,
-    fit: 'game',
-    rule: 'startSmall',
+    fit: 'story',
+    story: 61,
   },
   {
     id: 'P48',
@@ -389,7 +392,7 @@ export const newScenarios: readonly NewScenario[] = [
     slug: 'the-comeback-call',
     category: 'relationship',
     level: HARD,
-    fit: 'game',
-    rule: 'startSmall',
+    fit: 'waiting',
+    situation: BIG_BITE,
   },
 ];

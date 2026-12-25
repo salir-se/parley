@@ -33,7 +33,7 @@ You need four things: proof has been discussed, a price is on the table, the pri
 - **Time’s up:** ask to sign while there’s still a turn left to answer.
 - **Surprise!** Once per game something happens that nobody planned.
 
-## Fourteen kinds of talks
+## Eighteen kinds of talks
 
 Every story has its own challenge, and stars show how hard it is. **Play now** starts easy and moves on as you close deals.
 
@@ -51,6 +51,10 @@ Every story has its own challenge, and stars show how hard it is. **Play now** s
 - **The middleman:** find out who decides before you name a price.
 - **Cash back:** agree on the result first, then the money.
 - **Same discount again:** show what they got before you touch the price.
+- **Not the whole story:** ask twice before you name a price.
+- **Prove it here:** ask what the test must show, then show it.
+- **Too big a bite:** offer to start small.
+- **Bad news first:** show the problem in your first two turns.
 
 ## Plan before you talk
 
