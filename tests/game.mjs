@@ -1,12 +1,12 @@
-import { engineScript } from '../scripts/build.mjs';
+import { engineScript } from '../scripts/build.ts';
 import assert from 'node:assert/strict';
-import { localDB } from './memory-db.mjs';
+import { openDatabase } from '../src/server/sqlite.ts';
 import fs from 'node:fs';
 // The game preloads card pictures. Node has no Image, and loading them is checked in the browser.
 globalThis.Image = class {};
 // Dynamic, so this loads the bundle build.mjs just wrote and works in a fresh clone.
 const worker = (await import('../dist/server/index.js')).default;
-const env = { DB: localDB() };
+const env = { DB: openDatabase(':memory:') };
 const call = async (body, status = 200) => {
   const r = await worker.fetch(
     new Request('https://localhost/api/room', {
@@ -651,7 +651,9 @@ console.log('Verified server-side storage of both seats beyond room expiry.');
 const academyUI =
   ['rules', 'guide'].map((k) => fs.readFileSync('src/web/' + k + '.js', 'utf8')).join('\n') +
   '\n' +
-  fs.readFileSync('src/web/ui.js', 'utf8').split(/^ {2}save\(\);\n {2}draw\(\);\n {2}poll\(\);\n {2}syncOld\(\);$/m)[0];
+  fs
+    .readFileSync('src/web/ui.js', 'utf8')
+    .split(/^ {2}save\(\);\n {2}draw\(\);\n {2}poll\(\);\n {2}syncOld\(\);$/m)[0];
 const storageStub = { getItem: () => null, setItem() {} };
 const stubNodes = new Map();
 const docStub = {
@@ -1171,7 +1173,12 @@ new Function(
 
 // Pages for search engines, AI assistants and link previews.
 {
-  const { langs, ui, talks } = await import('../src/pages/content.mjs');
+  const {
+    LANGUAGES: langs,
+    pageText: ui,
+    quickQuestions,
+    talks,
+  } = await import('../src/pages/content.ts');
   const { default: site } = await import('../dist/server/index.js?pages');
   const origin = 'https://play.example.org';
   const get = (path, env = {}) => site.fetch(new Request(origin + path), env);
@@ -1225,7 +1232,7 @@ new Function(
   // The text people read must be the text in the structured data.
   for (let l = 0; l < 3; l++) {
     const html = await (await get('/' + langs[l])).text();
-    for (const [q] of ui.faq) {
+    for (const { question: q } of quickQuestions) {
       assert.ok(html.includes('<h3>' + q[l] + '</h3>'));
     }
     assert.ok(

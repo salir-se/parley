@@ -16,7 +16,7 @@ const origin = 'https://parley.example.org';
 const base = 'http://127.0.0.1:' + port;
 let server;
 async function start(publicOrigin = origin) {
-  server = spawn(process.execPath, ['src/server/start.mjs'], {
+  server = spawn(process.execPath, ['src/server/start.ts'], {
     env: {
       ...process.env,
       PORT: String(port),

@@ -27,7 +27,7 @@ async function localServer() {
   await once(probe, 'listening');
   const { port } = probe.address();
   await new Promise((r) => probe.close(r));
-  const child = spawn(process.execPath, ['src/server/start.mjs'], {
+  const child = spawn(process.execPath, ['src/server/start.ts'], {
     env: {
       ...process.env,
       PORT: String(port),

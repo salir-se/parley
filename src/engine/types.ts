@@ -3,7 +3,7 @@ export type Side = 0 | 1;
 export type Pair<T> = [T, T];
 export type Random = () => number;
 
-/** Payment: 0 is monthly, 1 is the whole year up front. */
+/** Payment: 0 pays for the whole year now, 1 starts small and grows. */
 export type Term = 0 | 1;
 /** -1 is the opening move, 0 pushes back, 1 is "I hear you", 2 plays it safe. */
 export type Reaction = -1 | 0 | 1 | 2;

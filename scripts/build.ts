@@ -1,0 +1,226 @@
+// Builds dist/: the server bundle with every page inside, and the pictures and fonts next to it.
+import { createHash } from 'node:crypto';
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { basename, extname, join } from 'node:path';
+
+import type { SiteFile } from '../src/server/site-files';
+import { renderPages } from '../src/pages/render';
+
+const ROOT = join(import.meta.dir, '..');
+const WEB = join(ROOT, 'src/web');
+const ASSETS = join(ROOT, 'dist/assets');
+const SERVER = join(ROOT, 'dist/server');
+
+const YEAR = 'public, max-age=31536000, immutable';
+const DAY = 'public, max-age=86400';
+/** How long browsers keep each kind of picture or font. */
+const ASSET_CACHE = new Map([
+  ['.avif', YEAR],
+  ['.webp', YEAR],
+  ['.woff', YEAR],
+  ['.jpg', DAY],
+  ['.png', DAY],
+]);
+const TEXT_TYPES = new Map([
+  ['.css', 'text/css; charset=utf-8'],
+  ['.html', 'text/html; charset=utf-8'],
+  ['.js', 'text/javascript; charset=utf-8'],
+  ['.txt', 'text/plain; charset=utf-8'],
+]);
+const STYLES = ['style', 'mandate', 'guide'];
+
+const isAsset = (name: string): boolean => ASSET_CACHE.has(extname(name));
+const hash = (data: string | Buffer, length = 8): string =>
+  createHash('sha256').update(data).digest('hex').slice(0, length);
+
+/**
+ * Test suites build at the same time, so leave files alone that are already right,
+ * and never show half of one.
+ */
+function writeSafely(path: string, data: string | Buffer): void {
+  const wanted = Buffer.from(data);
+  if (existsSync(path) && readFileSync(path).equals(wanted)) {
+    return;
+  }
+  const partial = `${path}.${process.pid}`;
+  writeFileSync(partial, wanted);
+  renameSync(partial, path);
+}
+
+function listFiles(folder: string): string[] {
+  return readdirSync(folder, { withFileTypes: true })
+    .filter((item) => item.isFile())
+    .map((item) => join(folder, item.name));
+}
+
+/** Copies the pictures and fonts, removes old ones, and returns a version for each. */
+function copyAssets(paths: string[]): Map<string, string> {
+  mkdirSync(ASSETS, { recursive: true });
+  const versions = new Map<string, string>();
+  for (const path of paths) {
+    const data = readFileSync(path);
+    versions.set(basename(path), hash(data));
+    writeSafely(join(ASSETS, basename(path)), data);
+  }
+  for (const name of readdirSync(ASSETS)) {
+    if (isAsset(name) && !versions.has(name)) {
+      rmSync(join(ASSETS, name), { force: true });
+    }
+  }
+
+  const rules = [...ASSET_CACHE].map(
+    ([extension, cache]) => `/*${extension}\n  Cache-Control: ${cache}\n`,
+  );
+  writeSafely(join(ASSETS, '_headers'), '/*\n  X-Content-Type-Options: nosniff\n' + rules.join(''));
+  return versions;
+}
+
+/**
+ * Adds versions to picture addresses, so browsers can keep a file for a year
+ * and still get a new one.
+ */
+function createVersioner(versions: Map<string, string>): (text: string) => string {
+  const cardVersions = [...versions]
+    .filter(([name]) => name.startsWith('card-'))
+    .sort(([a], [b]) => (a < b ? -1 : 1))
+    .map(([, version]) => version);
+  const allCards = hash(cardVersions.join());
+
+  return (text) =>
+    text
+      .replace(/url\((\/?)([\w-]+\.(?:avif|webp|woff))\)/g, (_, root: string, name: string) => {
+        const version = versions.get(name);
+        if (!version) {
+          throw new Error('No such file: ' + name);
+        }
+        return `url(${root}${name}?v=${version})`;
+      })
+      .replaceAll('__CARDS__', allCards);
+}
+
+async function bundle(options: Bun.BuildConfig): Promise<string> {
+  const result = await Bun.build(options);
+  const [output] = result.outputs;
+  if (!result.success || !output) {
+    throw new AggregateError(result.logs, 'The bundle failed');
+  }
+  return output.text();
+}
+
+/** The rules as one script for the screens, which are still plain scripts. */
+async function buildEngineScript(): Promise<string> {
+  const script = await bundle({
+    entrypoints: [join(ROOT, 'src/engine/browser-globals.ts')],
+    format: 'iife',
+    target: 'browser',
+  });
+  // Tests join it with other scripts, where a missing semicolon would change the meaning.
+  return ';' + script;
+}
+
+type Texts = Map<string, SiteFile>;
+
+function readTexts(paths: string[], addVersions: (text: string) => string): Texts {
+  const texts: Texts = new Map();
+  for (const path of paths) {
+    const type = TEXT_TYPES.get(extname(path));
+    if (!type) {
+      throw new Error('Unknown kind of file: ' + path);
+    }
+    texts.set('/' + basename(path), { type, body: addVersions(readFileSync(path, 'utf8')) });
+  }
+  return texts;
+}
+
+function textOf(texts: Texts, name: string): string {
+  const file = texts.get(name);
+  if (!file) {
+    throw new Error('Missing ' + name);
+  }
+  return file.body;
+}
+
+function changeText(texts: Texts, name: string, change: (body: string) => string): void {
+  const file = texts.get(name);
+  if (!file) {
+    throw new Error('Missing ' + name);
+  }
+  texts.set(name, { ...file, body: change(file.body) });
+}
+
+/** Marks the page, its styles and its script with one release, so the game can spot a mix. */
+function stampRelease(texts: Texts): void {
+  const release = 'v' + hash(JSON.stringify([...texts]), 12);
+  for (const name of ['/index.html', '/ui.js']) {
+    changeText(texts, name, (body) => body.replaceAll('__PARLEY_BUILD__', release));
+  }
+  for (const name of STYLES) {
+    changeText(texts, `/${name}.css`, (body) => `${body}\n:root{--${name}-build:${release}}`);
+  }
+}
+
+/**
+ * Puts styles and scripts inside the page. Fetched separately, they can come from two
+ * different releases for a few minutes after a deploy.
+ */
+function inlineEverything(texts: Texts): string {
+  const inline = (name: string): string =>
+    textOf(texts, '/' + name).replaceAll('</script', '<\\/script');
+  return textOf(texts, '/index.html')
+    .replace(
+      /<link rel="stylesheet" href="([a-z]+\.css)" \/>/g,
+      (_, name: string) => `<style data-from="${name}">${inline(name)}</style>`,
+    )
+    .replace(
+      /<script src="([a-z]+\.js)"><\/script>/g,
+      (_, name: string) => `<script data-from="${name}">${inline(name)}</script>`,
+    );
+}
+
+/** Bundles the server, with the finished pages in place of the empty site-files.ts. */
+async function buildServer(files: Record<string, SiteFile>): Promise<string> {
+  return bundle({
+    entrypoints: [join(ROOT, 'src/server/worker.ts')],
+    format: 'esm',
+    target: 'browser',
+    plugins: [
+      {
+        name: 'site-files',
+        setup(build) {
+          build.onLoad({ filter: /[/\\]site-files\.ts$/ }, () => ({
+            contents: `export const siteFiles = ${JSON.stringify(files)};`,
+            loader: 'js',
+          }));
+        },
+      },
+    ],
+  });
+}
+
+const sources = [...listFiles(WEB), ...listFiles(join(WEB, 'assets'))].sort();
+const addVersions = createVersioner(copyAssets(sources.filter(isAsset)));
+const texts = readTexts(
+  sources.filter((path) => !isAsset(path)),
+  addVersions,
+);
+
+export const engineScript = await buildEngineScript();
+texts.set('/engine.js', { type: 'text/javascript; charset=utf-8', body: engineScript });
+stampRelease(texts);
+
+const pageCss = readFileSync(join(ROOT, 'src/pages/page.css'), 'utf8');
+for (const [path, page] of renderPages(inlineEverything(texts), pageCss)) {
+  const body = addVersions(page.body);
+  texts.set(path, { ...page, body, tag: `W/"${hash(body)}"` });
+}
+
+mkdirSync(SERVER, { recursive: true });
+writeSafely(join(SERVER, 'index.js'), await buildServer(Object.fromEntries(texts)));

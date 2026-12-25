@@ -65,8 +65,8 @@ test staging.
 ## Search, AI assistants and link previews
 
 - `/en`, `/sv` and `/ru` are the game. A bare `/` picks the saved or browser language. `/en/learn` and its pages answer real sales questions.
-- Edit the text in `src/pages/content.mjs`. The build writes the pages, `sitemap.xml`, `robots.txt` and `llms.txt`.
-- `CHROMIUM_PATH=… bun scripts/art/share.mjs` redraws the preview pictures. They stay JPEG, because some chat apps can't show newer formats.
+- Edit the text in `src/pages/content.ts`. The build writes the pages, `sitemap.xml`, `robots.txt` and `llms.txt`.
+- `CHROMIUM_PATH=… bun scripts/art/share.ts` redraws the preview pictures. They stay JPEG, because some chat apps can't show newer formats.
 - After adding or changing a WebP picture, run `scripts/art/avif.sh` to make its smaller AVIF twin.
 - Staging sends `noindex`, so it never appears in search. Link previews still work there.
 - After the first production release, add `parley.salir.se` to Google Search Console and Bing Webmaster Tools and submit `/sitemap.xml`.

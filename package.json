@@ -1,15 +1,15 @@
 {
   "type": "module",
   "scripts": {
-    "dev": "bun scripts/dev.mjs",
+    "dev": "bun scripts/dev.ts",
     "test": "bun tests/game.mjs",
-    "build": "bun scripts/build.mjs",
-    "start": "bun scripts/build.mjs && bun src/server/start.mjs",
-    "test:hosting": "bun scripts/build.mjs && bun tests/hosting.mjs",
+    "build": "bun scripts/build.ts",
+    "start": "bun scripts/build.ts && bun src/server/start.ts",
+    "test:hosting": "bun scripts/build.ts && bun tests/hosting.mjs",
     "test:cloudflare": "bun tests/cloudflare.mjs",
-    "deploy:staging": "bun scripts/deploy.mjs staging",
-    "deploy:production": "bun scripts/deploy.mjs production",
-    "test:smoke": "bun scripts/build.mjs && bun tests/smoke.mjs",
+    "deploy:staging": "bun scripts/deploy.ts staging",
+    "deploy:production": "bun scripts/deploy.ts production",
+    "test:smoke": "bun scripts/build.ts && bun tests/smoke.mjs",
     "verify": "bun check && bun lint --max-warnings=0 && bun fmt --check"
   },
   "name": "parley",
@@ -20,6 +20,7 @@
   },
   "packageManager": "bun@1.5.0",
   "devDependencies": {
+    "@types/bun": "1.5.0",
     "playwright-core": "1.58.2"
   }
 }

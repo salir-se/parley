@@ -6,10 +6,12 @@ The code moves one layer at a time, and the game stays playable after each step.
 | --- | --- | --- |
 | 1 | Folders: nothing but configuration in the project root | Done |
 | 2 | Rules engine, `src/engine/` | Done |
-| 3 | Server, `src/server/`, and pages, `src/pages/` | Next |
-| 4 | Game texts: `words`, `dialogue`, `cardwords`, `rules`, `guide` | To do |
-| 5 | Screens: `src/web/ui.js`, split into one module per screen | To do |
-| 6 | Scripts and tests | To do |
+| 3 | Server, pages and scripts | Done |
+| 4 | Game texts: `words`, `dialogue`, `cardwords`, `rules`, `guide` | Next |
+| 5 | Screens: `src/web/ui.js`, as React components | To do |
+| 6 | Tests | To do |
+
+React code follows the skill in `.agents/skills/thin-react-architecture/`.
 
 ## Rules for converted code
 

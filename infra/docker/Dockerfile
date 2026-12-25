@@ -13,9 +13,9 @@ COPY --from=build /app/package.json ./
 COPY --from=build /app/dist/server/ dist/server/
 COPY --from=build /app/dist/assets/ dist/assets/
 COPY src/db/ src/db/
-COPY src/server/start.mjs src/server/sqlite.mjs src/server/
+COPY src/server/start.ts src/server/sqlite.ts src/server/
 USER bun
 VOLUME /data
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s CMD ["bun","-e","fetch('http://127.0.0.1:' + process.env.PORT + '/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
-CMD ["bun","src/server/start.mjs"]
+CMD ["bun","src/server/start.ts"]

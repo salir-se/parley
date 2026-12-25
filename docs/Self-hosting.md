@@ -6,7 +6,7 @@ Choose one way: a single Bun server, Docker or Cloudflare. Parley needs its own 
 
 ```sh
 bun run build
-PUBLIC_ORIGIN=https://play.example.org PARLEY_DB=/srv/parley/data/parley.sqlite bun src/server/start.mjs
+PUBLIC_ORIGIN=https://play.example.org PARLEY_DB=/srv/parley/data/parley.sqlite bun src/server/start.ts
 ```
 
 Run it as an unprivileged user that can write to the database folder. Put a proxy with HTTPS in front and forward the whole site to `127.0.0.1:3000`. With Caddy:
@@ -59,7 +59,7 @@ wrangler deploy
 The importer copies scores and saved games from a trusted SQLite file into a **new** one. Open rooms and linked devices are not copied, so let active matches finish first.
 
 ```sh
-bun scripts/import.mjs /private/source.sqlite /private/new-parley.sqlite
+bun scripts/import.ts /private/source.sqlite /private/new-parley.sqlite
 ```
 
 Check the row counts it prints, then point `PARLEY_DB` at the new file. If an import fails, choose a new filename before you try again.

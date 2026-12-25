@@ -172,7 +172,7 @@ export function intentEffect(
     mine -= playsSafe ? 6 : 0;
   }
   if (suit === 3) {
-    // Paying up front helps the seller's side of the risk differently from the buyer's.
+    // Paying now is safer for the seller. Starting small is safer for the buyer.
     const [myShare, theirShare] = paymentRisk(side, term);
     mine += 4 + myShare;
     other += -3 + theirShare;
@@ -201,7 +201,8 @@ export function intentEffect(
 }
 
 function paymentRisk(side: Side, term: number): [mine: number, theirs: number] {
-  if (term) {
+  const startsSmall = term === 1;
+  if (startsSmall) {
     return side === 0 ? [5, -6] : [-6, 5];
   }
   return side === 0 ? [-4, 3] : [3, -4];

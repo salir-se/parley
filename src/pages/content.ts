@@ -1,8 +1,31 @@
-// Text for the pages people find through search and AI assistants, in English, Swedish and Russian.
+// Text for the pages people find through search and AI assistants.
 // Translate by meaning. Keep it short, casual and true: no made-up numbers, reviews or player counts.
-// `kind` matches the situations in src/engine/scenarios.ts, so "Practise this talk" opens the right story.
-export const langs = ['en', 'sv', 'ru'];
-export const ui = {
+
+/** The same text in English, Swedish and Russian. */
+export type Localized<T = string> = readonly [en: T, sv: T, ru: T];
+
+export type Language = 0 | 1 | 2;
+
+export const LANGUAGES = ['en', 'sv', 'ru'] as const;
+
+/** One tricky moment in a sales talk, and what to say in it. */
+export interface Talk {
+  /** The situation in src/engine/scenarios.ts, so "Practise this talk" opens the right story. */
+  kind: number;
+  slug: string;
+  question: Localized;
+  answer: Localized;
+  say: Localized<readonly string[]>;
+  avoid: Localized;
+  why: Localized;
+}
+
+export interface Question {
+  question: Localized;
+  answer: Localized;
+}
+
+export const pageText = {
   title: [
     'Parley: a free card game for practising sales negotiation',
     'Parley: gratis kortspel där du övar på att förhandla',
@@ -35,44 +58,6 @@ export const ui = {
     'Parley — бесплатная карточная игра в браузере, которая учит вести переговоры о продаже. Вы продавец или покупатель, а каждая карта — реплика для настоящего разговора. В быстрой партии пять раундов. Побеждает тот, кто находит сделку, удобную обоим.',
   ],
   faqTitle: ['Quick questions', 'Snabba frågor', 'Коротко о главном'],
-  faq: [
-    [
-      ['Is Parley free?', 'Är Parley gratis?', 'Parley — это бесплатно?'],
-      [
-        'Yes. Open the page and play. You don’t need an account or an app.',
-        'Ja. Öppna sidan och spela. Du behöver varken konto eller app.',
-        'Да. Откройте страницу и играйте. Ни регистрация, ни приложение не нужны.',
-      ],
-    ],
-    [
-      [
-        'Do I need to know anything about sales?',
-        'Behöver jag kunna något om försäljning?',
-        'Нужно ли разбираться в продажах?',
-      ],
-      [
-        'No. The game starts with easy stories, and each card shows what it does. You pick up the rest as you play.',
-        'Nej. Spelet börjar med lätta berättelser och varje kort visar vad det gör. Resten lär du dig medan du spelar.',
-        'Нет. Игра начинается с лёгких историй, а на каждой карте написано, что она делает. Остальное поймёте по ходу.',
-      ],
-    ],
-    [
-      ['Can I play with a friend?', 'Kan jag spela med en vän?', 'Можно играть с другом?'],
-      [
-        'Yes. Choose “More ways to play”, start an online game and send your friend the link.',
-        'Ja. Välj ”Fler sätt att spela”, starta ett onlinespel och skicka länken till din vän.',
-        'Да. Откройте «Другие режимы», начните онлайн-игру и отправьте другу ссылку.',
-      ],
-    ],
-    [
-      ['What will I get better at?', 'Vad blir jag bättre på?', 'Чему я научусь?'],
-      [
-        'Asking before you talk price, showing proof, staying calm and asking for a yes at the right time.',
-        'Att fråga innan du pratar pris, visa bevis, hålla dig lugn och be om ett ja i rätt läge.',
-        'Спрашивать до разговора о цене, показывать факты, сохранять спокойствие и вовремя предлагать подписать.',
-      ],
-    ],
-  ],
   play: ['Play now', 'Spela nu', 'Играть'],
   practise: ['Practise this talk', 'Öva på det här samtalet', 'Сыграть этот разговор'],
   short: ['The short answer', 'Det korta svaret', 'Коротко'],
@@ -82,17 +67,57 @@ export const ui = {
   more: ['More tricky talks', 'Fler kluriga samtal', 'Другие непростые разговоры'],
   all: ['All 14 talks', 'Alla 14 samtal', 'Все 14 разговоров'],
   home: ['Home', 'Start', 'Главная'],
-};
-export const talks = [
+} as const satisfies Record<string, Localized>;
+
+export const quickQuestions: readonly Question[] = [
+  {
+    question: ['Is Parley free?', 'Är Parley gratis?', 'Parley — это бесплатно?'],
+    answer: [
+      'Yes. Open the page and play. You don’t need an account or an app.',
+      'Ja. Öppna sidan och spela. Du behöver varken konto eller app.',
+      'Да. Откройте страницу и играйте. Ни регистрация, ни приложение не нужны.',
+    ],
+  },
+  {
+    question: [
+      'Do I need to know anything about sales?',
+      'Behöver jag kunna något om försäljning?',
+      'Нужно ли разбираться в продажах?',
+    ],
+    answer: [
+      'No. The game starts with easy stories, and each card shows what it does. You pick up the rest as you play.',
+      'Nej. Spelet börjar med lätta berättelser och varje kort visar vad det gör. Resten lär du dig medan du spelar.',
+      'Нет. Игра начинается с лёгких историй, а на каждой карте написано, что она делает. Остальное поймёте по ходу.',
+    ],
+  },
+  {
+    question: ['Can I play with a friend?', 'Kan jag spela med en vän?', 'Можно играть с другом?'],
+    answer: [
+      'Yes. Choose “More ways to play”, start an online game and send your friend the link.',
+      'Ja. Välj ”Fler sätt att spela”, starta ett onlinespel och skicka länken till din vän.',
+      'Да. Откройте «Другие режимы», начните онлайн-игру и отправьте другу ссылку.',
+    ],
+  },
+  {
+    question: ['What will I get better at?', 'Vad blir jag bättre på?', 'Чему я научусь?'],
+    answer: [
+      'Asking before you talk price, showing proof, staying calm and asking for a yes at the right time.',
+      'Att fråga innan du pratar pris, visa bevis, hålla dig lugn och be om ett ja i rätt läge.',
+      'Спрашивать до разговора о цене, показывать факты, сохранять спокойствие и вовремя предлагать подписать.',
+    ],
+  },
+];
+
+export const talks: readonly Talk[] = [
   {
     kind: 9,
     slug: 'discount-now-big-order-later',
-    q: [
+    question: [
       'What do you say when a customer wants a discount now and promises a big order later?',
       'Vad säger du när kunden vill ha rabatt nu och lovar en stor order sen?',
       'Что ответить, если клиент просит скидку сейчас и обещает большой заказ потом?',
     ],
-    a: [
+    answer: [
       'Tie the discount to the order, not to the promise. Offer the better price from the day the big order is signed, or when the customer pays for a full year now. If the plan is real, that’s an easy yes.',
       'Koppla rabatten till ordern, inte till löftet. Ge det bättre priset den dag den stora ordern är påskriven, eller om kunden betalar för hela året nu. Är planen på riktigt är det lätt att säga ja.',
       'Привяжите скидку к заказу, а не к обещанию. Дайте лучшую цену с того дня, когда большой заказ подписан, или при оплате сразу за год. Если планы настоящие, согласиться легко.',
@@ -111,7 +136,7 @@ export const talks = [
         '«Если оплатите сразу за год, я дам эту цену уже сегодня».',
       ],
     ],
-    no: [
+    avoid: [
       '“OK, I’ll trust you on that. Here’s the discount.”',
       '”Okej, jag litar på dig. Här är rabatten.”',
       '«Хорошо, верю на слово. Вот скидка».',
@@ -125,12 +150,12 @@ export const talks = [
   {
     kind: 10,
     slug: 'overcharged-customer-wants-to-cancel',
-    q: [
+    question: [
       'What do you say to an overcharged customer who wants to cancel?',
       'Vad säger du till en kund som fått för hög räkning och vill säga upp?',
       'Что сказать клиенту, с которого взяли лишнее и который хочет уйти?',
     ],
-    a: [
+    answer: [
       'Listen first, say sorry once and fix the bill before you talk about staying. Then explain what you’ve changed so it won’t happen again. Only after that, ask what would make it worth staying.',
       'Lyssna först, be om ursäkt en gång och rätta räkningen innan du pratar om att stanna. Berätta sedan vad ni har ändrat så att det inte händer igen. Fråga först därefter vad som skulle få kunden att stanna.',
       'Сначала выслушайте, один раз извинитесь и верните лишнее, а уже потом говорите о будущем. Объясните, что вы изменили, чтобы это не повторилось. И только затем спросите, при каких условиях клиент готов остаться.',
@@ -149,7 +174,7 @@ export const talks = [
         '«Вот что мы изменили, чтобы это не повторилось».',
       ],
     ],
-    no: [
+    avoid: [
       '“It was only a system error. How about 10% off?”',
       '”Det var bara ett systemfel. Vad sägs om 10 % rabatt?”',
       '«Это просто сбой системы. Хотите скидку 10 %?»',
@@ -163,12 +188,12 @@ export const talks = [
   {
     kind: 6,
     slug: 'competitor-is-cheaper',
-    q: [
+    question: [
       'What do you say when a competitor is cheaper?',
       'Vad säger du när en konkurrent är billigare?',
       'Что ответить, если у конкурента дешевле?',
     ],
-    a: [
+    answer: [
       'Don’t match the price straight away. Ask what the other offer includes and what matters most to the customer. Then show the one difference that matters to them, with proof, and talk about price last.',
       'Matcha inte priset direkt. Fråga vad det andra budet innehåller och vad som är viktigast för kunden. Visa sedan den skillnad som spelar roll för just dem, med bevis, och prata pris sist.',
       'Не спешите снижать цену до их уровня. Спросите, что входит в то предложение и что для клиента важнее всего. Потом покажите с фактами одно отличие, которое ему действительно важно, а о цене говорите в конце.',
@@ -187,7 +212,7 @@ export const talks = [
         '«Если бы цена была одинаковой, кого бы вы выбрали и почему?»',
       ],
     ],
-    no: [
+    avoid: [
       '“They’re bad. And I can go lower than that.”',
       '”De är dåliga. Och jag kan gå lägre än så.”',
       '«Они плохие. А я сделаю ещё дешевле».',
@@ -201,12 +226,12 @@ export const talks = [
   {
     kind: 7,
     slug: 'customer-goes-quiet',
-    q: [
+    question: [
       'What do you do when a customer goes quiet or says “let me think about it”?',
       'Vad gör du när kunden blir tyst eller säger ”jag ska fundera”?',
       'Что делать, если клиент молчит или говорит «мне надо подумать»?',
     ],
-    a: [
+    answer: [
       'Don’t chase with a lower price. Ask one small question that’s easy to answer, such as what they still wonder about. Then agree on a day to talk again.',
       'Jaga inte med ett lägre pris. Ställ en liten fråga som är lätt att svara på, till exempel vad de fortfarande undrar över. Bestäm sedan en dag då ni hörs igen.',
       'Не догоняйте клиента скидкой. Задайте один простой вопрос, например, что ещё вызывает сомнения. А потом договоритесь, в какой день созвонитесь.',
@@ -225,7 +250,7 @@ export const talks = [
         '«Созвонимся в четверг, что бы вы ни решили?»',
       ],
     ],
-    no: [
+    avoid: [
       '“Are you still there? I can take off another 15%!”',
       '”Är du kvar? Jag kan dra av 15 % till!”',
       '«Вы ещё тут? Могу скинуть ещё 15 %!»',
@@ -239,12 +264,12 @@ export const talks = [
   {
     kind: 13,
     slug: 'customer-wants-the-same-discount-again',
-    q: [
+    question: [
       'What do you say when a customer expects the same discount again?',
       'Vad säger du när kunden räknar med samma rabatt igen?',
       'Что ответить, если клиент снова ждёт прошлую скидку?',
     ],
-    a: [
+    answer: [
       'Say that the first discount was a welcome offer. Then show what the customer got for the money before you talk about the price. If you do go lower, ask for something back, such as a longer contract.',
       'Säg att den första rabatten var ett välkomsterbjudande. Visa sedan vad kunden har fått för pengarna innan ni pratar pris. Går du ändå ner, be om något tillbaka, till exempel ett längre avtal.',
       'Скажите, что первая скидка была приветственной. Затем покажите, что клиент получил за эти деньги, и только потом говорите о цене. Если всё-таки снижаете, попросите что-то взамен, например договор на больший срок.',
@@ -263,7 +288,7 @@ export const talks = [
         '«Могу оставить эту цену, если подпишем на два года».',
       ],
     ],
-    no: [
+    avoid: [
       '“Same as last time? Sure.”',
       '”Samma som sist? Visst.”',
       '«Как в прошлый раз? Без проблем».',
@@ -277,12 +302,12 @@ export const talks = [
   {
     kind: 12,
     slug: 'customer-asks-for-cash-back',
-    q: [
+    question: [
       'What do you say when a customer asks for cash back after the deal?',
       'Vad säger du när kunden vill ha pengar tillbaka efter affären?',
       'Что ответить, если клиент просит кэшбэк после сделки?',
     ],
-    a: [
+    answer: [
       'Ask what the cash back is for. If it depends on a result, agree how you’ll measure it and write it into the contract. If someone wants the money privately, say no: that’s a bribe, not a discount.',
       'Fråga vad pengarna tillbaka är för. Hänger det på ett resultat kommer ni överens om hur det mäts och skriver in det i avtalet. Vill någon ha pengarna privat säger du nej: det är en muta, inte en rabatt.',
       'Спросите, за что именно кэшбэк. Если он зависит от результата, договоритесь, как его измерить, и впишите это в договор. Если кто-то хочет получить деньги лично себе, откажитесь: это взятка, а не скидка.',
@@ -301,7 +326,7 @@ export const talks = [
         '«Давайте впишем это в договор, чтобы всё было открыто».',
       ],
     ],
-    no: [
+    avoid: [
       '“Sure, we’ll sort something out between us.”',
       '”Visst, det löser vi oss emellan.”',
       '«Конечно, как-нибудь между собой решим».',
@@ -315,12 +340,12 @@ export const talks = [
   {
     kind: 11,
     slug: 'middleman-wants-a-commission',
-    q: [
+    question: [
       'How do you deal with a middleman who wants a share of the sale?',
       'Hur hanterar du en mellanhand som vill ha en del av affären?',
       'Как вести дела с посредником, который хочет долю?',
     ],
-    a: [
+    answer: [
       'Find out three things before you name a price: who really decides, what the middleman will do and how big the share is. Pay the share only when the customer has paid, and keep the agreement open and in writing.',
       'Ta reda på tre saker innan du nämner ett pris: vem som egentligen bestämmer, vad mellanhanden ska göra och hur stor delen är. Betala först när kunden har betalat, och håll avtalet öppet och skriftligt.',
       'Прежде чем называть цену, выясните три вещи: кто на самом деле решает, что сделает посредник и какова его доля. Платите долю только после оплаты от клиента, а договорённость оформите открыто и письменно.',
@@ -339,7 +364,7 @@ export const talks = [
         '«Вы получите свою долю, когда клиент заплатит. Подходит?»',
       ],
     ],
-    no: [
+    avoid: [
       '“Tell them it costs this much. We’ll agree your share later.”',
       '”Säg att det kostar så här mycket. Din del tar vi sen.”',
       '«Скажите им такую цену, а вашу долю обсудим потом».',
@@ -353,12 +378,12 @@ export const talks = [
   {
     kind: 8,
     slug: 'when-to-walk-away-from-a-deal',
-    q: [
+    question: [
       'When should you walk away from a deal?',
       'När ska du tacka nej till en affär?',
       'Когда стоит отказаться от сделки?',
     ],
-    a: [
+    answer: [
       'Walk away when the customer’s highest price is below the lowest price you can live with, and changing the package doesn’t help. Say it early, stay friendly and leave the door open.',
       'Tacka nej när kundens högsta pris ligger under det lägsta du klarar, och det inte hjälper att ändra paketet. Säg det tidigt, var vänlig och lämna dörren öppen.',
       'Отказывайтесь, если предел клиента ниже вашей минимальной цены, а изменить состав предложения не помогает. Скажите об этом рано, по-дружески и оставьте дверь открытой.',
@@ -377,7 +402,7 @@ export const talks = [
         '«Если что-то изменится, звоните. Буду рад попробовать снова».',
       ],
     ],
-    no: [
+    avoid: [
       '“Fine, I’ll do it at a loss.”',
       '”Okej, jag gör det med förlust.”',
       '«Ладно, сделаю себе в убыток».',
@@ -391,12 +416,12 @@ export const talks = [
   {
     kind: 1,
     slug: 'customer-asks-for-a-discount',
-    q: [
+    question: [
       'What do you say when a customer asks for a discount?',
       'Vad säger du när kunden vill ha rabatt?',
       'Что ответить, когда клиент просит скидку?',
     ],
-    a: [
+    answer: [
       'Ask before you answer. Find out what the customer compares you with and what the result is worth to them. If you lower the price, trade it for something: faster payment, a longer contract or a smaller package.',
       'Fråga innan du svarar. Ta reda på vad kunden jämför med och vad resultatet är värt för dem. Sänker du priset ska du få något tillbaka: snabbare betalning, längre avtal eller ett mindre paket.',
       'Сначала спросите. Узнайте, с чем клиент вас сравнивает и сколько для него стоит результат. Если снижаете цену, обменяйте её на что-то: быструю оплату, договор на больший срок или меньший пакет.',
@@ -409,7 +434,7 @@ export const talks = [
       ['”Vad jämför ni oss med?”', '”Det priset går bra om ni betalar för hela året nu.”'],
       ['«С чем вы нас сравниваете?»', '«Дам эту цену, если оплатите сразу за год».'],
     ],
-    no: ['“How much do you want off?”', '”Hur mycket vill du ha av?”', '«А сколько скинуть?»'],
+    avoid: ['“How much do you want off?”', '”Hur mycket vill du ha av?”', '«А сколько скинуть?»'],
     why: [
       'A quick discount tells the customer that the first price wasn’t real. A trade keeps the price honest.',
       'En snabb rabatt säger att det första priset inte var på riktigt. Ett byte håller priset ärligt.',
@@ -419,12 +444,12 @@ export const talks = [
   {
     kind: 2,
     slug: 'customer-had-a-bad-experience',
-    q: [
+    question: [
       'How do you win over a customer who has been burned before?',
       'Hur vinner du en kund som har bränt sig förut?',
       'Как убедить клиента, который уже обжёгся?',
     ],
-    a: [
+    answer: [
       'Ask what went wrong last time, and listen to the whole story. Then show how you handle exactly that problem, and offer a small first step. Leave price and signing for later.',
       'Fråga vad som gick fel förra gången och lyssna på hela berättelsen. Visa sedan hur du hanterar just det problemet och föreslå ett litet första steg. Spara pris och underskrift till senare.',
       'Спросите, что пошло не так в прошлый раз, и дослушайте до конца. Потом покажите, как вы решаете именно эту проблему, и предложите небольшой первый шаг. Цену и подпись оставьте на потом.',
@@ -437,7 +462,7 @@ export const talks = [
         '«Давайте начнём с малого, и вы увидите, как мы работаем».',
       ],
     ],
-    no: [
+    avoid: [
       '“Trust me, we’re different.”',
       '”Lita på mig, vi är annorlunda.”',
       '«Поверьте, мы не такие».',
@@ -451,12 +476,12 @@ export const talks = [
   {
     kind: 3,
     slug: 'customer-is-afraid-of-the-risk',
-    q: [
+    question: [
       'What do you say to a customer who is afraid something will go wrong?',
       'Vad säger du till en kund som är rädd att något går fel?',
       'Что сказать клиенту, который боится, что что-то пойдёт не так?',
     ],
-    a: [
+    answer: [
       'Take the worry seriously and ask what exactly could go wrong. Then show proof: a live demo, a similar customer or a small test. Talk about price when the worry is smaller.',
       'Ta oron på allvar och fråga exakt vad som kan gå fel. Visa sedan bevis: en demo, en liknande kund eller ett litet test. Prata pris när oron har lagt sig.',
       'Отнеситесь к страху серьёзно и спросите, что именно может пойти не так. Затем покажите факты: живую демонстрацию, похожего клиента или небольшой тест. О цене говорите, когда тревога утихнет.',
@@ -466,7 +491,7 @@ export const talks = [
       ['”Vad är det värsta som kan hända?”', '”Vi testar med ett team först.”'],
       ['«Что самое плохое может случиться?»', '«Давайте сначала попробуем с одной командой».'],
     ],
-    no: [
+    avoid: [
       '“Don’t worry about it, just sign here.”',
       '”Oroa dig inte, skriv bara på här.”',
       '«Не переживайте, просто подпишите».',
@@ -480,12 +505,12 @@ export const talks = [
   {
     kind: 4,
     slug: 'customer-is-in-a-hurry',
-    q: [
+    question: [
       'How do you sell to a customer who is in a hurry?',
       'Hur säljer du till en kund som har bråttom?',
       'Как продавать клиенту, который спешит?',
     ],
-    a: [
+    answer: [
       'Keep it short. Ask your two most important questions first, offer one clear option and leave enough time to sign. A rush is no reason to skip the questions.',
       'Fatta dig kort. Ställ dina två viktigaste frågor först, föreslå ett tydligt alternativ och lämna tid för underskriften. Att det är bråttom är inget skäl att hoppa över frågorna.',
       'Говорите коротко. Сначала задайте два главных вопроса, предложите один понятный вариант и оставьте время на подпись. Спешка — не повод обходиться без вопросов.',
@@ -495,7 +520,7 @@ export const talks = [
       ['”Vad måste vara klart, och när?”', '”Här är ett alternativ som håller ert datum.”'],
       ['«Что должно быть готово и к какому сроку?»', '«Вот вариант, с которым вы успеете».'],
     ],
-    no: [
+    avoid: [
       '“Let me walk you through all our packages.”',
       '”Låt mig gå igenom alla våra paket.”',
       '«Давайте я расскажу обо всех наших пакетах».',
@@ -509,12 +534,12 @@ export const talks = [
   {
     kind: 5,
     slug: 'your-team-is-too-busy',
-    q: [
+    question: [
       'How do you make a deal when your own team is already too busy?',
       'Hur gör du affär när ditt eget team redan har fullt upp?',
       'Как заключить сделку, если ваша команда уже перегружена?',
     ],
-    a: [
+    answer: [
       'Be honest about what you can deliver and when. Offer a small start now and the rest later. Don’t win the sale with a date your team can’t keep.',
       'Var ärlig med vad ni kan leverera och när. Föreslå en liten start nu och resten senare. Vinn inte affären med ett datum som ditt team inte klarar.',
       'Честно скажите, что и когда вы сможете сделать. Предложите небольшой старт сейчас, а остальное позже. Не выигрывайте сделку сроком, который команда не выдержит.',
@@ -533,7 +558,7 @@ export const talks = [
         '«Какая часть поможет вам больше всего, если сделать её первой?»',
       ],
     ],
-    no: [
+    avoid: [
       '“No problem, we’ll do it all by Friday.”',
       '”Inga problem, vi fixar allt till fredag.”',
       '«Без проблем, сделаем всё к пятнице».',
@@ -547,12 +572,12 @@ export const talks = [
   {
     kind: 0,
     slug: 'friendly-customer-no-discount',
-    q: [
+    question: [
       'Should you give a friendly customer a discount?',
       'Ska du ge en trevlig kund rabatt?',
       'Стоит ли давать скидку дружелюбному клиенту?',
     ],
-    a: [
+    answer: [
       'Not if nobody asked for one. A friendly customer still needs good questions and a fair price. Find out what they need, offer it at your normal price and ask for a yes.',
       'Inte om ingen har bett om det. Även en trevlig kund behöver bra frågor och ett rimligt pris. Ta reda på vad de behöver, erbjud det till ordinarie pris och be om ett ja.',
       'Нет, если о ней не просили. Приятному клиенту тоже нужны хорошие вопросы и честная цена. Узнайте, что ему нужно, предложите это по обычной цене и спросите, готов ли он подписать.',
@@ -571,7 +596,7 @@ export const talks = [
         '«Этот пакет как раз для этого. Договорились?»',
       ],
     ],
-    no: [
+    avoid: [
       '“You’re so nice, let me knock 20% off.”',
       '”Du är så trevlig, jag drar av 20 %.”',
       '«Вы такие милые, скину вам 20 %».',

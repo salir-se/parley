@@ -1,0 +1,368 @@
+// Turns content.ts into plain HTML pages, for crawlers, link previews and people without JavaScript.
+import { LANGUAGES, pageText, quickQuestions, talks } from './content';
+import type { Language, Talk } from './content';
+import { LANGUAGE_IDS, ORIGIN, renderHead, shareImage } from './head';
+import type { PageInfo, PathIn } from './head';
+import { escapeHtml, summarize } from './html';
+
+export interface Page {
+  type: string;
+  body: string;
+}
+
+const PUBLISHED = '2026-12-25';
+const LANGUAGE_NAMES = ['English', 'Svenska', 'Русский'] as const;
+
+/** The card picture shown with each talk, by situation. */
+const TALK_PICTURES = [
+  's4-8', // Friendly buyer: a teapot
+  's0-4', // Bargain hunter: scissors at a price tag
+  's2-8', // Burned before: a mended cup
+  'b2-5', // Worried buyer: a lifeboat
+  'b0-2', // In a rush: a winged sandal
+  'b0-5', // Busy crew: oars
+  'b3-9', // A rival offer: a peacock with a price
+  's0-7', // Gone quiet: a mask
+  'b4-3', // Maybe no deal: open doors
+  'b3-8', // Big order later: a cart full of crates
+  'b1-9', // Overcharged customer: an empty wallet
+  'b1-8', // The middleman: a split pie
+  'b3-2', // Cash back: a coin in a hand
+  's3-0', // Same discount again: a present
+];
+
+const HTML = 'text/html; charset=utf-8';
+const TEXT = 'text/plain; charset=utf-8';
+const XML = 'application/xml; charset=utf-8';
+
+const homePath: PathIn = (language) => '/' + LANGUAGES[language];
+const learnPath: PathIn = (language) => homePath(language) + '/learn';
+const talkPath =
+  (talk: Talk): PathIn =>
+  (language) =>
+    `${learnPath(language)}/${talk.slug}`;
+
+const PUBLISHER = {
+  '@type': 'Organization',
+  '@id': ORIGIN + '/#org',
+  name: 'Parley',
+  url: ORIGIN + '/en',
+  logo: ORIGIN + '/icon.png',
+};
+const publisherLink = { '@id': PUBLISHER['@id'] };
+
+function talkList(language: Language, except?: Talk): string {
+  const items = talks
+    .filter((talk) => talk !== except)
+    .map(
+      (talk) =>
+        `<li><a href="${talkPath(talk)(language)}">${escapeHtml(talk.question[language])}</a></li>`,
+    );
+  return `<ul class="talks">${items.join('')}</ul>`;
+}
+
+/** The readable text under the start screen of the game. */
+function renderAbout(language: Language): string {
+  const questions = quickQuestions.map(
+    ({ question, answer }) =>
+      `<h3>${escapeHtml(question[language])}</h3><p>${escapeHtml(answer[language])}</p>`,
+  );
+  const links = LANGUAGE_IDS.map(
+    (id) =>
+      `<a href="${homePath(id)}" hreflang="${LANGUAGES[id]}" lang="${LANGUAGES[id]}">${LANGUAGE_NAMES[id]}</a>`,
+  );
+
+  return `<section id="about" class="wrap about" lang="${LANGUAGES[language]}">
+<h2>${escapeHtml(pageText.about[language])}</h2>
+<p>${escapeHtml(pageText.aboutText[language])}</p>
+<h2>${escapeHtml(pageText.learnTitle[language])}</h2>
+<p>${escapeHtml(pageText.learnIntro[language])}</p>
+${talkList(language)}
+<h2>${escapeHtml(pageText.faqTitle[language])}</h2>
+${questions.join('\n')}
+<nav class="langs">${links.join('')}</nav>
+</section>`;
+}
+
+function homeData(language: Language): object[] {
+  const url = ORIGIN + homePath(language);
+  return [
+    PUBLISHER,
+    {
+      '@type': 'WebSite',
+      '@id': ORIGIN + '/#site',
+      name: 'Parley',
+      url: ORIGIN + '/en',
+      inLanguage: LANGUAGES,
+      publisher: publisherLink,
+    },
+    {
+      '@type': ['VideoGame', 'WebApplication'],
+      '@id': ORIGIN + '/#game',
+      name: 'Parley',
+      url,
+      description: pageText.aboutText[language],
+      image: shareImage(language),
+      inLanguage: LANGUAGES,
+      applicationCategory: 'GameApplication',
+      operatingSystem: 'Any',
+      browserRequirements: 'JavaScript',
+      gamePlatform: 'Web browser',
+      genre: ['Card game', 'Educational game'],
+      playMode: ['SinglePlayer', 'MultiPlayer'],
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+      publisher: publisherLink,
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': url + '#faq',
+      inLanguage: LANGUAGES[language],
+      mainEntity: quickQuestions.map(({ question, answer }) => ({
+        '@type': 'Question',
+        name: question[language],
+        acceptedAnswer: { '@type': 'Answer', text: answer[language] },
+      })),
+    },
+  ];
+}
+
+/** Like replace(), but fails when index.html has changed and the part is gone. */
+function replacePart(text: string, part: RegExp, replacement: string): string {
+  if (!part.test(text)) {
+    throw new Error('index.html has no ' + part.source);
+  }
+  return text.replace(part, () => replacement);
+}
+
+/** Fills the game's own page with everything a search engine or a link preview needs. */
+function renderHome(template: string, language: Language): string {
+  const title = pageText.title[language];
+  const description = pageText.description[language];
+  const head = renderHead(language, {
+    title,
+    description,
+    path: homePath,
+    data: homeData(language),
+  });
+  // The game draws over this at once. Crawlers that don't run scripts keep it.
+  const plainText = `<div class="plain"><h1>${escapeHtml(title)}</h1><p>${escapeHtml(description)}</p></div>`;
+
+  let page = replacePart(template, /<html lang="en"/, `<html lang="${LANGUAGES[language]}"`);
+  page = replacePart(page, /<title>.*?<\/title>/, head);
+  page = replacePart(page, /id="app"><\/main>/, `id="app">${plainText}</main>`);
+  return replacePart(page, /<section id="about".*?<\/section>/s, renderAbout(language));
+}
+
+const LOGO =
+  '<svg viewBox="0 0 32 32" width="30" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#123b40"/><path d="M16 4Q17 15 27 16Q17 17 16 28Q15 17 5 16Q15 15 16 4" fill="#edc681"/></svg>';
+
+/** The frame around every page that is not the game itself. */
+function renderShell(language: Language, css: string, page: PageInfo, body: string): string {
+  const links = LANGUAGE_IDS.map((id) => {
+    const code = LANGUAGES[id];
+    const current = id === language ? ' aria-current="page"' : '';
+    return `<a href="${page.path(id)}" hreflang="${code}" lang="${code}" aria-label="${LANGUAGE_NAMES[id]}"${current}>${code.toUpperCase()}</a>`;
+  });
+
+  return `<!doctype html>
+<html lang="${LANGUAGES[language]}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+${renderHead(language, page)}
+<style>${css}</style>
+</head>
+<body>
+<header>
+<a class="brand" href="${homePath(language)}">${LOGO}Parley</a>
+<nav class="langs">${links.join('')}</nav>
+<a class="play" href="${homePath(language)}">${pageText.play[language]}</a>
+</header>
+<main>${body}</main>
+</body>
+</html>`;
+}
+
+function breadcrumbs(language: Language, trail: [name: string, path: string][]): object {
+  const all: [string, string][] = [[pageText.home[language], homePath(language)], ...trail];
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: all.map(([name, path], index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name,
+      item: ORIGIN + path,
+    })),
+  };
+}
+
+function renderTalkIndex(language: Language, css: string): string {
+  const title = pageText.learnTitle[language];
+  const intro = pageText.learnIntro[language];
+  const list = {
+    '@type': 'ItemList',
+    itemListElement: talks.map((talk, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: talk.question[language],
+      url: ORIGIN + talkPath(talk)(language),
+    })),
+  };
+  const page: PageInfo = {
+    title: title + ' · Parley',
+    description: intro,
+    path: learnPath,
+    data: [PUBLISHER, breadcrumbs(language, [[title, learnPath(language)]]), list],
+  };
+
+  return renderShell(
+    language,
+    css,
+    page,
+    `<h1>${escapeHtml(title)}</h1><p class="answer">${escapeHtml(intro)}</p>${talkList(language)}`,
+  );
+}
+
+function talkData(talk: Talk, language: Language): object[] {
+  const path = talkPath(talk)(language);
+  const question = talk.question[language];
+  const trail = breadcrumbs(language, [
+    [pageText.learnTitle[language], learnPath(language)],
+    [question, path],
+  ]);
+  const article = {
+    '@type': 'Article',
+    '@id': ORIGIN + path + '#article',
+    headline: question,
+    description: talk.answer[language],
+    inLanguage: LANGUAGES[language],
+    mainEntityOfPage: ORIGIN + path,
+    image: shareImage(language),
+    datePublished: PUBLISHED,
+    dateModified: PUBLISHED,
+    isAccessibleForFree: true,
+    author: publisherLink,
+    publisher: publisherLink,
+  };
+  return [PUBLISHER, trail, article];
+}
+
+function renderTalk(talk: Talk, language: Language, css: string): string {
+  const question = talk.question[language];
+  const answer = talk.answer[language];
+  const picture = '/card-' + (TALK_PICTURES[talk.kind] ?? 's0-0');
+  const lines = talk.say[language].map((line) => `<blockquote>${escapeHtml(line)}</blockquote>`);
+  const page: PageInfo = {
+    title: question + ' · Parley',
+    description: summarize(answer),
+    path: talkPath(talk),
+    type: 'article',
+    data: talkData(talk, language),
+  };
+
+  // The build replaces __CARDS__ with the version of the card pictures.
+  return renderShell(
+    language,
+    css,
+    page,
+    `<nav class="crumbs"><a href="${learnPath(language)}">${pageText.all[language]}</a></nav>
+<article>
+<h1>${escapeHtml(question)}</h1>
+<picture>
+<source srcset="${picture}.avif?v=__CARDS__" type="image/avif">
+<img src="${picture}.webp?v=__CARDS__" width="540" height="360" alt="">
+</picture>
+<h2>${pageText.short[language]}</h2>
+<p class="answer">${escapeHtml(answer)}</p>
+<h2>${pageText.say[language]}</h2>
+${lines.join('\n')}
+<h2>${pageText.avoid[language]}</h2>
+<blockquote class="no">${escapeHtml(talk.avoid[language])}</blockquote>
+<h2>${pageText.why[language]}</h2>
+<p>${escapeHtml(talk.why[language])}</p>
+<a class="play big" href="${homePath(language)}#practice=${talk.kind}" rel="nofollow">${pageText.practise[language]}</a>
+</article>
+<h2>${pageText.more[language]}</h2>
+${talkList(language, talk)}`,
+  );
+}
+
+function renderSitemap(): string {
+  const paths = [homePath, learnPath, ...talks.map(talkPath)];
+  const entries = paths.flatMap((path) => {
+    const translations = LANGUAGE_IDS.map(
+      (id) =>
+        `<xhtml:link rel="alternate" hreflang="${LANGUAGES[id]}" href="${ORIGIN}${path(id)}"/>`,
+    ).join('');
+    return LANGUAGE_IDS.map(
+      (id) =>
+        `<url><loc>${ORIGIN}${path(id)}</loc><lastmod>${PUBLISHED}</lastmod>${translations}</url>`,
+    );
+  });
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${entries.join('\n')}
+</urlset>
+`;
+}
+
+// Staging stays open here on purpose: link previews obey robots.txt, and search engines can
+// only see its noindex header if they are allowed to read the page.
+const ROBOTS = `User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: ${ORIGIN}/sitemap.xml
+`;
+
+function renderLlmsText(): string {
+  const talkLinks = talks.map(
+    (talk) =>
+      `- [${talk.question[0]}](${ORIGIN}${talkPath(talk)(0)}): ${summarize(talk.answer[0])}`,
+  );
+  const questions = quickQuestions.map(({ question, answer }) => `- ${question[0]} ${answer[0]}`);
+
+  return `# Parley
+
+> ${pageText.aboutText[0]}
+
+Available in English, Swedish and Russian. Swap /en for /sv or /ru in any address below.
+
+## Play
+
+- [Play Parley](${ORIGIN}/en): ${pageText.description[0]}
+
+## ${pageText.learnTitle[0]}
+
+${talkLinks.join('\n')}
+
+## ${pageText.faqTitle[0]}
+
+${questions.join('\n')}
+`;
+}
+
+/** Every page by address. `template` is the game's index.html, `css` styles the other pages. */
+export function renderPages(template: string, css: string): Map<string, Page> {
+  const pages = new Map<string, Page>();
+  const addHtml = (path: string, body: string): void => {
+    pages.set(path, { type: HTML, body });
+  };
+
+  for (const language of LANGUAGE_IDS) {
+    addHtml(homePath(language), renderHome(template, language));
+    // The game fetches this part alone when a player changes language on the start screen.
+    addHtml('/about' + homePath(language), renderAbout(language));
+    addHtml(learnPath(language), renderTalkIndex(language, css));
+    for (const talk of talks) {
+      addHtml(talkPath(talk)(language), renderTalk(talk, language, css));
+    }
+  }
+  pages.set('/sitemap.xml', { type: XML, body: renderSitemap() });
+  pages.set('/robots.txt', { type: TEXT, body: ROBOTS });
+  pages.set('/llms.txt', { type: TEXT, body: renderLlmsText() });
+
+  return pages;
+}
