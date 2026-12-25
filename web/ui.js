@@ -16,6 +16,13 @@ if(document.currentScript&&build.startsWith('v')){
   history.replaceState(null,'',url.pathname+url.search+url.hash)
  }
 }
+// The address sets the language: /en, /sv or /ru. A bare address uses the saved choice, then the browser's.
+const langPaths=['/en','/sv','/ru'],langOf=path=>langPaths.indexOf((path||'').replace(/\/$/,''))
+if(langOf(location.pathname)>=0)lang=langOf(location.pathname)
+else if(location.pathname==='/'){
+ if(localStorage.getItem('parley-language')===null)lang=Math.max(0,langPaths.indexOf('/'+(navigator.language||'').slice(0,2).toLowerCase()))
+ history.replaceState(null,'',langPaths[lang]+location.search+location.hash)
+}
 const paths={
  board:'M3 4h7v7H3z M14 4h7v7h-7z M3 15h7v6H3z M14 15h7v6h-7z',
  map:'M3 9h6v6H3z M15 3h6v6h-6z M15 15h6v6h-6z M9 12h3V6h3 M12 12v6h3',
@@ -138,9 +145,20 @@ function homeScreen(){
  btn('setup',I('slider',18)+t('More ways to play|Fler sätt att spela|Другие режимы'),'secondary')+btn('guide',I('help')+howLabel(),'secondary')+'</div>'+(closed().length?'<p class="progress">'+progressText()+'</p>':'')+'</div>'+
  '<div class="showHand" aria-hidden="true"><div class="medallion"></div>'+hand+'</div></section>'
 }
+// The text under the start screen comes with the page, so a language change fetches the other version.
+function showAbout(){
+ const about=$('#about'),code=langPaths[lang].slice(1)
+ about.hidden=!atMenu()
+ if(about.hidden||about.lang===code||typeof DOMParser==='undefined')return
+ fetch(langPaths[lang]).then(r=>r.text()).then(html=>{
+  const next=new DOMParser().parseFromString(html,'text/html').querySelector('#about')
+  if(next&&next.lang===langPaths[lang].slice(1)){about.lang=next.lang;about.innerHTML=next.innerHTML}
+ }).catch(()=>{})
+}
 function nav(){
  document.documentElement.lang=['en','sv','ru'][lang]
- document.title='Parley · '+t('The deal-making card game|Kortspelet om att göra affär|Карточная игра о сделках')
+ document.title=t('Parley: a free card game for practising sales negotiation|Parley: gratis kortspel där du övar på att förhandla|Parley: бесплатная карточная игра о переговорах')
+ showAbout()
  $('.brand').title=mainLabel();$('.brand').ariaLabel='Parley · '+mainLabel()
  if(atMenu()){
   $('.switch').innerHTML=''
@@ -786,7 +804,7 @@ function handle(a,n,id){
  if(watching()&&a==='map'){studyM=scene()?.e.m??0;studyB=scene()?.e.b??0;visit(true);break}
  map=a==='map';draw();break
  case 'language':box('English · Svenska · Русский',['English','Svenska','Русский'].map((l,i)=>btn('lang',l+(i===lang?I('check'):''),'option',num(i))).join(''));break
- case 'lang':lang=n;localStorage.setItem('parley-language',n);draw();break
+ case 'lang':lang=n;localStorage.setItem('parley-language',n);history.replaceState(null,'',langPaths[n]+location.search+location.hash);draw();break
  case 'setup':modern=atMenu()||!!s.edition;tabMode=atMenu()?2:game.mode;tabSeat=atMenu()?0:game.seat;tabCase=storyFor();randomMode=true;tabLimit=!atMenu()&&limits.includes(cap(game.s))?cap(game.s):5;setup();break
  case 'mode':tabMode=n;setup();break
  case 'limit':tabLimit=n;setup();break
@@ -1579,5 +1597,17 @@ finishSignIn()
 if(location.hash==='#guide')ruleBook();if(location.hash==='#history')archive()
 if(location.hash==='#rescue')challengeBox();if(location.hash==='#scores')scoresPage()
 window.addEventListener('hashchange',()=>{if(location.hash==='#guide')ruleBook();if(location.hash==='#history')archive();if(location.hash==='#rescue')challengeBox();if(location.hash==='#scores')scoresPage()})
+// Links from the "what to say" pages open the easiest unplayed story about that situation.
+function practise(){
+ const kind=location.hash.match(/^#practice=(\d+)$/)?.[1]
+ if(kind==null)return
+ const pool=stories.map((_,c)=>c).filter(c=>stories[c][0]===Number(kind)).sort((a,b)=>stories[a][1]-stories[b][1])
+ history.replaceState(null,'',location.pathname)
+ if(!pool.length)return
+ disconnect();modern=true;tabLimit=5
+ start(2,0,pool.find(c=>!closed().includes(c))??pool[0])
+}
+practise()
+window.addEventListener('hashchange',practise)
 if(invite&&invite!==game.code){tabMode=1;box(modeName(1),'<p>'+t('A friend wants to make a deal with you. Ready?|En vän vill göra affär med dig. Är du redo?|Друг хочет заключить с вами сделку. Готовы?')+'</p>'+joinForm())}
 })();

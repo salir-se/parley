@@ -690,3 +690,51 @@ new Function('assert','localStorage',source+'\n'+mandateSource+`
  assert.equal(intentEffect({...old,story:1},0,5,-1).trust,6)
  console.log('Verified 100 different cards and 12 luck cards:',drawn,'cards drawn,',good,'lucky and',bad,'unlucky,',late,'tricks caught up.')
 `)(assert,{getItem(){return '0'},setItem(){}})
+
+// Pages for search engines, AI assistants and link previews.
+{
+ const {langs,ui,talks}=await import('./pages/content.mjs')
+ const {default:site}=await import('./dist/server/index.js?pages')
+ const origin='https://play.example.org',get=(path,env={})=>site.fetch(new Request(origin+path),env)
+ const kinds=new Function(fs.readFileSync('web/cases.js','utf8')+';return new Set(stories.map(x=>x[0]))')()
+ assert.deepEqual(new Set(talks.map(x=>x.kind)),kinds)
+ assert.equal(new Set(talks.map(x=>x.slug)).size,kinds.size)
+ const locs=[...(await (await get('/sitemap.xml')).text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1])
+ assert.equal(locs.length,3*(talks.length+2))
+ const titles=new Set()
+ for(const loc of locs){
+  const res=await get(loc.slice(origin.length)),html=await res.text(),lang=loc.split('/')[3]
+  assert.equal(res.status,200,loc)
+  assert.ok(html.includes('<html lang="'+lang+'"')&&html.includes('<link rel="canonical" href="'+loc+'">'),loc)
+  assert.ok(!html.includes('__ORIGIN__'),loc)
+  // Every language version must list all versions, or search engines ignore the links.
+  const others=[...html.matchAll(/<link rel="alternate" hreflang="(..)" href="(.*?)">/g)]
+  assert.deepEqual(others.map(m=>m[1]),langs)
+  for(const m of others)assert.ok(locs.includes(m[2]),m[2])
+  const description=html.match(/<meta name="description" content="(.*?)">/)[1]
+  assert.ok(description.length>50&&description.length<200,loc+' '+description.length)
+  assert.ok(html.includes('property="og:image" content="'+origin+'/share-'+lang+'.jpg"'))
+  titles.add(html.match(/<title>(.*?)<\/title>/)[1])
+  const shown=html.replace(/<(script|style)\b.*?<\/\1>/gs,'')
+  assert.equal(shown.match(/<h1/g)?.length??0,1,loc)
+  for(const m of html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs))JSON.parse(m[1])
+  for(const m of shown.matchAll(/href="(\/[^"#]*)/g))if(!/\.png$/.test(m[1]))assert.equal((await get(m[1])).status,200,m[1])
+  for(const m of shown.matchAll(/src="\/(card[^"]+)"/g))assert.ok(fs.existsSync('dist/assets/'+m[1]),m[1])
+ }
+ assert.equal(titles.size,locs.length)
+ // The text people read must be the text in the structured data.
+ for(let l=0;l<3;l++){
+  const html=await (await get('/'+langs[l])).text()
+  for(const [q] of ui.faq)assert.ok(html.includes('<h3>'+q[l]+'</h3>'))
+  assert.ok(fs.readFileSync('web/ui.js','utf8').includes(ui.title[l]),'the game and the page must agree on the title')
+  const size=fs.statSync('dist/assets/share-'+langs[l]+'.jpg').size
+  assert.ok(size<300000,'chat apps skip big preview pictures')
+ }
+ assert.ok((await (await get('/')).text()).includes('<link rel="canonical" href="'+origin+'/en">'))
+ assert.equal((await get('/sv/')).headers.get('location'),'/sv')
+ assert.equal((await get('/de')).status,404)
+ assert.equal((await get('/en',{ENVIRONMENT:'staging'})).headers.get('x-robots-tag'),'noindex, nofollow')
+ assert.equal((await get('/en',{ENVIRONMENT:'production'})).headers.get('x-robots-tag'),null)
+ assert.match(await (await get('/robots.txt')).text(),/Sitemap: https:\/\/play\.example\.org\/sitemap\.xml/)
+ console.log('Verified '+locs.length+' search pages, their language links, previews and structured data.')
+}

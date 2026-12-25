@@ -1,11 +1,12 @@
 import fs from 'node:fs'
 import {createHash} from 'node:crypto'
+import {renderPages} from './pages/render.mjs'
 // Card pictures are plain files next to the game code, which keeps the code small and quick to start.
 const files={}
 fs.mkdirSync('dist/assets',{recursive:true})
 fs.writeFileSync('dist/assets/_headers','/*\n  Cache-Control: public, max-age=86400\n  X-Content-Type-Options: nosniff\n')
 for(const name of fs.readdirSync('web')){
- if(/^card-.*\.webp$/.test(name)){fs.copyFileSync('web/'+name,'dist/assets/'+name);continue}
+ if(/^(card-.*\.webp|share-.*\.jpg|icon\.png)$/.test(name)){fs.copyFileSync('web/'+name,'dist/assets/'+name);continue}
  const ext=name.split('.').pop(),binary=['webp','woff'].includes(ext)
  const mime={woff:'font/woff',webp:'image/webp',css:'text/css',html:'text/html',js:'text/javascript',txt:'text/plain'}[ext]
  files['/'+name]=[mime+(binary?'':'; charset=utf-8'),fs.readFileSync('web/'+name,binary?'base64':'utf8'),binary]
@@ -20,6 +21,10 @@ const inline=name=>files['/'+name][1].replaceAll('</script','<\\/script')
 files['/index.html'][1]=files['/index.html'][1]
  .replace(/<link rel="stylesheet" href="([a-z]+\.css)">/g,(_,name)=>'<style data-from="'+name+'">'+inline(name)+'</style>')
  .replace(/<script src="([a-z]+\.js)"><\/script>/g,(_,name)=>'<script data-from="'+name+'">'+inline(name)+'</script>')
+// Search pages, one start page per language, robots.txt, sitemap.xml and llms.txt.
+const pages=renderPages(files['/index.html'][1])
+for(const [path,[mime,text]] of Object.entries(pages))files[path]=[mime,text,false,true]
+files['/index.html']=files['/en']
 fs.mkdirSync('dist/server',{recursive:true})
 fs.cpSync('drizzle','dist/drizzle',{recursive:true})
 fs.cpSync('.openai/hosting.json','dist/.openai/hosting.json')

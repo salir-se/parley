@@ -54,7 +54,7 @@ async function handle(request,env){
  return response
 }
 async function route(request,env){
- const path=new URL(request.url).pathname
+ const url=new URL(request.url),path=url.pathname
  // Bound on Cloudflare only. The standalone server relies on its reverse proxy.
  if(path.startsWith('/api/')&&env.API_LIMIT){
   const {success}=await env.API_LIMIT.limit({key:request.headers.get('cf-connecting-ip')||'unknown'})
@@ -64,9 +64,12 @@ async function route(request,env){
  if(path==='/api/results')return resultsAPI(request,env.DB)
  if(path==='/api/ai')return modelMove(request)
  if(path==='/api/room')return api(request,env)
+ // One address per page, so links and search results never split between two.
+ if(/^\/(en|sv|ru)(\/[a-z0-9\/-]*)?\/$/.test(path))return new Response(null,{status:301,headers:{Location:path.replace(/\/+$/,'')+url.search}})
  // Resolve an old shell's asset names too. The UI checks for mismatched releases.
  const asset=path.replace(/^\/v[a-f0-9]{12}\.([a-z]+\.(?:js|css))$/,'/$1')
  const file=files[asset==='/'?'/index.html':asset]
  if(!Array.isArray(file))return new Response('Not found',{status:404})
+ if(file[3])return new Response(file[1].replaceAll('__ORIGIN__',url.origin),{headers:{'Content-Type':file[0],'Cache-Control':'no-store'}})
  return new Response(file[2]?Uint8Array.from(atob(file[1]),x=>x.charCodeAt(0)):file[1],{headers:{'Content-Type':file[0],'Cache-Control':file[2]?'public,max-age=86400':'no-store'}})
 }

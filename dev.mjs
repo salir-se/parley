@@ -7,7 +7,7 @@ const worker=(await import('./dist/server/index.js')).default
 http.createServer(async(req,res)=>{
  try{
  const parts=[];for await(const chunk of req)parts.push(chunk)
- if(req.url==='/')req.url='/index.html' // Unbundled, so edits show on reload.
+ if(/^\/(en|sv|ru)?$/.test(req.url))req.url='/index.html' // Unbundled, so edits show on reload.
  const url=new URL(req.url,req.headers.origin||'http://'+req.headers.host)
  if(req.method==='GET'&&/^\/[a-zA-Z0-9._-]+$/.test(url.pathname)&&fs.existsSync('web'+url.pathname)&&/\.(js|css|html)$/.test(url.pathname)){
   res.setHeader('content-type',url.pathname.endsWith('.js')?'text/javascript':url.pathname.endsWith('css')?'text/css':'text/html')

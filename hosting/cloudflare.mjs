@@ -29,6 +29,8 @@ try{
   assert.equal(page.headers.get('x-robots-tag'),'noindex, nofollow')
   assert.equal(page.headers.get('x-content-type-options'),'nosniff')
   for(const name of ['atlas','card-s0-0','card-b5-5'])assert.equal((await fetch(origin+'/'+name+'.webp')).headers.get('content-type'),'image/webp')
+  assert.equal((await fetch(origin+'/share-en.jpg')).headers.get('content-type'),'image/jpeg')
+  for(const path of ['/ru','/sv/learn','/robots.txt'])assert.equal((await fetch(origin+path)).status,200,path)
   assert.equal((await post('library',{a:'list',owner:crypto.randomUUID()},'https://other.example')).status,403)
   const owner=crypto.randomUUID(),id=crypto.randomUUID()
   const host=await call('room',{a:'create',seat:0,c:0,limit:10,edition:3,device:owner,archiveId:id})

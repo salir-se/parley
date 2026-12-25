@@ -4,6 +4,7 @@ COPY package.json build.mjs server.js archive.js ai.js results.js ./
 COPY .openai/hosting.json .openai/hosting.json
 COPY drizzle/ drizzle/
 COPY web/ web/
+COPY pages/ pages/
 RUN bun run build
 
 FROM oven/bun:1.5.0-slim

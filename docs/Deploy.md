@@ -61,3 +61,12 @@ test staging.
 - `/api/*` allows 300 requests a minute per IP address. Staging sends `noindex`.
 - Moving from the chatgpt.site address starts players fresh: their history is tied to browser storage there.
 - To undo a release, run `mise -E production exec -- wrangler rollback --env production`. This does not undo migrations.
+
+## Search, AI assistants and link previews
+
+- `/en`, `/sv` and `/ru` are the game. A bare `/` picks the saved or browser language. `/en/learn` and its pages answer real sales questions.
+- Edit the text in `pages/content.mjs`. The build writes the pages, `sitemap.xml`, `robots.txt` and `llms.txt`.
+- `CHROMIUM_PATH=… bun pages/art/share.mjs` redraws the preview pictures.
+- Staging sends `noindex`, so it never appears in search. Link previews still work there.
+- After the first production release, add `parley.salir.se` to Google Search Console and Bing Webmaster Tools and submit `/sitemap.xml`.
+- Check Cloudflare's managed robots.txt setting for the zone: it can add rules for AI crawlers in front of ours.

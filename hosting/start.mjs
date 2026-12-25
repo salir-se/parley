@@ -28,10 +28,10 @@ const server=http.createServer({requestTimeout:30000},async(req,res)=>{
       DB.prepare('SELECT 1').bind().first()
       res.writeHead(200,{'content-type':'text/plain','cache-control':'no-store'});res.end('ok');return
     }
-    if(/^\/card-[a-z0-9-]+\.webp$/.test(url.pathname)&&req.method!=='POST'){
+    if(/^\/(card-[a-z0-9-]+\.webp|share-[a-z]+\.jpg|icon\.png)$/.test(url.pathname)&&req.method!=='POST'){
       const picture=await readFile(new URL('../dist/assets'+url.pathname,import.meta.url)).catch(()=>null)
       if(!picture)return fail(404)
-      res.writeHead(200,{'content-type':'image/webp','cache-control':'public,max-age=86400','x-content-type-options':'nosniff'})
+      res.writeHead(200,{'content-type':{webp:'image/webp',jpg:'image/jpeg',png:'image/png'}[url.pathname.split('.').pop()],'cache-control':'public,max-age=86400','x-content-type-options':'nosniff'})
       res.end(req.method==='HEAD'?undefined:picture);return
     }
     const chunks=[]

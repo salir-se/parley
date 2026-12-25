@@ -574,3 +574,9 @@ dialog>.primary,dialog>.secondary{margin-top:10px}
  .gLine{padding:10px 8px}.gLine>div{align-items:flex-start;gap:2px}.gBoardStep{flex:1 1 0;font-size:.74rem}.gBoardStep .lamps{padding:3px;gap:2px}.gArrow{margin-top:14px}
  .gFoot>div{flex:1 1 100%;margin-left:0}.gFoot .primary{flex:1 1 auto}
 }
+/* Readable text under the start screen, also what search engines and assistants see. */
+.about{max-width:760px;padding:26px 0 72px}
+.about h2{margin:38px 0 10px;font-size:1.6rem}.about h3{margin:18px 0 4px;font-size:1.05rem}.about p{color:#d5e0dc}
+.about ul{list-style:none;padding:0;margin:14px 0}.about li{border-top:1px solid var(--line)}
+.about li a{display:block;padding:11px 0;color:inherit;text-decoration:none}.about a:hover{color:var(--gold)}.about a:focus-visible{outline:3px solid white;outline-offset:2px}
+.about .langs{display:flex;gap:18px;margin-top:36px}.about .langs a{padding:8px 0;color:var(--gold)}
