@@ -2,14 +2,14 @@
   "type": "module",
   "scripts": {
     "dev": "bun scripts/dev.ts",
-    "test": "bun tests/game.mjs",
+    "test": "bun scripts/build.ts && bun test --parallel=4 --timeout=120000 ./tests/",
     "build": "bun scripts/build.ts",
     "start": "bun scripts/build.ts && bun src/server/start.ts",
-    "test:hosting": "bun scripts/build.ts && bun tests/hosting.mjs",
-    "test:cloudflare": "bun tests/cloudflare.mjs",
+    "test:hosting": "bun scripts/build.ts && bun tests/hosting.ts",
+    "test:cloudflare": "bun tests/cloudflare.ts",
     "deploy:staging": "bun scripts/deploy.ts staging",
     "deploy:production": "bun scripts/deploy.ts production",
-    "test:smoke": "bun scripts/build.ts && bun tests/smoke.mjs",
+    "test:smoke": "bun scripts/build.ts && bun tests/smoke.ts",
     "verify": "bun check && bun lint --max-warnings=0 && bun fmt --check"
   },
   "name": "parley",

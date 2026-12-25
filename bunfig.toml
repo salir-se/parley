@@ -13,7 +13,6 @@ typeAware = true
 ignorePatterns = [
   "promo/",
   "src/web/*.js",
-  "tests/*.mjs",
 ]
 
 [lint.rules]
