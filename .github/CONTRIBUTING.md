@@ -21,7 +21,9 @@ bun run dev      # http://127.0.0.1:3000, forgets everything when it stops
 bun run start    # http://localhost:3000, keeps games in data/
 ```
 
-With `dev`, changes in `src/web/` appear when you reload the page. For changes in `src/pages/` or on the server, restart it.
+With `dev`, changes in `src/web/` appear when you reload the page. For any other change, restart it.
+
+Parley is [moving to TypeScript](../docs/TypeScript.md) step by step. After changing a `.ts` file, run `bun install` once and then `bun run check`.
 
 ## Run the tests
 

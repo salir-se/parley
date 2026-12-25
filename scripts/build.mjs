@@ -31,6 +31,12 @@ for(const name of names.filter(n=>!static_.test(n))){
  const mime={css:'text/css',html:'text/html',js:'text/javascript',txt:'text/plain'}[name.split('.').pop()]
  files['/'+name]=[mime+'; charset=utf-8',versioned(fs.readFileSync(sources[name],'utf8'))]
 }
+// The rules are TypeScript modules. The browser and the server run the same compiled copy.
+const compiled=await Bun.build({entrypoints:['src/engine/browser-globals.ts'],format:'iife',target:'browser'})
+if(!compiled.success)throw new AggregateError(compiled.logs,'The rules did not compile')
+// The plain scripts around it leave out semicolons, so start with one.
+export const engineScript=';'+await compiled.outputs[0].text()
+files['/engine.js']=['text/javascript; charset=utf-8',engineScript]
 // Keep all entrypoints on the same release, even in caches that drop query parameters.
 const revision='v'+createHash('sha256').update(JSON.stringify(files)).digest('hex').slice(0,12)
 for(const name of ['/index.html','/ui.js']) files[name][1]=files[name][1].replaceAll('__PARLEY_BUILD__',revision)
@@ -54,5 +60,5 @@ fs.mkdirSync('dist/.openai',{recursive:true})
 for(const name of [...fs.readdirSync('src/db').map(n=>['drizzle/'+n,'src/db/'+n]),['.openai/hosting.json','.openai/hosting.json']])put('dist/'+name[0],fs.readFileSync(name[1]))
 // Write then rename, so suites running in parallel never load a partial bundle.
 const partial='dist/server/index.js.'+process.pid
-fs.writeFileSync(partial,files['/cases.js'][1]+'\n'+files['/cards.js'][1]+'\n'+files['/game.js'][1]+'\n'+files['/mandate.js'][1]+'\n'+fs.readFileSync('src/server/archive.js','utf8')+'\n'+fs.readFileSync('src/server/results.js','utf8')+'\n'+fs.readFileSync('src/server/ai.js','utf8')+'\n'+fs.readFileSync('src/server/server.js','utf8')+'\nconst files='+JSON.stringify(files)+';\nexport default {fetch:handle};')
+fs.writeFileSync(partial,engineScript+'\n'+fs.readFileSync('src/server/archive.js','utf8')+'\n'+fs.readFileSync('src/server/results.js','utf8')+'\n'+fs.readFileSync('src/server/ai.js','utf8')+'\n'+fs.readFileSync('src/server/server.js','utf8')+'\nconst files='+JSON.stringify(files)+';\nexport default {fetch:handle};')
 fs.renameSync(partial,'dist/server/index.js')

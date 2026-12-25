@@ -102,7 +102,8 @@ flowchart LR
 
 | Folder or file | What's in it |
 | --- | --- |
-| `src/web/` | The game: rules, cards, stories, texts, and pictures in `assets/` |
+| `src/engine/` | The rules, stories, cards and computer player, in TypeScript |
+| `src/web/` | The screens and texts, and pictures in `assets/` |
 | `src/server/` | Online rooms, saved games, leaderboard, optional AI, standalone server |
 | `src/pages/` | The "what to say" pages and link previews |
 | `src/db/` | Database setup, in order |

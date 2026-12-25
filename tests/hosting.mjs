@@ -36,7 +36,7 @@ try {
   const html=await (await fetch(base)).text()
   assert.match(html,/Parley/)
   const assets=Array.from(html.matchAll(/data-from="([a-z]+\.(?:js|css))"/g),m=>m[1])
-  assert.equal(assets.length,14)
+  assert.equal(assets.length,10)
   for(const name of [...assets,'buyer.webp','atlas.webp','card-s0-0.webp','card-s0-0.avif','card-b5-5.webp','share-en.jpg','icon.png','en','sv/learn','sitemap.xml'])assert.equal((await fetch(base+'/'+name)).status,200)
   const owner=crypto.randomUUID(),id=crypto.randomUUID()
   await api('library',{owner,a:'list'},403,'https://other.example')

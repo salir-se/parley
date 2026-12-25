@@ -1,4 +1,4 @@
-import '../scripts/build.mjs'
+import {engineScript} from '../scripts/build.mjs'
 import assert from 'node:assert/strict'
 import {localDB} from './memory-db.mjs'
 import fs from 'node:fs'
@@ -30,7 +30,7 @@ for(let seat=0;seat<=1;seat++){
  assert.deepEqual(res.s,q.s)
  assert.equal(q.s.log.length,1)
 }
-const source=['cases','game','words'].map(k=>fs.readFileSync('src/web/'+k+'.js','utf8')).join('\n')
+const source=(engineScript+'\n'+['words'].map(k=>fs.readFileSync('src/web/'+k+'.js','utf8')).join('\n'))
 new Function('assert','localStorage',source+`
 for(lang=0;lang<3;lang++)for(let c=0;c<30;c++){
  for(let x=0;x<5;x++)for(let y=0;y<5;y++){
@@ -78,7 +78,7 @@ for(let c=0;c<30;c++){
 }
 `.replace("Number(localStorage.getItem('parley-language'))","0"))(assert,{getItem(){return '0'}})
 console.log('Passed random selection, 120 deadline cases and 900 offer configurations')
-new Function('assert',fs.readFileSync('src/web/cases.js','utf8')+fs.readFileSync('src/web/game.js','utf8')+`
+new Function('assert',engineScript+`
 for(let answer=0;answer<4;answer++){
  const s={...initial(1),meeting:3,log:[{m:0,b:0,d:0,o:1,hints:[Math.floor(answer/2)]},{m:2,b:2,d:0,o:1,hints:[2+answer%2]}]}
  const odds=[]
@@ -107,7 +107,7 @@ assert.deepEqual((await call({a:'sync',code,key:h.key})).s,s)
 console.log('Passed decision tests and synchronized a long room through the pivotal meeting')
 
 // Mandates. No model requests or paid keys are used in these checks.
-const mandateSource=['cards','mandate','dialogue','cardwords'].map(k=>fs.readFileSync('src/web/'+k+'.js','utf8')).join('\n')
+const mandateSource=(engineScript+'\n'+['dialogue','cardwords'].map(k=>fs.readFileSync('src/web/'+k+'.js','utf8')).join('\n'))
 new Function('assert','localStorage',source+'\n'+mandateSource+`
 let seed=7899
 const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
@@ -220,7 +220,7 @@ for(const [reply,status] of [['{"id":2,"rx":-1,"rate":95,"term":0}',200],['Sure!
 }
 }finally{globalThis.fetch=oldFetch}
 console.log('Passed all languages, legal signatures, crises, expiry, two-seat redaction and simulated Responses calls.')
-new Function('assert', ['cases','game','mandate'].map(k=>fs.readFileSync('src/web/'+k+'.js','utf8')).join('\n')+`
+new Function('assert', engineScript+`
 let a=rescueDeal()
 assert.equal(a.secret[0].risk,62);assert.equal(a.risk[0],76)
 assert.equal(moveDeal(a,{rx:1,id:50}).over,'risk')
@@ -242,7 +242,7 @@ const resultTest=async(data,status=200,owner=ticketA)=>{
  assert.equal(resp.status,status)
  return resp.json()
 }
-const runs=new Function(['cases','cards','game','mandate'].map(k=>fs.readFileSync('src/web/'+k+'.js','utf8')).join('\n')+`
+const runs=new Function(engineScript+`
  const all=[]
  for(let k=0;k<60;k++){
   let s=k===0?rescueDeal():mission(k%30,10)
@@ -330,11 +330,11 @@ await archiveTest({a:'link',pin:pair},410,ticketB)
 const restored=(await archiveTest({a:'read',id:gameid},200,linked)).record
 assert(!restored.token&&!restored.key&&!restored.verified)
 assert.deepEqual(restored.s,privateGame.s)
-const lostGame=new Function(['cases','cards','game','mandate'].map(k=>fs.readFileSync('src/web/'+k+'.js','utf8')).join('\n')+';return moveDeal(rescueDeal(),{id:50,rx:1})')()
+const lostGame=new Function(engineScript+';return moveDeal(rescueDeal(),{id:50,rx:1})')()
 assert.equal(lostGame.over,'risk')
 const lostRecord=saveFixture(lostGame)
 await archiveTest({a:'save',record:lostRecord},200,linked)
-const oldGame=new Function(['cases','game'].map(k=>fs.readFileSync('src/web/'+k+'.js','utf8')).join('\n')+';return play(play(initial(5),1,0),2)')()
+const oldGame=new Function(engineScript+';return play(play(initial(5),1,0),2)')()
 const classic=saveFixture(oldGame)
 await archiveTest({a:'save',record:classic})
 assert.deepEqual((await archiveTest({a:'read',id:classic.id},200,linked)).record.s,oldGame)
@@ -577,7 +577,7 @@ const page=await shell.text(),revision=page.match(/data-build="(v[a-f0-9]{12})"/
 assert.ok(page.includes('class="brand" href="./" data-act="home"'))
 // Everything a page needs to run comes in one response, so a release can never mix versions.
 const assets=Array.from(page.matchAll(/data-from="([a-z]+\.(?:js|css))"/g),m=>m[1])
-assert.equal(assets.length,14)
+assert.equal(assets.length,10)
 assert.ok(!/<script src=|<link rel="stylesheet"/.test(page))
 for(const name of assets)for(const path of [name,revision+'.'+name,'v000000000000.'+name]){
  const asset=await worker.fetch(new Request('https://localhost/'+path),env)
@@ -603,14 +603,14 @@ for(const path of ['#cards','#play','#scores']){
 console.log('Verified versioned assets, caching and bounded recovery preserving Academy, game and leaderboard routes.')
 
 {
- const g=new Function(['cases','cards','game','mandate'].map(k=>fs.readFileSync('src/web/'+k+'.js','utf8')).join('\n')+';return {askedFirst}')()
+ const g=new Function(engineScript+';return {askedFirst}')()
  const log=(...ids)=>({log:ids.map(id=>({i:0,id,kind:Math.floor(id/10)}))})
  for(const [ids,want] of [[[0,20,30],true],[[10,30],true],[[30,0],false],[[4,30],false],[[4,1,30],true],[[20,30,40],false],[[0],true],[[],false]])assert.equal(g.askedFirst(log(...ids),0),want,String(ids))
  console.log('Verified that only a real question before the price earns the asking points.')
 }
 
 {
- const g=new Function(['cases','cards','game','mandate'].map(k=>fs.readFileSync('src/web/'+k+'.js','utf8')).join('\n')+';return {mission,moveDeal,intentEffect,storyRules,stories,deals,aiMove,scoreDeal,visible,goodWalk,canAgree}')()
+ const g=new Function(engineScript+';return {mission,moveDeal,intentEffect,storyRules,stories,deals,aiMove,scoreDeal,visible,goodWalk,canAgree}')()
  assert.equal(g.stories.length,g.deals.length)
  for(let kind=0;kind<14;kind++)assert.deepEqual([...new Set(g.stories.filter(x=>x[0]===kind).map(x=>x[1]))].sort(),kind?[0,1,2]:[0,1],'each situation needs its levels')
  for(let level=0;level<3;level++)assert.equal(g.stories.filter(x=>x[1]===level).length,18)
@@ -701,7 +701,7 @@ new Function('assert','localStorage',source+'\n'+mandateSource+`
  const {langs,ui,talks}=await import('../src/pages/content.mjs')
  const {default:site}=await import('../dist/server/index.js?pages')
  const origin='https://play.example.org',get=(path,env={})=>site.fetch(new Request(origin+path),env)
- const kinds=new Function(fs.readFileSync('src/web/cases.js','utf8')+';return new Set(stories.map(x=>x[0]))')()
+ const kinds=new Function(engineScript+';return new Set(stories.map(x=>x[0]))')()
  assert.deepEqual(new Set(talks.map(x=>x.kind)),kinds)
  assert.equal(new Set(talks.map(x=>x.slug)).size,kinds.size)
  const locs=[...(await (await get('/sitemap.xml')).text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1])
@@ -749,7 +749,7 @@ new Function('assert','localStorage',source+'\n'+mandateSource+`
  const slug=x=>x.trim().toLowerCase().replace(/[^\p{L}\p{N} _-]/gu,'').replace(/ /g,'-')
  const heads=file=>new Set([...fs.readFileSync(file,'utf8').matchAll(/^#+ (.+)$/gm)].map(m=>slug(m[1])))
  let count=0
- for(const file of ['README.md','.github/CONTRIBUTING.md','docs/Self-hosting.md','docs/Deploy.md','promo/README.md']){
+ for(const file of ['README.md','.github/CONTRIBUTING.md','docs/Self-hosting.md','docs/Deploy.md','docs/TypeScript.md','promo/README.md']){
   for(const m of fs.readFileSync(file,'utf8').matchAll(/(?:\]\(|src=")([^)"\s]+)/g)){
    if(/^https?:/.test(m[1]))continue
    const [path,anchor]=m[1].split('#'),target=path?new URL(path,new URL('../'+file,import.meta.url)):new URL('../'+file,import.meta.url)

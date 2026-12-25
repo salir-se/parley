@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [test, 'test:hosting', 'test:cloudflare', 'test:smoke']
+        suite: [check, test, 'test:hosting', 'test:cloudflare', 'test:smoke']
     steps:
       - uses: actions/checkout@v6
         with:
