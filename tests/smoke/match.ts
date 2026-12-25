@@ -74,7 +74,7 @@ async function uncoverHand(tab: Tab): Promise<void> {
 
 /** A reload must resume the same turn. */
 async function reload(tab: Tab, movesPlayed: number): Promise<void> {
-  await tab.page.reload();
+  await tab.reload();
   const { s: match } = await tab.game();
   const board = await tab.page.$('[data-part=controls],[data-part=hand-over]');
   if (match.log.length !== movesPlayed || !board) {

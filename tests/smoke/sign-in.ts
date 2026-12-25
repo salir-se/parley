@@ -9,6 +9,8 @@ const KEY_START = 'sk-or-';
 const KEY = KEY_START + 'v1-' + 'a1'.repeat(32);
 const SIGN_IN_CODE = 'test-code';
 const TURNS = 3;
+/** An easy story. Harder ones can fall apart before the test signs in again to continue. */
+const CALM_STORY = '30';
 /** The slowest pace of an AI match, and how often to look for its next move. */
 const MODEL_THINKS = 6300;
 const MOVE_ATTEMPTS = 20;
@@ -55,7 +57,10 @@ async function handOutKey(tab: Tab, signIn: SignInRequest, route: Route): Promis
   await route.fulfill({ json: { key: KEY } });
 }
 
-/** Stands in for the model. It takes turns between a friendly and a stubborn move. */
+/**
+ * Stands in for the model. It takes turns between a friendly and a careful move. Nobody pushes
+ * back, because that can end the match before the test continues it.
+ */
 function createModel(): (route: Route) => Promise<void> {
   let calls = 0;
   return async (route) => {
@@ -70,7 +75,7 @@ function createModel(): (route: Route) => Promise<void> {
     const { ids, info } = request;
     // The page marks the opening move, which answers nothing, with a negative number here.
     const isOpening = (info[13] ?? 0) < 0;
-    const reply = isFriendly ? 1 : 0;
+    const reply = isFriendly ? 1 : 2;
     const signs = isFriendly && ids.includes(ACCEPT);
     await route.fulfill({
       json: {
@@ -90,6 +95,7 @@ const readError = (page: Page): Promise<string> =>
 async function goThroughSignIn(tab: Tab, url: string, answer: Answer): Promise<void> {
   await tab.press('setup');
   await tab.press('mode', AI_DEMO);
+  await tab.page.selectOption('#scenario', CALM_STORY);
   await tab.press('start');
   await tab.inspect('AI choices');
   if (answer === 'cancel') {
@@ -159,7 +165,7 @@ async function checkAiMatch(tab: Tab, run: SmokeRun): Promise<void> {
 /** After a reload the key is gone. Signing in again continues the same match. */
 async function checkResume(tab: Tab, signIn: SignInRequest): Promise<void> {
   const { id } = await tab.game();
-  await tab.page.reload();
+  await tab.reload();
   await tab.tryPress('resumeGame');
   await tab.press('resumeKey');
 

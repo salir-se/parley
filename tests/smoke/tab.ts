@@ -84,6 +84,12 @@ export class Tab {
     return this.page.evaluate(readGame);
   }
 
+  /** Loads the page again and waits until the game has drawn itself, which takes a moment. */
+  async reload(): Promise<void> {
+    await this.page.reload();
+    await this.page.waitForSelector('#root header');
+  }
+
   /** Presses a control if there is a usable one, and says whether there was. */
   tryPress(action: string, n?: number): Promise<boolean> {
     return this.page.evaluate(pressControl, { action, n });
