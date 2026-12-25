@@ -79,6 +79,7 @@ Then open <http://localhost:3000>. To stop it and keep your games, run the same 
 
 Want more?
 
+- **Watch the film:** [The Question I Never Asked](https://parley.salir.one/en/film), three minutes about a lost deal.
 - **Play a friend:** choose **More ways to play**, start an online duel and send the link.
 - **Practise one situation:** pick one of the [64 tricky sales talks](https://parley.salir.one/en/learn), read the short answer, then play it.
 
@@ -119,6 +120,7 @@ The [privacy page](https://parley.salir.one/en/privacy) has the full story. In s
 
 - There are no accounts or ads. On our own site, PostHog counts how the game is played, without cookies or anything that says who you are. Your own copy counts nothing unless you give it a PostHog project ([how](docs/Analytics.md)). A random ID in your browser links you to your saved games.
 - The server stores matches, plus any scores and nicknames you choose to share. An online room closes after 24 hours. Saved games and scores have no automatic end date.
+- The film page loads YouTube only after someone presses play.
 - Free AI and GPT matches are optional. The game state goes to OpenRouter or OpenAI through the Parley server, using your own account. The server doesn't store your key.
 - Found a security problem? Please [follow these steps](.github/CONTRIBUTING.md#security-problems) and leave the details out of public issues.
 

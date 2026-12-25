@@ -16,3 +16,6 @@ data/
 
 # Working copies of agents
 .claude/worktrees/
+
+# Large files on their way in, such as films
+.inbox/

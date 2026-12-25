@@ -6,6 +6,7 @@ import { describe, test } from 'bun:test';
 
 import { stories } from '#engine';
 import { LANGUAGES, pageText, quickQuestions } from '~/src/pages/content';
+import { filmLines, YOUTUBE_ID } from '~/src/pages/film';
 import { talks } from '~/src/pages/talks';
 import type { Language } from '~/src/pages/content';
 import { r, setLanguage } from '#i18n';
@@ -48,7 +49,7 @@ test('there is a talk for every situation in the game, and the title counts them
 });
 
 test('the site map lists every page in every language, each with its own title', () => {
-  assert.equal(addresses.length, 3 * (talks.length + 3));
+  assert.equal(addresses.length, 3 * (talks.length + 4));
   const titles = pages.map(({ html }) => findAll(html, /<title>(.*?)<\/title>/g)[0]);
   assert(!titles.includes(undefined));
   assert.equal(new Set(titles).size, addresses.length);
@@ -78,7 +79,8 @@ describe.each(pages)('$address', ({ address, status, html }) => {
   test('has a good description, one heading, a preview and valid structured data', () => {
     const [description = ''] = findAll(html, /<meta name="description" content="(.*?)">/g);
     assert.ok(description.length > 50 && description.length < 200, String(description.length));
-    const preview = `property="og:image" content="${ORIGIN}/share-${language}.jpg"`;
+    const picture = address.endsWith('/film') ? 'film-share' : `share-${language}`;
+    const preview = `property="og:image" content="${ORIGIN}/${picture}.jpg"`;
     assert.ok(html.includes(preview));
     assert.equal(visibleHtml(html).match(/<h1/g)?.length ?? 0, 1);
     for (const data of findAll(html, /<script type="application\/ld\+json">(.*?)<\/script>/gs)) {
@@ -98,6 +100,24 @@ describe.each(pages)('$address', ({ address, status, html }) => {
       const [file = ''] = picture.split('?');
       assert.ok(existsSync(join(ASSETS, file)), picture);
     }
+  });
+});
+
+describe('the film page', () => {
+  test('asks nothing of YouTube before someone presses play', async () => {
+    for (const code of LANGUAGES) {
+      const html = await read(`/${code}/film`);
+      assert.doesNotMatch(html, /<iframe|(?:src|srcset)="https?:/);
+      assert.ok(html.includes(`/embed/${YOUTUBE_ID}?`));
+      assert.ok(html.includes(`"@type":"VideoObject"`));
+    }
+  });
+
+  test('has a film, and lines that follow each other', () => {
+    assert.match(YOUTUBE_ID, /^[\w-]{11}$/);
+    filmLines.forEach(({ from, to }, index) => {
+      assert.ok(from < to && from >= (filmLines[index - 1]?.to ?? 0), String(from));
+    });
   });
 });
 

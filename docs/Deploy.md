@@ -67,6 +67,7 @@ test staging.
 ## Search, AI assistants and link previews
 
 - `/en`, `/sv` and `/ru` are the game. A bare `/` picks the saved or browser language. `/en/learn` and its pages answer real sales questions.
+- `/en/film` shows our film from YouTube. Its address and words are in `src/pages/film.ts`, and `bun scripts/subtitles.ts <folder>` writes the Swedish and Russian subtitle files for YouTube.
 - Edit the text in `src/pages/content.ts`. The build writes the pages, `sitemap.xml`, `robots.txt` and `llms.txt`.
 - `CHROMIUM_PATH=… bun scripts/art/share.ts` redraws the preview pictures. They stay JPEG, because some chat apps can't show newer formats.
 - After adding or changing a WebP picture, run `scripts/art/avif.sh` to make its smaller AVIF twin.

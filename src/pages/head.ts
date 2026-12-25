@@ -19,6 +19,8 @@ export interface PageInfo {
   description: string;
   path: PathIn;
   type?: 'website' | 'article';
+  /** Shown in link previews, 1200 × 630. Without it, the picture of the game. */
+  image?: { url: string; alt: string };
   data: object[];
 }
 
@@ -29,8 +31,8 @@ export function renderHead(language: Language, page: PageInfo): string {
   const url = ORIGIN + page.path(language);
   const title = escapeHtml(page.title);
   const description = escapeHtml(page.description);
-  const image = shareImage(language);
-  const imageAlt = escapeHtml(pageText.imageAlt[language]);
+  const image = page.image?.url ?? shareImage(language);
+  const imageAlt = escapeHtml(page.image?.alt ?? pageText.imageAlt[language]);
 
   const translations = LANGUAGE_IDS.map(
     (id) => `<link rel="alternate" hreflang="${LANGUAGES[id]}" href="${ORIGIN}${page.path(id)}">`,

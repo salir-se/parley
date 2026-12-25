@@ -2,6 +2,7 @@
 import { NO_STATISTICS } from '@/analytics/privacy';
 import { LANGUAGES, pageText, quickQuestions } from './content';
 import type { Language, Talk, TalkGroup } from './content';
+import { FILM_DATE, FILM_LENGTH, filmLines, filmText, YOUTUBE_ID } from './film';
 import { LANGUAGE_IDS, ORIGIN, renderHead, shareImage } from './head';
 import type { PageInfo, PathIn } from './head';
 import { escapeHtml, summarize } from './html';
@@ -48,6 +49,7 @@ const XML = 'application/xml; charset=utf-8';
 const homePath: PathIn = (language) => '/' + LANGUAGES[language];
 const learnPath: PathIn = (language) => homePath(language) + '/learn';
 const privacyPath: PathIn = (language) => homePath(language) + '/privacy';
+const filmPath: PathIn = (language) => homePath(language) + '/film';
 const talkPath =
   (talk: Talk): PathIn =>
   (language) =>
@@ -71,6 +73,8 @@ function talkList(language: Language, group: TalkGroup, except?: Talk): string {
     );
   return items.length > 0 ? `<ul class="talks">${items.join('')}</ul>` : '';
 }
+const filmLink = (language: Language): string =>
+  `<p><a href="${filmPath(language)}">▶ ${escapeHtml(filmText.link[language])}</a></p>`;
 const allTalksLink = (language: Language): string =>
   `<p><a href="${learnPath(language)}">${pageText.all[language]}</a></p>`;
 
@@ -88,6 +92,7 @@ function renderAbout(language: Language): string {
   return `<section id="about" class="wrap about" lang="${LANGUAGES[language]}">
 <h2>${escapeHtml(pageText.about[language])}</h2>
 <p>${escapeHtml(pageText.aboutText[language])}</p>
+${filmLink(language)}
 <h2>${escapeHtml(pageText.learnTitle[language])}</h2>
 <p>${escapeHtml(pageText.learnIntro[language])}</p>
 ${talkList(language, 'classic')}
@@ -249,7 +254,7 @@ function renderTalkIndex(language: Language, css: string): string {
     language,
     css,
     page,
-    `<h1>${escapeHtml(title)}</h1><p class="answer">${escapeHtml(intro)}</p>${groups.join('\n')}`,
+    `<h1>${escapeHtml(title)}</h1><p class="answer">${escapeHtml(intro)}</p>${filmLink(language)}${groups.join('\n')}`,
   );
 }
 
@@ -329,6 +334,100 @@ ${allTalksLink(language)}`,
   );
 }
 
+/**
+ * Puts YouTube's player in place of the cover. Until then nothing is asked of YouTube, and without
+ * scripts the cover is a link to the film. YouTube refuses to play for a page that hides its
+ * address, which the rest of this site does, so the player gets a rule of its own.
+ */
+const FILM_SCRIPT = `<script>
+{
+  const cover = document.querySelector('#film');
+  cover.addEventListener('click', (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey) {
+      return;
+    }
+    event.preventDefault();
+    const player = document.createElement('iframe');
+    player.className = 'film';
+    player.title = cover.dataset.title;
+    player.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+    player.allowFullscreen = true;
+    player.referrerPolicy = 'strict-origin-when-cross-origin';
+    player.src = cover.dataset.player;
+    cover.replaceWith(player);
+    player.focus();
+  });
+}
+</script>`;
+
+function filmData(language: Language): object[] {
+  const title = filmText.title[language];
+  const video = {
+    '@type': 'VideoObject',
+    name: title,
+    description: filmText.description[language],
+    thumbnailUrl: ORIGIN + '/film-share.jpg',
+    uploadDate: FILM_DATE,
+    duration: FILM_LENGTH,
+    embedUrl: `https://www.youtube-nocookie.com/embed/${YOUTUBE_ID}`,
+    inLanguage: 'en',
+    isFamilyFriendly: true,
+    publisher: publisherLink,
+  };
+  return [PUBLISHER, breadcrumbs(language, [[title, filmPath(language)]]), video];
+}
+
+/** The film's words, for people who would rather read or don't speak English. */
+function renderStory(language: Language): string {
+  let html = '';
+  for (const { text, isMaya = false, startsParagraph = false } of filmLines) {
+    const line = escapeHtml(text[language]);
+    if (isMaya) {
+      html += `</p><blockquote>${line}</blockquote><p>`;
+    } else {
+      html += (startsParagraph ? '</p><p>' : ' ') + line;
+    }
+  }
+  return `<p>${html}</p>`.replaceAll(/<p>\s*<\/p>/g, '');
+}
+
+function renderFilm(language: Language, css: string): string {
+  const title = filmText.title[language];
+  const page: PageInfo = {
+    title: title + ' · Parley',
+    description: filmText.description[language],
+    path: filmPath,
+    image: { url: ORIGIN + '/film-share.jpg', alt: filmText.coverAlt[language] },
+    data: filmData(language),
+  };
+  // English words are part of the picture. The other languages turn their subtitles on.
+  const code = LANGUAGES[language];
+  const subtitles = code === 'en' ? '' : `&amp;cc_load_policy=1&amp;cc_lang_pref=${code}`;
+  const player = `https://www.youtube-nocookie.com/embed/${YOUTUBE_ID}?autoplay=1&amp;rel=0&amp;hl=${code}${subtitles}`;
+
+  return renderShell(
+    language,
+    css,
+    page,
+    `<h1>${escapeHtml(title)}</h1>
+<p class="answer">${escapeHtml(filmText.description[language])}</p>
+<a class="film" id="film" href="https://www.youtube.com/watch?v=${YOUTUBE_ID}" rel="noopener" data-title="${escapeHtml(title)}" data-player="${player}">
+<picture>
+<source srcset="/film-cover.avif" type="image/avif">
+<img src="/film-cover.webp" width="1280" height="720" alt="${escapeHtml(filmText.coverAlt[language])}">
+</picture>
+<span class="watch">▶ ${escapeHtml(filmText.watch[language])}</span>
+</a>
+<p class="small">${escapeHtml(filmText.note[language])}</p>
+<a class="play big" href="${homePath(language)}">${escapeHtml(filmText.play[language])}</a>
+<h2>${escapeHtml(filmText.story[language])}</h2>
+<p class="small">${escapeHtml(filmText.madeUp[language])}</p>
+${renderStory(language)}
+${allTalksLink(language)}
+${FILM_SCRIPT}`,
+  );
+}
+
 /** Shows the visitor's own ID, which is read in the browser and sent nowhere. */
 const PRIVACY_SCRIPT = `<script>
 {
@@ -394,7 +493,7 @@ ${PRIVACY_SCRIPT}`,
 }
 
 function renderSitemap(): string {
-  const paths = [homePath, learnPath, privacyPath, ...talks.map(talkPath)];
+  const paths = [homePath, learnPath, filmPath, privacyPath, ...talks.map(talkPath)];
   const entries = paths.flatMap((path) => {
     const translations = LANGUAGE_IDS.map(
       (id) =>
@@ -444,6 +543,7 @@ Available in English, Swedish and Russian. Swap /en for /sv or /ru in any addres
 ## Play
 
 - [Play Parley](${ORIGIN}${homePath(ENGLISH)}): ${pageText.description[ENGLISH]}
+- [${filmText.title[ENGLISH]}](${ORIGIN}${filmPath(ENGLISH)}): ${filmText.description[ENGLISH]}
 
 ## ${pageText.learnTitle[ENGLISH]}
 
@@ -471,6 +571,7 @@ export function renderPages(
   for (const language of LANGUAGE_IDS) {
     addHtml(homePath(language), renderHome(templateFor(LANGUAGES[language]), language));
     addHtml(learnPath(language), renderTalkIndex(language, css));
+    addHtml(filmPath(language), renderFilm(language, css));
     addHtml(privacyPath(language), renderPrivacy(language, css));
     for (const talk of talks) {
       addHtml(talkPath(talk)(language), renderTalk(talk, language, css));
