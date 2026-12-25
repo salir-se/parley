@@ -34,6 +34,7 @@ import { storyTitle } from '@/texts/stories';
 import { Frame } from './Frame';
 import { text, deviceText } from './ArchiveDialogs.config';
 import * as styles from './ArchiveDialogs.styles';
+import { codeForm } from './shared.styles';
 
 function dateOf(t: Translate, date: number): string {
   return new Date(date).toLocaleString(languageOf(t), {
@@ -227,7 +228,7 @@ export function DevicesDialog(): ReactElement {
             )}
           </div>
           <h3>{t(deviceText.other)}</h3>
-          <div className="join">
+          <div className={codeForm}>
             <input
               type="text"
               autoComplete="off"

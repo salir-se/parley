@@ -1,6 +1,7 @@
 // Dialogs about the match on the table.
 import type { ReactElement } from 'react';
 
+import { cx } from '#css';
 import { at, cash, LEAVE, otherSide, ownSecret, WALK_AWAY } from '#engine';
 import type { LogEntry, MatchView, Side } from '#engine';
 import { Kind, SELLER } from '#engine/codes';
@@ -123,32 +124,38 @@ export function CluesDialog({ state }: { state: AppState }): ReactElement {
 function ChatLine({ match, entry, turn }: ChatLineProps): ReactElement {
   const { t } = useT();
   const { i: side, id, kind, event, after } = entry;
+  const from = side === SELLER ? 'left' : 'right';
   return (
     <>
-      <article className={`chatLine seat${side}`}>
-        <div>
+      <article className={styles.line({ from })}>
+        <div className={styles.picture({ from })}>
           <PersonArt side={side} />
         </div>
-        <div>
-          <header>
+        <div className={styles.bubble({ from })}>
+          <header className={styles.bubbleTop}>
             <b>{fullNames[side]}</b>
-            <small>
+            <small className={styles.played}>
               {turn + 1} · {cardName(t, side, id)}
             </small>
-            <button data-act="seek" data-n={turn} className="gold" onClick={() => watchFrom(turn)}>
+            <button
+              data-act="seek"
+              data-n={turn}
+              className={cx('gold', styles.watchButton)}
+              onClick={() => watchFrom(turn)}
+            >
               <Icon name="play" size={13} />
               {t(text.watch)}
             </button>
           </header>
-          <p>{messageAt(t, match, turn)}</p>
+          <p className={styles.words}>{messageAt(t, match, turn)}</p>
           {kind === Kind.price && (
-            <small>
+            <small className={styles.offer}>
               {priceChange(t, match, entry)} · {t(at(paymentNames, after.term))}
             </small>
           )}
         </div>
       </article>
-      {event > 0 && <div className="caseEvent">{t(at(surpriseTexts, event))}</div>}
+      {event > 0 && <div className={styles.surprise}>{t(at(surpriseTexts, event))}</div>}
     </>
   );
 }
@@ -164,7 +171,7 @@ export function ChatDialog({ state }: { state: AppState }): ReactElement {
     <Frame title={t(common.chat)}>
       <h3>{storyTitle(t, match.c)}</h3>
       <OpeningScene match={match} />
-      <div className="chatLog">
+      <div className={styles.chat}>
         {match.log.map((entry, turn) => (
           <ChatLine key={turn} match={match} entry={entry} turn={turn} />
         ))}
@@ -218,7 +225,7 @@ export function PuzzleDialog(): ReactElement {
   const { t } = useT();
   return (
     <Frame title={t(common.puzzle)}>
-      <div className="rescueArt">
+      <div className={styles.puzzlePicture}>
         <StackArt side={SELLER} stack={Kind.proof} />
       </div>
       <p>{t(text.puzzleStory)}</p>

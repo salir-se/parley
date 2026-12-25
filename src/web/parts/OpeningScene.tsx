@@ -20,6 +20,7 @@ import {
 } from '@/texts/stories';
 import { Portrait } from './Art';
 import { text, goals } from './OpeningScene.config';
+import * as styles from './OpeningScene.styles';
 
 /** What the seller offers before the match starts. */
 export function openingOffer(t: Translate, story: number): string {
@@ -51,18 +52,18 @@ function Speaker({
 }): ReactElement {
   const { t } = useT();
   return (
-    <div className="caseSpeaker">
-      <Portrait side={side} />
+    <div className={styles.speaker}>
+      <Portrait side={side} className={styles.picture} />
       <div>
-        <div className="caseIdentity">
-          <b>{fullNames[side]}</b>
-          <strong>
+        <div className={styles.identity}>
+          <b className={styles.name}>{fullNames[side]}</b>
+          <strong className={styles.role}>
             {t(sideNames[side])}
             {isYou && ` · ${t(common.you)}`}
           </strong>
         </div>
-        <div className="caseGoal">{t(goals[side])}</div>
-        <blockquote>“{line}”</blockquote>
+        <div className={styles.goal}>{t(goals[side])}</div>
+        <blockquote className={styles.line}>“{line}”</blockquote>
       </div>
     </div>
   );
@@ -72,17 +73,17 @@ function SituationNote({ story, hasTip }: { story: number; hasTip: boolean }): R
   const { t } = useT();
   const { name, mood } = situationOf(story);
   return (
-    <div className="situation">
-      <b>{t(name)}</b>{' '}
-      <span className="level">
+    <div className={styles.situation}>
+      <b className={styles.situationName}>{t(name)}</b>{' '}
+      <span className={styles.level}>
         {levelStars(story)} {t(levelName(story))}
       </span>
-      <p>
+      <p className={styles.mood}>
         {t(mood)}
         {hasTip && (
           <>
             {' '}
-            <em>{sellerTip(t, story)}</em>
+            <em className={styles.tip}>{sellerTip(t, story)}</em>
           </>
         )}
       </p>
@@ -100,8 +101,8 @@ export function OpeningScene({ match, side }: OpeningSceneProps): ReactElement {
   const story = match.c;
   const lines: BySide<string> = [openingOffer(t, story), openLine(t, story)];
   return (
-    <section className="caseScene">
-      <div className="caseFacts">
+    <section>
+      <div className={styles.facts}>
         <b>
           {t(text.startingPrice)} · {startingPrice(t, story)}
         </b>
@@ -109,7 +110,7 @@ export function OpeningScene({ match, side }: OpeningSceneProps): ReactElement {
           {t(text.rounds)} · {cap(match)}
         </b>
       </div>
-      <p>{storyFacts(t, story)}</p>
+      <p className={styles.about}>{storyFacts(t, story)}</p>
       {SIDES.map((k) => (
         <Speaker key={k} side={k} isYou={k === side} line={lines[k]} />
       ))}

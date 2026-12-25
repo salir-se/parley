@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { ReactElement } from 'react';
 
+import { cx } from '#css';
 import { limits, SIDES } from '#engine';
 import { BUYER } from '#engine/codes';
 import { useT } from '#i18n';
@@ -20,6 +21,8 @@ import { levelOf, situationOf } from '@/texts/situations';
 import { sellerTip, storyTitle } from '@/texts/stories';
 import { Frame } from './Frame';
 import { text, modeHints, SURPRISE } from './SetupDialog.config';
+import * as styles from './SetupDialog.styles';
+import { codeForm } from './shared.styles';
 
 /** Creating or joining an online room. Both can fail, and say so in the same place. */
 function RoomForm({ canCreate, code }: { canCreate: boolean; code: string }): ReactElement {
@@ -36,7 +39,7 @@ function RoomForm({ canCreate, code }: { canCreate: boolean; code: string }): Re
           {t(text.createRoom)}
         </button>
       )}
-      <div className="join">
+      <div className={codeForm}>
         <input
           id="code"
           maxLength={14}
@@ -68,12 +71,13 @@ export function JoinDialog({ isInvited }: { isInvited: boolean }): ReactElement 
 
 interface ChoiceProps<T> {
   act: string;
+  look: 'card' | 'small';
   options: readonly { value: T; label: string }[];
   chosen: T;
   onChoose: (value: T) => void;
 }
 function Choices<T extends number | null>(props: ChoiceProps<T>): ReactElement {
-  const { act, options, chosen, onChoose } = props;
+  const { act, look, options, chosen, onChoose } = props;
   return (
     <>
       {options.map(({ value, label }) => (
@@ -81,7 +85,7 @@ function Choices<T extends number | null>(props: ChoiceProps<T>): ReactElement {
           key={value}
           data-act={act}
           data-n={value ?? -1}
-          className="option"
+          className={cx('option', styles.choice({ look }))}
           aria-pressed={value === chosen}
           onClick={() => onChoose(value)}
         >
@@ -150,9 +154,10 @@ export function SetupDialog(): ReactElement {
   ];
   return (
     <Frame title={t(common.newGame)}>
-      <div className="modes">
+      <div className={styles.pair}>
         <Choices
           act="mode"
+          look="card"
           options={MODES.map((value) => ({ value, label: t(modeNames[value] ?? common.newGame) }))}
           chosen={mode}
           onChoose={(chosen) => changeSetup({ mode: chosen })}
@@ -160,9 +165,10 @@ export function SetupDialog(): ReactElement {
       </div>
       <p>{t(modeHints[mode] ?? text.more)}</p>
       {hasOwnSeat(mode) && (
-        <div className="modes">
+        <div className={styles.pair}>
           <Choices
             act="seat"
+            look="card"
             options={SIDES.map((value) => ({ value, label: t(sideNames[value]) }))}
             chosen={seat}
             onChoose={(chosen) => changeSetup({ seat: chosen })}
@@ -170,14 +176,15 @@ export function SetupDialog(): ReactElement {
         </div>
       )}
       <h3>{t(text.story)}</h3>
-      <div className="limits levels">
-        <Choices act="level" options={levels} chosen={level} onChoose={surpriseMe} />
+      <div className={styles.row({ isLong: true })}>
+        <Choices act="level" look="small" options={levels} chosen={level} onChoose={surpriseMe} />
       </div>
       <StoryPicker setup={setup} />
       <h3>{t(text.howMany)}</h3>
-      <div className="limits">
+      <div className={styles.row()}>
         <Choices
           act="limit"
+          look="small"
           options={limits.map((value) => ({ value, label: String(value) }))}
           chosen={limit}
           onChoose={(chosen) => changeSetup({ limit: chosen })}

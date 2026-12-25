@@ -33,7 +33,7 @@ function slideIn(element: Element | null, from: string, duration: number, delay 
 export function animateBoard(board: Element, comesFromLeft: boolean): void {
   slideIn(board.querySelector('.exchange'), `${comesFromLeft ? '-24px' : '24px'} 0`, 450);
   slideIn(board.querySelector('.spread'), '0 25px', 420, 110);
-  lift(board.querySelector('.summary'));
+  lift(board.querySelector('[data-part=summary]'));
   for (const [k, reply] of board.querySelectorAll('.rx').entries()) {
     slideIn(reply, '0 12px', 300, 75 * k);
   }

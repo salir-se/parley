@@ -11,3 +11,6 @@ export const guideDialog = css({
 
 /** Lists of matches. */
 export const listDialog = css({ width: 'min(760px, 95vw)' });
+/** The story of a match, with both players' first words. */
+export const storyDialog = css({ width: 'min(710px, 95%)' });
+export const cardsDialog = css({ width: 'min(1080px, 96%)' });

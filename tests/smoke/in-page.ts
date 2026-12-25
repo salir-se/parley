@@ -332,7 +332,7 @@ export function chooseMove(style: Style): Move {
 
 export function findResultProblems(): string[] {
   const { s: match } = JSON.parse(sessionStorage.getItem('parley-game') ?? 'null') as StoredGame;
-  const summary = document.querySelector<HTMLElement>('.summary')?.innerText ?? '';
+  const summary = document.querySelector<HTMLElement>('[data-part=summary]')?.innerText ?? '';
   if (!summary) {
     return ['no result screen'];
   }
@@ -343,7 +343,7 @@ export function findResultProblems(): string[] {
   if (match.signed && !showsPoints) {
     problems.push(`result does not show ${points}/100`);
   }
-  if (!document.querySelector<HTMLElement>('.takeaway')?.innerText.trim()) {
+  if (!document.querySelector<HTMLElement>('[data-part=takeaway]')?.innerText.trim()) {
     problems.push('result has no takeaway');
   }
   if (parley.goodWalk(match) && !showsPoints) {

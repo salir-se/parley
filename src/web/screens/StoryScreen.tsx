@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 
+import { cx } from '#css';
 import type { Side } from '#engine';
 import { SELLER } from '#engine/codes';
 import { useT } from '#i18n';
@@ -11,6 +12,7 @@ import { OpeningScene } from '@/parts/OpeningScene';
 import { common } from '@/texts/common';
 import { storyTitle } from '@/texts/stories';
 import { text, invitations } from './StoryScreen.config';
+import * as styles from './StoryScreen.styles';
 
 /** On a shared screen the seller reads the story first. When two AIs play, nobody has a side. */
 function readerOf({ mode, seat }: Game): Side | undefined {
@@ -25,16 +27,22 @@ export function StoryScreen({ game }: { game: Game }): ReactElement {
   const { t } = useT();
   const side = readerOf(game);
   return (
-    <section className="caseSheet">
-      <div className="seatTag">
+    <section className={styles.sheet}>
+      <div className={styles.tag}>
         <Icon name="case" size={18} />
         {t(common.story)}
       </div>
-      <h1>{storyTitle(t, game.s.c)}</h1>
+      <h1 className={styles.title}>{storyTitle(t, game.s.c)}</h1>
       <OpeningScene match={game.s} side={side} />
-      <div className="caseStart">
-        <p>{t(side === undefined ? text.watchInvitation : invitations[side])}</p>
-        <button data-act="takeSeat" className="primary" onClick={takeSeat}>
+      <div className={styles.start}>
+        <p className={styles.invitation}>
+          {t(side === undefined ? text.watchInvitation : invitations[side])}
+        </p>
+        <button
+          data-act="takeSeat"
+          className={cx('primary', styles.startButton)}
+          onClick={takeSeat}
+        >
           <Icon name="play" size={16} />
           {t(side === undefined ? text.watch : text.talk)}
         </button>

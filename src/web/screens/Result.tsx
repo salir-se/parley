@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 
+import { cx } from '#css';
 import { achievements, at, cash, goodWalk, scoreDeal, SIDES, TRICK_COST, tricks } from '#engine';
 import type { LogEntry, MatchView } from '#engine';
 import { BUYER, SELLER } from '#engine/codes';
@@ -20,13 +21,14 @@ import { situationOf } from '@/texts/situations';
 import { lessonOf } from '@/texts/stories';
 import { progressText } from './HomeScreen';
 import { text, SHOWN_MOMENTS } from './Result.config';
+import * as styles from './Result.styles';
 
 function SignedResult({ match }: { match: MatchView }): ReactElement {
   const { t } = useT();
   const { share, gain, total } = scoreDeal(match);
   return (
     <>
-      <div className="flex line">
+      <div className={cx('flex line', styles.shares)}>
         {SIDES.map((side) => (
           <b key={side}>
             {t(sideNames[side])} {share[side]}% · {money(t, gain[side])}
@@ -89,18 +91,20 @@ export function Result({ state }: { state: AppState }): ReactElement {
   const situation = situationOf(match.c);
   const openPuzzle = (): void => openDialog({ kind: 'puzzle' });
   return (
-    <div className="summary">
+    <div data-part="summary" className={styles.summary}>
       {match.challenge && (
         <button data-act="challenge" className="gold" onClick={openPuzzle}>
           <Icon name="restart" size={16} />
           {t(common.puzzle)}
         </button>
       )}
-      <h1>
+      <h1 className={styles.title}>
         {t(hasLeftWisely ? text.goodCall : endingOf(match.over))}
         {isWin && ` · ${scoreDeal(match).points}/100`}
       </h1>
-      <p className="takeaway">{t(takeaway(match, isOwnMatch ? game.seat : SELLER))}</p>
+      <p data-part="takeaway" className={styles.takeaway}>
+        {t(takeaway(match, isOwnMatch ? game.seat : SELLER))}
+      </p>
       {trickCount > 0 && (
         <p className="lesson">
           <b>
@@ -147,9 +151,9 @@ export function Result({ state }: { state: AppState }): ReactElement {
           {t(text.watchAgain)}
         </button>
       </div>
-      <details className="numbers">
-        <summary>{t(text.seeSecrets)}</summary>
-        <div className="ends">
+      <details className={styles.numbers}>
+        <summary className={styles.numbersTitle}>{t(text.seeSecrets)}</summary>
+        <div className={styles.bothLimits}>
           {SIDES.map((side) => (
             <LimitsPanel key={side} match={match} side={side} isOwn={false} />
           ))}

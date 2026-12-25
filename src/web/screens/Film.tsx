@@ -2,6 +2,7 @@
 import { useEffect, useRef } from 'react';
 import type { ReactElement } from 'react';
 
+import { cx } from '#css';
 import { ACCEPT, at, cash, otherSide, SIDES } from '#engine';
 import type { LogEntry, MatchView } from '#engine';
 import { BUYER, Kind, SELLER } from '#engine/codes';
@@ -45,6 +46,8 @@ import { effectAt, isTurningPoint, studyNote } from '@/texts/study';
 import { LuckNotes, Warning } from './Board';
 import { Result } from './Result';
 import { text, exampleName, gptName, REPLIES } from './Film.config';
+import * as styles from './Film.styles';
+import * as resultStyles from './Result.styles';
 
 export const modelName = (model: string): Text => (model === FREE_MODEL ? common.freeAi : gptName);
 
@@ -69,28 +72,33 @@ function Transport({ state }: { state: AppState }): ReactElement {
   const exit = (): ReactElement => {
     if (playback) {
       return (
-        <button data-act="exitWatch" className="gold" onClick={leaveReplay}>
+        <button
+          data-act="exitWatch"
+          className={cx('gold', styles.exitButton)}
+          onClick={leaveReplay}
+        >
           {t(text.exit)}
         </button>
       );
     }
     return model ? (
-      <button data-act="disconnect" className="gold" onClick={pauseAi}>
+      <button data-act="disconnect" className={cx('gold', styles.exitButton)} onClick={pauseAi}>
         {t(text.disconnect)}
       </button>
     ) : (
-      <button data-act="setup" className="gold" onClick={openSetup}>
+      <button data-act="setup" className={cx('gold', styles.exitButton)} onClick={openSetup}>
         {t(common.newGame)}
       </button>
     );
   };
   return (
-    <div className="transport flex line">
-      <b>{t(title())}</b>
-      <div className="flex">
+    <div className={cx('flex line', styles.transport)}>
+      <b className={styles.transportTitle}>{t(title())}</b>
+      <div className={cx('flex', styles.transportButtons)}>
         {playback && (
           <button
             data-act="prev"
+            className={styles.transportButton}
             aria-label={t(text.back)}
             disabled={playback.pos === 0}
             onClick={() => jumpTo(playback.pos - 1)}
@@ -98,18 +106,23 @@ function Transport({ state }: { state: AppState }): ReactElement {
             ◀
           </button>
         )}
-        <button data-act="pause" className="secondary" onClick={togglePause}>
+        <button
+          data-act="pause"
+          className={cx('secondary', styles.pauseButton)}
+          onClick={togglePause}
+        >
           {t(isPaused ? text.play : text.pause)}
         </button>
         <button
           data-act="next"
+          className={styles.transportButton}
           aria-label={t(text.next)}
           disabled={ai.isThinking}
           onClick={stepForward}
         >
           ▶
         </button>
-        <button data-act="speed" onClick={changeSpeed}>
+        <button data-act="speed" className={styles.transportButton} onClick={changeSpeed}>
           {speed}×
         </button>
       </div>
@@ -128,7 +141,7 @@ function Explanation({ match, turn }: TurnProps): ReactElement {
   const { i: side, id, rx, before, after, event } = entry;
   const effect = id < ACCEPT ? effectAt(match, turn, rx) : null;
   return (
-    <div className="explain">
+    <div className={styles.explanation}>
       {effect ? effectLine(t, side, effect, match.c) : t(endingOf(after.over))}
       {event > 0 && <p>{t(at(surpriseTexts, event))}</p>}
       <LuckNotes match={match} entry={entry} />
@@ -144,27 +157,27 @@ function Explanation({ match, turn }: TurnProps): ReactElement {
     </div>
   );
 }
-function Frame({ match, turn }: TurnProps): ReactElement {
+function Frame({ match, turn, isReplay }: TurnProps & { isReplay: boolean }): ReactElement {
   const { t } = useT();
   const entry = at(match.log, turn);
   const { i: side, id, kind, after } = entry;
   return (
-    <div className="stage step1 story">
-      <div className="actor land">
-        <PersonArt side={side} />
-        <h2>{fullNames[side]}</h2>
+    <div className={styles.stage({ isReplay })}>
+      <div className={styles.actor}>
+        <PersonArt side={side} className={styles.actorPicture} />
+        <h2 className={styles.actorName}>{fullNames[side]}</h2>
         {t(sideNames[side])}
       </div>
-      <div className="focus">
-        <div className="kicker">
+      <div className={styles.focus({ isReplay })}>
+        <div className={cx('kicker', styles.played)}>
           {turn + 1} · {playedCards(t, entry)}
         </div>
-        <blockquote>“{messageAt(t, match, turn)}”</blockquote>
+        <blockquote className={styles.words}>“{messageAt(t, match, turn)}”</blockquote>
         <Explanation match={match} turn={turn} />
       </div>
-      <div className="card">
+      <div className={cx('card', styles.card({ isReplay }))}>
         <CardArt side={side} card={id} fallback={Math.min(kind, Kind.sign)} />
-        <div className="paper">
+        <div className={cx('paper', styles.paper)}>
           <strong>{cardName(t, side, id)}</strong>
           <span>{money(t, cash(match, after.rate))}</span>
         </div>
@@ -179,14 +192,14 @@ export function LatestWords({ match }: { match: MatchView }): ReactElement {
   const latest = match.log.at(-1);
   const side = latest?.i ?? BUYER;
   return (
-    <div className="talk flex">
-      <Portrait side={side} />
+    <div className={cx('flex', styles.talk)}>
+      <Portrait side={side} className={styles.talkPicture} />
       <div>
-        <div className="identity">
-          <b>{fullNames[side]}</b> · {t(sideNames[side])}
+        <div className={styles.identity}>
+          <b className={styles.speaker}>{fullNames[side]}</b> · {t(sideNames[side])}
         </div>
-        <blockquote>“{lastMessage(t, match)}”</blockquote>
-        <div className="tag">
+        <blockquote className={styles.talkWords}>“{lastMessage(t, match)}”</blockquote>
+        <div className={styles.tag}>
           <Icon name="chat" size={16} />
           {latest ? playedCards(t, latest) : t(common.firstWords)}
         </div>
@@ -201,27 +214,27 @@ function Alternatives({ match, turn }: TurnProps): ReactElement {
   const { i: side, rx: chosen } = at(match.log, turn);
   return (
     <div>
-      <div className="alternatives">
+      <div className={styles.alternatives}>
         {REPLIES.map((reply, k) => {
           const effect = effectAt(match, turn, reply);
           const isChosen = reply === chosen;
           return (
-            <div key={reply} className={`alt ${isChosen ? 'chosen' : ''}`}>
-              <b>
+            <div key={reply} className={styles.alternative({ isChosen })}>
+              <b className={styles.alternativeName}>
                 {isChosen && '✓ '}
                 {t(at(replyNames, k))}
               </b>
-              <small>
+              <small className={styles.alternativeEffect}>
                 {t(riskNames[side])} {plus(effect?.mine ?? 0)}
               </small>
-              <small>
+              <small className={styles.alternativeEffect}>
                 {t(sideNames[otherSide(side)])} · {t(common.trust)} {plus(effect?.trust ?? 0)}
               </small>
             </div>
           );
         })}
       </div>
-      <small>{t(text.sameCard)}</small>
+      <small className={styles.alternativesNote}>{t(text.sameCard)}</small>
     </div>
   );
 }
@@ -238,37 +251,37 @@ function StudyStrip({ match, turn }: TurnProps): ReactElement {
 
   const entry = at(match.log, turn);
   return (
-    <section className="studyStrip">
-      <div className="flex line">
-        <b>
+    <section className={styles.strip}>
+      <div className={cx('flex line', styles.stripTop)}>
+        <b className={styles.stripTurn}>
           {t(common.turn)} {turn + 1} / {match.log.length}
         </b>
-        <span>{t(text.goldMarks)}</span>
+        <span className={styles.stripHint}>{t(text.goldMarks)}</span>
       </div>
-      <div ref={rail} className="filmRail">
+      <div ref={rail} className={styles.rail}>
         {match.log.map((step, k) => (
           <button
             key={k}
             data-act="filmJump"
             data-n={k}
-            className={`filmStep${isTurningPoint(step) ? ' landmark' : ''}`}
+            className={styles.step({ isTurningPoint: isTurningPoint(step) })}
             aria-pressed={k === turn}
             onClick={() => jumpTo(k)}
           >
-            <small>
+            <small className={styles.stepNumber}>
               {String(k + 1).padStart(2, '0')} · {t(sideNames[step.i])}
             </small>
             <b>{cardName(t, step.i, step.id)}</b>
           </button>
         ))}
       </div>
-      <div className="studyInsight">
+      <div className={styles.insight}>
         <div>
           <div className="kicker">
             <Icon name="coach" size={17} />
             {t(text.strategyNote)}
           </div>
-          <p>{studyNote(t, match, entry)}</p>
+          <p className={styles.insightWords}>{studyNote(t, match, entry)}</p>
         </div>
         {entry.rx >= 0 && <Alternatives match={match} turn={turn} />}
       </div>
@@ -296,14 +309,14 @@ function PublicEnd({ record }: { record: PublicRecording }): ReactElement {
   const { t } = useT();
   const { s: match, split, points, badges, sample } = record;
   return (
-    <div className="summary">
+    <div data-part="summary" className={resultStyles.summary}>
       <div className="kicker">
         <ReplayOwner record={record} />
       </div>
-      <h1>
+      <h1 className={resultStyles.title}>
         {t(endingOf('signed'))} · {points}/100
       </h1>
-      <div className="flex line">
+      <div className={cx('flex line', resultStyles.shares)}>
         <b>
           {t(sideNames[SELLER])} {split}%
         </b>
@@ -414,7 +427,11 @@ export function Film({ state }: { state: AppState }): ReactElement {
     <>
       <Transport state={state} />
       {isLiveModel && (ai.error || !ai.grant) && <ReconnectNote error={ai.error} />}
-      {hasTurn ? <Frame key={turn} match={match} turn={turn} /> : <LatestWords match={match} />}
+      {hasTurn ? (
+        <Frame key={turn} match={match} turn={turn} isReplay={Boolean(playback)} />
+      ) : (
+        <LatestWords match={match} />
+      )}
       {playback && <StudyStrip match={match} turn={turn} />}
       {playback && match.over && match.openingHands && (
         <div className="actions flex">

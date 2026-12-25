@@ -25,9 +25,9 @@ export function PersonArt({ side, className }: PersonArtProps): ReactElement {
   const sheet = side === SELLER ? 'buyArt' : '';
   return <div aria-hidden="true" className={cx('art', sheet, `a${PERSON}`, className)} />;
 }
-export function Portrait({ side }: { side: Side }): ReactElement {
+export function Portrait({ side, className }: PersonArtProps): ReactElement {
   return (
-    <div className="portrait">
+    <div className={cx('portrait', className)}>
       <PersonArt side={side} />
     </div>
   );

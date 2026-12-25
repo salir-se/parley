@@ -1,6 +1,7 @@
 import { defineConfig } from '@pandacss/dev';
 
 import { conditions } from './src/web/theme/conditions';
+import { keyframes } from './src/web/theme/keyframes';
 import { colors, fonts } from './src/web/theme/tokens';
 
 export default defineConfig({
@@ -12,5 +13,5 @@ export default defineConfig({
   // Components import from "#css", so Panda has to look for that name too.
   importMap: { css: ['#css', 'styled-system/css'] },
   conditions: { extend: conditions },
-  theme: { extend: { tokens: { fonts }, semanticTokens: { colors } } },
+  theme: { extend: { keyframes, tokens: { fonts }, semanticTokens: { colors } } },
 });

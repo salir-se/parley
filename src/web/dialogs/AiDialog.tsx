@@ -9,6 +9,7 @@ import type { AppState } from '@/game/types';
 import { Icon } from '@/parts/Icon';
 import { Frame } from './Frame';
 import { text } from './AiDialog.config';
+import * as styles from './AiDialog.styles';
 
 /** The key lives only in this field until it is sent, and leaves the page with the dialog. */
 function OwnKeyForm({ isResuming, turns }: { isResuming: boolean; turns: number }): ReactElement {
@@ -28,6 +29,7 @@ function OwnKeyForm({ isResuming, turns }: { isResuming: boolean; turns: number 
       </p>
       <input
         id="apiToken"
+        className={styles.keyInput}
         type="password"
         maxLength={500}
         autoComplete="off"

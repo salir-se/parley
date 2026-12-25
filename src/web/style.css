@@ -1121,11 +1121,9 @@ dialog > .primary,
 dialog > .secondary {
   margin-top: 10px;
 }
-.summary details,
 dialog details {
   margin: 16px 0;
 }
-.summary summary,
 dialog summary {
   cursor: pointer;
   color: var(--gold);
@@ -1139,38 +1137,4 @@ dialog summary {
 }
 
 /* ---------- Game setup ---------- */
-.modes,
-.join {
-  display: grid;
-  gap: 8px;
-  margin-top: 12px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
 /* Dialogs scroll down, never sideways: long words wrap instead of pushing the edge out. */
-.modes .option {
-  margin: 0;
-  font-size: 0.95rem;
-}
-.modes > *,
-.limits > * {
-  min-width: 0;
-}
-.modes .option,
-.limits .option {
-  overflow-wrap: anywhere;
-  hyphens: auto;
-}
-.limits {
-  display: flex;
-  gap: 8px;
-}
-.limits button {
-  justify-content: center;
-  padding: 11px 6px;
-}
-@media (max-width: 480px) {
-  .limits.levels {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}

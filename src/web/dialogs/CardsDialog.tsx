@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 
+import { cx } from '#css';
 import { DECK, mission, SIDES, suits } from '#engine';
 import type { MatchView, Side } from '#engine';
 import { BUYER, FIRST_LUCK_CARD, Kind, Reply } from '#engine/codes';
@@ -10,6 +11,7 @@ import { CardFace, colourOf } from '@/parts/CardFace';
 import { common, firstNames, sideNames, stackName } from '@/texts/common';
 import { Frame } from './Frame';
 import { stackHints, text, LUCK_CARDS, START_RATE } from './CardsDialog.config';
+import * as styles from './CardsDialog.styles';
 
 const cardsIn = (stack: number): number[] =>
   Array.from({ length: stack === Kind.luck ? LUCK_CARDS : DECK }, (_, k) =>
@@ -42,11 +44,12 @@ export function CardsDialog({ story, side, stack }: CardsDialogProps): ReactElem
     10 * (nextSide === BUYER ? 1 : 0) + nextStack;
   return (
     <Frame title={t(common.allCards)}>
-      <div className="studyTabs flex">
+      <div className={cx('flex', styles.tabs)}>
         {SIDES.map((k) => (
           <button
             key={k}
             data-act="variants"
+            className={styles.tab}
             data-n={numberOf(k, stack)}
             aria-pressed={k === side}
             onClick={() => show(k, stack)}
@@ -55,11 +58,12 @@ export function CardsDialog({ story, side, stack }: CardsDialogProps): ReactElem
           </button>
         ))}
       </div>
-      <div className="studyTabs flex">
+      <div className={cx('flex', styles.tabs)}>
         {[...suits, Kind.luck].map((k) => (
           <button
             key={k}
             data-act="variants"
+            className={styles.tab}
             data-n={numberOf(side, k)}
             aria-pressed={k === stack}
             onClick={() => show(side, k)}
@@ -68,11 +72,12 @@ export function CardsDialog({ story, side, stack }: CardsDialogProps): ReactElem
           </button>
         ))}
       </div>
-      <div className="studyIntro flex">
+      <div className={cx('flex', styles.intro)}>
         <div>
-          <b>{nameOf(stack)}</b> · {t(stackHints[side][stack] ?? text.luckHint)}
+          <b className={styles.stackTitle}>{nameOf(stack)}</b> ·{' '}
+          {t(stackHints[side][stack] ?? text.luckHint)}
           <br />
-          <small>{t(text.numbersChange)}</small>
+          <small className={styles.introNote}>{t(text.numbersChange)}</small>
         </div>
       </div>
       <div className="lessons">

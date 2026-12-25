@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 
+import { cx } from '#css';
 import { cap, cash } from '#engine';
 import type { MatchView, Side } from '#engine';
 import { BUYER } from '#engine/codes';
@@ -20,6 +21,7 @@ import { Film, FilmTitle, LatestWords } from './Film';
 import { Planner } from './Planner';
 import { Result } from './Result';
 import { text } from './MatchScreen.config';
+import * as styles from './MatchScreen.styles';
 
 function MatchTitle({ state }: { state: AppState }): ReactElement {
   const { t } = useT();
@@ -70,12 +72,12 @@ function Lobby({ game }: { game: Game }): ReactElement {
     }
   };
   return (
-    <div className="lobby">
-      <h2>{t(text.invite)}</h2>
-      <p>
+    <div className={styles.lobby}>
+      <h2 className={styles.lobbyTitle}>{t(text.invite)}</h2>
+      <p className={styles.lobbyText}>
         {t(text.yourSide)} · {t(sideNames[seat])}
       </p>
-      <div className="roomcode">
+      <div className={styles.roomCode}>
         {code.slice(0, 5)} {code.slice(5)}
       </div>
       <div className="actions flex">
@@ -86,11 +88,11 @@ function Lobby({ game }: { game: Game }): ReactElement {
           {t(text.copyLink)}
         </button>
       </div>
-      <p id="copymsg" role="status">
+      <p id="copymsg" className={styles.lobbyText} role="status">
         {message}
       </p>
-      <input readOnly aria-label="URL" className="url" value={link} />
-      <p>{t(text.sendLink)}</p>
+      <input readOnly aria-label="URL" className={styles.link} value={link} />
+      <p className={styles.lobbyText}>{t(text.sendLink)}</p>
     </div>
   );
 }
@@ -99,13 +101,13 @@ function Lobby({ game }: { game: Game }): ReactElement {
 function HandOver({ side }: { side: Side }): ReactElement {
   const { t } = useT();
   return (
-    <div className="handoff">
-      <PersonArt side={side} />
-      <h1>
+    <div className={styles.handOver}>
+      <PersonArt side={side} className={styles.nextPlayer} />
+      <h1 className={styles.nextName}>
         {t(sideNames[side])} · {fullNames[side]}
       </h1>
       <p>{t(text.passScreen)}</p>
-      <button data-act="uncover" className="primary" onClick={showHand}>
+      <button data-act="uncover" className={cx('primary', styles.showCards)} onClick={showHand}>
         {t(text.showCards)}
       </button>
     </div>

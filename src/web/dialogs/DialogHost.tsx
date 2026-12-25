@@ -98,7 +98,7 @@ function DialogContent({ dialog, state }: { dialog: Dialog; state: AppState }): 
   }
 }
 
-/** Lists of matches and the guide need more room than the other dialogs. */
+/** Lists, stories, cards and the guide need more room than the other dialogs. */
 function sizeOf(dialog: Dialog | null): string {
   switch (dialog?.kind) {
     case 'archive':
@@ -106,6 +106,12 @@ function sizeOf(dialog: Dialog | null): string {
       return styles.listDialog;
     case 'guide':
       return styles.guideDialog;
+    case 'limits':
+    case 'story':
+    case 'chat':
+      return styles.storyDialog;
+    case 'cards':
+      return styles.cardsDialog;
     default:
       return '';
   }
