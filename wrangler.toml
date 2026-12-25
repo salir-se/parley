@@ -1,0 +1,66 @@
+# Parley on Cloudflare Workers + D1.
+#   staging     https://parley.salir.one   pushes to main
+#   production  https://parley.salir.se    v* release tags
+# There is no top-level name or route, so always pass --env.
+# IDs below are identifiers, not credentials. Never put secrets in this file.
+
+main = "dist/server/index.js"
+compatibility_date = "2025-11-01"
+account_id = "d8b075b339931566e0dd70a5e11c5bac"
+workers_dev = false
+preview_urls = false
+
+[build]
+command = "bun run build"
+
+# Card pictures. Everything else is served by the Worker.
+[assets]
+directory = "dist/assets"
+
+[observability]
+enabled = true
+
+# ── Staging ──────────────────────────────────────────────
+[env.staging]
+name = "parley-staging"
+
+[env.staging.vars]
+ENVIRONMENT = "staging"
+
+[[env.staging.routes]]
+pattern = "parley.salir.one"
+custom_domain = true
+
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "parley-staging"
+database_id = "a52c214b-4c97-4cfc-8e04-c31ea3b07730"
+migrations_dir = "drizzle"
+
+# Per-IP cap on /api/*. An open online duel polls about 26 times a minute.
+[[env.staging.ratelimits]]
+name = "API_LIMIT"
+namespace_id = "7101"
+simple = { limit = 300, period = 60 }
+
+# ── Production ───────────────────────────────────────────
+[env.production]
+name = "parley"
+
+[env.production.vars]
+ENVIRONMENT = "production"
+
+[[env.production.routes]]
+pattern = "parley.salir.se"
+custom_domain = true
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "parley"
+database_id = "REPLACE_WITH_PRODUCTION_D1_ID"
+migrations_dir = "drizzle"
+
+[[env.production.ratelimits]]
+name = "API_LIMIT"
+namespace_id = "7102"
+simple = { limit = 300, period = 60 }

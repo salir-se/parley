@@ -1,0 +1,10 @@
+.git
+.env*
+data
+dist
+promo
+*.zip
+*.sqlite*
+node_modules
+.secrets
+.mise.local.toml

@@ -1,0 +1,23 @@
+{
+  "type": "module",
+  "scripts": {
+    "dev": "bun dev.mjs",
+    "test": "bun test.mjs",
+    "build": "bun build.mjs",
+    "start": "bun build.mjs && bun hosting/start.mjs",
+    "test:hosting": "bun build.mjs && bun hosting/check.mjs",
+    "test:cloudflare": "bun hosting/cloudflare.mjs",
+    "deploy:staging": "bun hosting/deploy.mjs staging",
+    "deploy:production": "bun hosting/deploy.mjs production",
+    "test:smoke": "bun build.mjs && bun e2e/smoke.mjs"
+  },
+  "name": "parley",
+  "private": true,
+  "engines": {
+    "bun": ">=1.5.0"
+  },
+  "packageManager": "bun@1.5.0",
+  "devDependencies": {
+    "playwright-core": "1.58.2"
+  }
+}

@@ -1,0 +1,63 @@
+# Deploying Parley
+
+| Environment | Address | Worker | D1 database | Trigger |
+| --- | --- | --- | --- | --- |
+| Staging | https://parley.salir.one | parley-staging | parley-staging | Push to `main` |
+| Production | https://parley.salir.se | parley | parley | Tag such as `v10.0.0` (tags containing `-` do not deploy) |
+
+Both live in the Salir Cloudflare account. Configuration is in `wrangler.toml`. Each deploy applies pending
+migrations, uploads the Worker and checks the live site. Migrations run before the new code, so keep them
+backward compatible.
+
+## Local tools and secrets
+
+Setup follows the salir repo: mise pins the tools and loads sops-encrypted secrets with the age key in `.secrets/`.
+
+```sh
+cp -a ~/github/salir/.secrets .secrets   # new machine only
+mise trust && mise install
+mise run start    # http://localhost:3000
+mise run test     # three quick suites
+mise run smoke    # plays 18 matches in Chromium, checking every turn
+mise -E staging exec -- sops edit .env.salir-one.json   # change the staging token
+```
+
+Staging is the default environment. `.env.salir-one.json` (staging) and `.env.salir-se.json` (production) each
+hold `CLOUDFLARE_API_TOKEN`. Unlike in salir, they are not committed, because this repository is public.
+
+The smoke test needs a browser once: `bunx playwright-core install chromium`. Set `CHROMIUM_PATH` to use another
+Chromium, `SMOKE_SHOTS=<folder>` to save screenshots, or `SMOKE_URL=https://parley.salir.one/ SMOKE_WORKERS=2` to
+test staging.
+
+## First-time setup
+
+1. Create Parley's own tokens, one per environment, with OpenTofu. It borrows salir's master token and state
+   storage from `~/github/salir` (set `SALIR_DIR` if it is elsewhere).
+
+   ```sh
+   mise run tofu init
+   mise run tofu plan    # expect 2 to add
+   mise run tofu apply
+   mise run tofu save    # writes both tokens to the encrypted files
+   ```
+
+   Each token can edit Workers and D1 across the account, because Cloudflare cannot narrow those further. Zone
+   access is limited to that environment's domain. They expire on 2027-12-24.
+2. Create the databases and copy each ID into `wrangler.toml`.
+
+   ```sh
+   mise -E staging exec -- wrangler d1 create parley-staging
+   mise -E production exec -- wrangler d1 create parley
+   ```
+
+3. Save the tokens in the encrypted files and run `mise run deploy:staging`. The first deploy attaches the domain and its
+   certificate. Play an online duel in two browser profiles before running `mise run deploy:production`.
+4. For automatic deploys, create the GitHub environments `staging` and `production`. Give each its own
+   `CLOUDFLARE_API_TOKEN` secret, and require a reviewer on production. Then set the repository variable
+   `PARLEY_DEPLOY_ENABLED` to `true`.
+
+## Behaviour to know about
+
+- `/api/*` allows 300 requests a minute per IP address. Staging sends `noindex`.
+- Moving from the chatgpt.site address starts players fresh: their history is tied to browser storage there.
+- To undo a release, run `mise -E production exec -- wrangler rollback --env production`. This does not undo migrations.

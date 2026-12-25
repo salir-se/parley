@@ -1,0 +1,12 @@
+name = "parley"
+main = "dist/server/index.js"
+compatibility_date = "2025-11-01"
+
+[build]
+command = "bun run build"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "parley"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+migrations_dir = "drizzle"

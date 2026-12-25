@@ -1,0 +1,3 @@
+# Default environment: staging (parley.salir.one), as in the salir repo.
+# Override with MISE_ENV=production or mise -E production for parley.salir.se.
+env = ["staging"]

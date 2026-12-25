@@ -1,0 +1,14 @@
+dist/
+*.db
+node_modules/
+data/
+.env
+*.sqlite*
+.wrangler/
+# Private keys and credentials. Never commit: this repository is public.
+.secrets/
+.env.salir-*.json
+.mise.local.toml
+.terraform/
+*.tfstate*
+*.tfplan

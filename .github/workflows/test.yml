@@ -1,0 +1,27 @@
+name: Test
+on:
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  test:
+    # GitHub-hosted on purpose: this repo is public, so pull requests must not reach the homelab runners.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [test, 'test:hosting', 'test:cloudflare', 'test:smoke']
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+      - run: bun install --frozen-lockfile
+      - if: matrix.suite == 'test:smoke'
+        run: bunx playwright-core install --with-deps chromium
+      - run: bun run build
+      - run: bun run ${{ matrix.suite }}

@@ -1,0 +1,3 @@
+# Production (parley.salir.se), loaded when MISE_ENV=production. The file is sops-encrypted and not committed.
+[[env]]
+_.file = [".env.salir-se.json"]

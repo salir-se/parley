@@ -1,0 +1,57 @@
+# Tools and secrets follow the salir repo. The age key is copied from its .secrets/ folder.
+[settings]
+sops.age_key_file = ".secrets/mise-age.txt"
+sops.rops = false
+sops.strict = false
+
+[tools]
+bun = "1.5.0"
+# Wrangler itself still runs on Node.
+node = "26.3.0"
+# Keep in step with the version in hosting/deploy.mjs and hosting/cloudflare.mjs.
+wrangler = "4.155.0"
+sops = "3.13.3"
+age = "1.3.1"
+opentofu = "1.12.6"
+
+# Local overrides (not committed)
+[[env]]
+_.file = [".env"]
+WRANGLER_SEND_METRICS = "false"
+
+[tasks.start]
+description = "Build and run locally with a persistent SQLite database"
+run = "bun run start"
+
+[tasks.test]
+description = "Run the three quick suites in parallel (see also: mise run smoke)"
+depends = ["test:*"]
+
+[tasks."test:game"]
+run = "bun run test"
+
+[tasks."test:hosting"]
+run = "bun hosting/check.mjs"
+depends = ["build"]
+
+[tasks."test:cloudflare"]
+run = "bun run test:cloudflare"
+
+[tasks.build]
+run = "bun run build"
+
+[tasks."deploy:staging"]
+description = "Migrate and deploy https://parley.salir.one"
+run = "mise -E staging exec -- bun run deploy:staging"
+
+[tasks."deploy:production"]
+description = "Migrate and deploy https://parley.salir.se"
+run = "mise -E production exec -- bun run deploy:production"
+
+[tasks.tofu]
+description = "Manage Parley's own Cloudflare tokens: init, plan, apply, save"
+run = "infra/cloudflare/tofu.sh"
+
+[tasks.smoke]
+description = "Play real matches in Chromium and check every turn"
+run = "bun install --frozen-lockfile && bun run test:smoke"
