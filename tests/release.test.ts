@@ -32,7 +32,7 @@ test.each([
 test('everything a page needs comes in one response, so a release can never mix versions', async () => {
   assert(revision);
   const inlined = [...html.matchAll(/data-from="([a-z]+\.(?:js|css))"/g)].map(([, name]) => name);
-  assert.deepEqual(inlined, ['style.css', 'mandate.css', 'guide.css', 'app.js']);
+  assert.deepEqual(inlined, ['panda.css', 'style.css', 'mandate.css', 'guide.css', 'app.js']);
   assert.ok(!/<script src=|<link rel="stylesheet"/.test(html));
 
   // Pages from an older release still ask for the files one by one.

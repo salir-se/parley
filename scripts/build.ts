@@ -11,6 +11,8 @@ import {
 } from 'node:fs';
 import { basename, extname, join } from 'node:path';
 
+import { pandacss } from '@pandacss/bun';
+
 import type { SiteFile } from '../src/server/site-files';
 import { renderPages } from '../src/pages/render';
 
@@ -36,8 +38,10 @@ const TEXT_TYPES = new Map([
   ['.js', JAVASCRIPT],
   ['.txt', 'text/plain; charset=utf-8'],
 ]);
+/** Plain style sheets that still have to move to Panda. Its styles win over these. */
+const LEGACY_STYLES = ['style', 'mandate', 'guide'];
 /** The style sheets that carry a release mark, without ".css". */
-const STYLES = ['style', 'mandate', 'guide'];
+const STYLES = ['panda', ...LEGACY_STYLES];
 
 const isAsset = (name: string): boolean => ASSET_CACHE.has(extname(name));
 const hash = (data: string | Buffer, length = 8): string =>
@@ -108,24 +112,33 @@ function createVersioner(versions: Map<string, string>): (text: string) => strin
       .replaceAll('__CARDS__', allCards);
 }
 
-async function bundle(options: Bun.BuildConfig): Promise<string> {
+async function bundle(options: Bun.BuildConfig): Promise<Bun.BuildArtifact[]> {
   const result = await Bun.build(options);
-  const [output] = result.outputs;
-  if (!result.success || !output) {
+  if (!result.success) {
     throw new AggregateError(result.logs, 'The bundle failed');
+  }
+  return result.outputs;
+}
+
+function readOutput(outputs: Bun.BuildArtifact[], extension: string): Promise<string> {
+  const output = outputs.find(({ path }) => extname(path) === extension);
+  if (!output) {
+    throw new Error(`The bundle has no ${extension} file`);
   }
   return output.text();
 }
 
-/** The whole game as one script. */
-function buildGame(): Promise<string> {
-  return bundle({
+/** The whole game as one script, and the styles Panda found in it. */
+async function buildGame(): Promise<{ script: string; styles: string }> {
+  const outputs = await bundle({
     entrypoints: [join(WEB, 'main.tsx')],
     format: 'iife',
     target: 'browser',
     minify: true,
     define: { 'process.env.NODE_ENV': '"production"' },
+    plugins: [pandacss({ cwd: ROOT })],
   });
+  return { script: await readOutput(outputs, '.js'), styles: await readOutput(outputs, '.css') };
 }
 
 type Texts = Map<string, SiteFile>;
@@ -201,7 +214,7 @@ function inlineEverything(texts: Texts): string {
 
 /** Bundles the server, with the finished pages in place of the empty site-files.ts. */
 async function buildServer(files: Record<string, SiteFile>): Promise<string> {
-  return bundle({
+  const outputs = await bundle({
     entrypoints: [join(ROOT, 'src/server/worker.ts')],
     format: 'esm',
     target: 'browser',
@@ -217,6 +230,7 @@ async function buildServer(files: Record<string, SiteFile>): Promise<string> {
       },
     ],
   });
+  return readOutput(outputs, '.js');
 }
 
 const sources = [...listFiles(WEB), ...listFiles(join(WEB, 'assets'))].sort();
@@ -226,7 +240,12 @@ const texts = readTexts(
   addVersions,
 );
 
-texts.set('/app.js', { type: JAVASCRIPT, body: addVersions(await buildGame()) });
+const game = await buildGame();
+texts.set('/app.js', { type: JAVASCRIPT, body: addVersions(game.script) });
+changeText(texts, '/panda.css', () => addVersions(game.styles));
+for (const name of LEGACY_STYLES) {
+  changeText(texts, `/${name}.css`, (body) => `@layer legacy{${body}}`);
+}
 changeText(texts, '/index.html', (body) => body.replace('__BUILD_LABEL__', buildLabel()));
 stampRelease(texts);
 

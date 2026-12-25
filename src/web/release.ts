@@ -7,7 +7,7 @@ export interface ReleasePage {
   setTimeout: (callback: () => void, delay: number) => unknown;
 }
 
-const STYLES = ['style', 'mandate', 'guide'];
+const STYLES = ['panda', 'style', 'mandate', 'guide'];
 const TRIES = 'parley-refresh';
 const MOST_TRIES = 3;
 const WAIT = 1500;

@@ -1,0 +1,2 @@
+/* The order of the layers: later ones win. The build adds Panda's styles below. */
+@layer reset, base, tokens, legacy, recipes, utilities;

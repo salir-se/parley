@@ -1,6 +1,7 @@
 dist/
 *.db
 node_modules/
+src/styled-system/
 data/
 .env
 *.sqlite*
