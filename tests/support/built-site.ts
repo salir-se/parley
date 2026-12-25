@@ -14,6 +14,6 @@ const database = openDatabase(':memory:');
 export const fetchBuilt = (
   url: string,
   headers: Record<string, string> = {},
-  environment: Pick<Environment, 'ENVIRONMENT'> = {},
+  environment: Pick<Environment, 'HIDE_FROM_SEARCH'> = {},
 ): Promise<Response> =>
   worker.fetch(new Request(url, { headers }), { ...environment, DB: database });

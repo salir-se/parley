@@ -92,7 +92,10 @@ function copyAssets(paths: string[]): Map<string, string> {
   const rules = [...ASSET_CACHE].map(
     ([extension, cache]) => `/*${extension}\n  Cache-Control: ${cache}\n`,
   );
-  writeSafely(join(ASSETS, '_headers'), '/*\n  X-Content-Type-Options: nosniff\n' + rules.join(''));
+  // The compressed pages have addresses of their own, which nobody should find in a search.
+  const packedRule = '/packed/*\n  X-Robots-Tag: noindex\n';
+  const everyFile = '/*\n  X-Content-Type-Options: nosniff\n';
+  writeSafely(join(ASSETS, '_headers'), everyFile + packedRule + rules.join(''));
   return versions;
 }
 

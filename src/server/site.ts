@@ -14,6 +14,12 @@ function visitorLanguage(request: Request): string {
   return wanted.find((language) => LANGUAGES.includes(language)) ?? 'en';
 }
 
+/** Cloudflare changes the header on the way in, and keeps what the browser really asked for here. */
+function understandsBrotli(request: Request): boolean {
+  const { cf } = request as Request & { cf?: { clientAcceptEncoding?: string } };
+  return /\bbr\b/.test(cf?.clientAcceptEncoding ?? request.headers.get('accept-encoding') ?? '');
+}
+
 /** Passes on a page that is already compressed, exactly as it is stored. */
 async function sendPacked(
   request: Request,
@@ -26,6 +32,12 @@ async function sendPacked(
     throw new Error(`The stored page ${packed} is missing`);
   }
   headers.set('Content-Encoding', 'br');
+  headers.append('Vary', 'Accept-Encoding');
+  if (understandsBrotli(request)) {
+    // Otherwise Cloudflare unpacks every page, compresses it again, worse, and drops the ETag.
+    // For anyone else it has to unpack the page, so they don't get this.
+    headers.append('Cache-Control', 'no-transform');
+  }
   // Cloudflare's own option: without it, the Worker would compress the body once more.
   const alreadyEncoded: ResponseInit & { encodeBody: 'manual' } = { headers, encodeBody: 'manual' };
   return new Response(stored.body, alreadyEncoded);

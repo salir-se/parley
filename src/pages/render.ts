@@ -393,8 +393,9 @@ ${entries.join('\n')}
 `;
 }
 
-// Staging stays open here on purpose: link previews obey robots.txt, and search engines can
-// only see its noindex header if they are allowed to read the page.
+// Open to everyone, AI assistants included. A site that HIDE_FROM_SEARCH keeps out of searches is
+// open here too: link previews obey robots.txt, and search engines have to read a page to see its
+// noindex header.
 const ROBOTS = `User-agent: *
 Allow: /
 Disallow: /api/

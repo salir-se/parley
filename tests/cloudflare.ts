@@ -89,7 +89,7 @@ async function stop(wrangler: Wrangler): Promise<void> {
 
 async function checkSite(page: Response): Promise<void> {
   assert.match(await page.text(), /Parley/);
-  assert.equal(page.headers.get('x-robots-tag'), 'noindex, nofollow');
+  assert.equal(page.headers.get('x-robots-tag'), null, 'search engines may read the site');
   assert.equal(page.headers.get('x-content-type-options'), 'nosniff');
   for (const [name, type] of CONTENT_TYPES) {
     assert.equal((await fetch(`${origin}/${name}`)).headers.get('content-type'), type, name);
@@ -104,6 +104,7 @@ async function checkPackedPages(): Promise<void> {
   const headers = { 'accept-encoding': 'br' };
   const untouched = await fetch(origin + '/en', { headers, decompress: false });
   assert.equal(untouched.headers.get('content-encoding'), 'br');
+  assert.match(untouched.headers.get('cache-control') ?? '', /no-transform/);
   const sent = Buffer.from(await untouched.arrayBuffer());
   const html = brotliDecompressSync(sent).toString();
   assert.ok(html.includes(`<link rel="canonical" href="${origin}/en"`), 'the address is wrong');

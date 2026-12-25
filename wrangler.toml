@@ -27,8 +27,10 @@ enabled = true
 [env.staging]
 name = "parley-staging"
 
+# Search engines may read it, because it is the only public site so far. When production goes live,
+# set HIDE_FROM_SEARCH = "yes" here, or both sites compete for the same searches.
 [env.staging.vars]
-ENVIRONMENT = "staging"
+HIDE_FROM_SEARCH = "no"
 
 [[env.staging.routes]]
 pattern = "parley.salir.one"
@@ -51,7 +53,7 @@ simple = { limit = 300, period = 60 }
 name = "parley"
 
 [env.production.vars]
-ENVIRONMENT = "production"
+HIDE_FROM_SEARCH = "no"
 
 [[env.production.routes]]
 pattern = "parley.salir.se"

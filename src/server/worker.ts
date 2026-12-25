@@ -16,7 +16,8 @@ export interface Environment {
   DB: Database;
   /** Only on Cloudflare. Elsewhere the pages are inside the bundle. */
   ASSETS?: Assets;
-  ENVIRONMENT?: string;
+  /** "yes" keeps the whole site out of search engines and AI assistants. */
+  HIDE_FROM_SEARCH?: string;
   /** Only on Cloudflare. The standalone server relies on its reverse proxy. */
   API_LIMIT?: { limit(options: { key: string }): Promise<{ success: boolean }> };
 }
@@ -60,7 +61,7 @@ const worker: Worker = {
     response.headers.set('X-Content-Type-Options', 'nosniff');
     response.headers.set('Referrer-Policy', 'same-origin');
     response.headers.set('Content-Security-Policy', "frame-ancestors 'none'");
-    if (environment.ENVIRONMENT === 'staging') {
+    if (environment.HIDE_FROM_SEARCH === 'yes') {
       response.headers.set('X-Robots-Tag', 'noindex, nofollow');
     }
     return response;

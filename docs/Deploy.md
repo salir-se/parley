@@ -59,7 +59,7 @@ test staging.
 
 ## Behaviour to know about
 
-- `/api/*` allows 300 requests a minute per IP address. Staging sends `noindex`.
+- `/api/*` allows 300 requests a minute per IP address. `HIDE_FROM_SEARCH` in `wrangler.toml` decides whether search engines may read a site.
 - Moving from the chatgpt.site address starts players fresh: their history is tied to browser storage there.
 - Pages are compressed at build time and stored as static files in `dist/cloudflare/`, so the Worker only passes them on. The site's address is written into them, so `scripts/deploy.ts` sets `PARLEY_ORIGIN` before it builds. Running `wrangler deploy` by hand would build for no address, and fail.
 - To undo a release, run `mise -E production exec -- wrangler rollback --env production`. This does not undo migrations.
@@ -70,6 +70,6 @@ test staging.
 - Edit the text in `src/pages/content.ts`. The build writes the pages, `sitemap.xml`, `robots.txt` and `llms.txt`.
 - `CHROMIUM_PATH=… bun scripts/art/share.ts` redraws the preview pictures. They stay JPEG, because some chat apps can't show newer formats.
 - After adding or changing a WebP picture, run `scripts/art/avif.sh` to make its smaller AVIF twin.
-- Staging sends `noindex`, so it never appears in search. Link previews still work there.
+- Staging is open to search engines and AI assistants, because it is the only public site so far. When production goes live, set `HIDE_FROM_SEARCH = "yes"` for staging.
 - After the first production release, add `parley.salir.se` to Google Search Console and Bing Webmaster Tools and submit `/sitemap.xml`.
 - Check Cloudflare's managed robots.txt setting for the zone: it can add rules for AI crawlers in front of ours.

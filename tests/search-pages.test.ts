@@ -120,10 +120,10 @@ test('every page has one address, and unknown ones are refused', async () => {
   assert.equal((await open('/de')).status, 404);
 });
 
-test('search engines may read production, and not staging', async () => {
-  const robotsTag = async (ENVIRONMENT: string): Promise<string | null> =>
-    (await fetchBuilt(ORIGIN + '/en', {}, { ENVIRONMENT })).headers.get('x-robots-tag');
-  assert.equal(await robotsTag('staging'), 'noindex, nofollow');
-  assert.equal(await robotsTag('production'), null);
+test('a site can be kept out of search engines', async () => {
+  const robotsTag = async (HIDE_FROM_SEARCH: string): Promise<string | null> =>
+    (await fetchBuilt(ORIGIN + '/en', {}, { HIDE_FROM_SEARCH })).headers.get('x-robots-tag');
+  assert.equal(await robotsTag('yes'), 'noindex, nofollow');
+  assert.equal(await robotsTag('no'), null);
   assert.match(await read('/robots.txt'), /Sitemap: https:\/\/play\.example\.org\/sitemap\.xml/);
 });
