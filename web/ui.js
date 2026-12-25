@@ -148,11 +148,12 @@ function homeScreen(){
 // The text under the start screen comes with the page, so a language change fetches the other version.
 function showAbout(){
  const about=$('#about'),code=langPaths[lang].slice(1)
- about.hidden=!atMenu()
- if(about.hidden||about.lang===code||typeof DOMParser==='undefined')return
+ // Never show it in the wrong language while the right one is on its way.
+ about.hidden=!atMenu()||about.lang!==code
+ if(!atMenu()||about.lang===code||typeof DOMParser==='undefined')return
  fetch(langPaths[lang]).then(r=>r.text()).then(html=>{
   const next=new DOMParser().parseFromString(html,'text/html').querySelector('#about')
-  if(next&&next.lang===langPaths[lang].slice(1)){about.lang=next.lang;about.innerHTML=next.innerHTML}
+  if(next&&next.lang===langPaths[lang].slice(1)){about.lang=next.lang;about.innerHTML=next.innerHTML;about.hidden=!atMenu()}
  }).catch(()=>{})
 }
 function nav(){
