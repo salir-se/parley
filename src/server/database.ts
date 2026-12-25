@@ -10,13 +10,3 @@ export interface Statement {
 export interface Database {
   prepare(sql: string): { bind(...values: Value[]): Statement };
 }
-
-export interface RoomRow {
-  code: string;
-  /** Empty until the seller has joined. */
-  seat0: string;
-  seat1: string | null;
-  board: string;
-  rev: number;
-  expires: number;
-}

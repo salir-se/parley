@@ -1,4 +1,6 @@
 // Runs Parley on your own machine: bun run start
+// The Docker image holds only this file, sqlite.ts and the bundle, so import nothing else from
+// this folder but types.
 import { join, resolve } from 'node:path';
 
 import { openDatabase } from './sqlite';
@@ -6,14 +8,14 @@ import type { Worker } from './worker';
 
 const ROOT = join(import.meta.dir, '../..');
 const MAX_BODY = 512 * 1024;
-const YEAR = 'public, max-age=31536000, immutable';
-const DAY = 'public, max-age=86400';
-const PICTURES: Partial<Record<string, { type: string; cache: string }>> = {
-  avif: { type: 'image/avif', cache: YEAR },
-  webp: { type: 'image/webp', cache: YEAR },
-  woff: { type: 'font/woff', cache: YEAR },
-  jpg: { type: 'image/jpeg', cache: DAY },
-  png: { type: 'image/png', cache: DAY },
+const CACHE_FOR_A_YEAR = 'public, max-age=31536000, immutable';
+const CACHE_FOR_A_DAY = 'public, max-age=86400';
+const ASSET_KINDS: Partial<Record<string, { type: string; cache: string }>> = {
+  avif: { type: 'image/avif', cache: CACHE_FOR_A_YEAR },
+  webp: { type: 'image/webp', cache: CACHE_FOR_A_YEAR },
+  woff: { type: 'font/woff', cache: CACHE_FOR_A_YEAR },
+  jpg: { type: 'image/jpeg', cache: CACHE_FOR_A_DAY },
+  png: { type: 'image/png', cache: CACHE_FOR_A_DAY },
 };
 
 function readPort(): number {
@@ -35,9 +37,9 @@ function readPublicUrl(origin: string): URL {
 const noStore = { 'cache-control': 'no-store' };
 const refuse = (status: number): Response => new Response(null, { status, headers: noStore });
 
-async function sendPicture(pathname: string): Promise<Response | null> {
+async function sendAsset(pathname: string): Promise<Response | null> {
   const extension = /^\/[\w-]+\.(\w+)$/.exec(pathname)?.[1] ?? '';
-  const kind = PICTURES[extension];
+  const kind = ASSET_KINDS[extension];
   if (!kind) {
     return null;
   }
@@ -90,9 +92,9 @@ async function handle(request: Request): Promise<Response> {
     await database.prepare('SELECT 1').bind().first();
     return new Response('ok', { headers: { 'content-type': 'text/plain', ...noStore } });
   }
-  const picture = request.method === 'POST' ? null : await sendPicture(pathname);
-  if (picture) {
-    return picture;
+  const asset = request.method === 'POST' ? null : await sendAsset(pathname);
+  if (asset) {
+    return asset;
   }
 
   // Behind a proxy the request arrives as http, but the rules compare with the public address.

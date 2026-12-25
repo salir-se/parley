@@ -39,3 +39,6 @@ export function randomCode(length: number): string {
   const bytes = crypto.getRandomValues(new Uint8Array(length));
   return Array.from(bytes, (byte) => CODE_ALPHABET.charAt(byte % CODE_ALPHABET.length)).join('');
 }
+
+export const isCode = (value: unknown, length: number): value is string =>
+  typeof value === 'string' && value.length === length && /^[A-Z2-9]+$/.test(value);

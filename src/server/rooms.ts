@@ -1,11 +1,14 @@
 // Online duels. A room code invites one guest. A random key per seat authorizes every request.
-import { deals, limits, mission, moveDeal, visible } from '../engine';
-import type { MatchState, Move, Side } from '../engine';
-import type { Database, RoomRow } from './database';
+import { limits, mission, visible } from '../engine';
+import type { MatchState, Side } from '../engine';
+import type { Database } from './database';
 import type { Input } from './http';
-import { isIntegerBetween, isJsonPost, isOneOf, isRecord, isSameOrigin, json } from './http';
-import { randomCode } from './identity';
+import { isJsonPost, isOneOf, isRecord, isSameOrigin, json } from './http';
+import { isCode, randomCode } from './identity';
 import { registerSeat, saveRoom } from './library';
+import { findPlayer, findRoom } from './room-store';
+import type { Player } from './room-store';
+import { isSeat, isStory, playSentMove } from './sent-match';
 
 interface Room {
   code: string;
@@ -14,10 +17,12 @@ interface Room {
   hasBothPlayers: boolean;
 }
 
-const DAY = 86_400_000;
+const CODE_LENGTH = 10;
+const ROOM_LIFETIME_MS = 86_400_000;
+
 const fail = (error: string, status = 400): Response => json({ error }, status);
 
-const sendRoom = (room: Room, key: string, seat: Side): Response =>
+const sendRoom = (room: Room, { key, seat }: Player): Response =>
   json({
     code: room.code,
     key,
@@ -29,24 +34,27 @@ const sendRoom = (room: Room, key: string, seat: Side): Response =>
 
 async function createRoom(db: Database, input: Input): Promise<Response> {
   const { c: story, seat, limit = 5 } = input;
-  const isValid =
-    isIntegerBetween(story, 0, deals.length - 1) &&
-    isOneOf(limit, limits) &&
-    isOneOf(seat, [0, 1] as const);
-  if (!isValid) {
+  if (!isStory(story) || !isOneOf(limit, limits) || !isSeat(seat)) {
     return fail('invalid');
   }
 
   const matchid = [crypto.randomUUID(), crypto.randomUUID()];
   const game: MatchState = { ...mission(story, limit), matchid };
-  const code = randomCode(10);
+  const code = randomCode(CODE_LENGTH);
   const key = crypto.randomUUID();
   const now = Date.now();
 
   await db.prepare('DELETE FROM rooms WHERE expires < ?').bind(now).run();
   await db
-    .prepare('INSERT INTO rooms VALUES(?,?,?,?,?,?)')
-    .bind(code, seat === 0 ? key : '', seat === 1 ? key : null, JSON.stringify(game), 0, now + DAY)
+    .prepare('INSERT INTO rooms(code,seat0,seat1,board,rev,expires) VALUES(?,?,?,?,?,?)')
+    .bind(
+      code,
+      seat === 0 ? key : '',
+      seat === 1 ? key : null,
+      JSON.stringify(game),
+      0,
+      now + ROOM_LIFETIME_MS,
+    )
     .run();
   await db
     .prepare(
@@ -57,7 +65,7 @@ async function createRoom(db: Database, input: Input): Promise<Response> {
     .run();
   await registerSeat(db, { code, seat }, input, now);
 
-  return sendRoom({ code, game, revision: 0, hasBothPlayers: false }, key, seat);
+  return sendRoom({ code, game, revision: 0, hasBothPlayers: false }, { key, seat });
 }
 
 async function joinRoom(db: Database, room: Room, freeSeat: Side, input: Input): Promise<Response> {
@@ -77,15 +85,13 @@ async function joinRoom(db: Database, room: Room, freeSeat: Side, input: Input):
   }
 
   await registerSeat(db, { code: room.code, seat: freeSeat }, input, Date.now());
-  return sendRoom({ ...room, revision: room.revision + 1, hasBothPlayers: true }, key, freeSeat);
+  return sendRoom(
+    { ...room, revision: room.revision + 1, hasBothPlayers: true },
+    { key, seat: freeSeat },
+  );
 }
 
-async function playMove(
-  db: Database,
-  room: Room,
-  player: { key: string; seat: Side },
-  input: Input,
-): Promise<Response> {
+async function playMove(db: Database, room: Room, player: Player, input: Input): Promise<Response> {
   const isCurrent = room.hasBothPlayers && room.revision === input['rev'];
   const isMyTurn = room.game.over === '' && room.game.turn === player.seat;
   if (!isCurrent || !isMyTurn) {
@@ -98,8 +104,7 @@ async function playMove(
   }
   let game: MatchState;
   try {
-    // The engine checks every field of the move itself.
-    game = moveDeal(room.game, action as unknown as Move);
+    game = playSentMove(room.game, action);
   } catch {
     return fail('invalid');
   }
@@ -113,17 +118,7 @@ async function playMove(
   }
 
   await saveRoom(db, room.code, (seat) => visible(game, seat));
-  return sendRoom({ ...room, game, revision: room.revision + 1 }, player.key, player.seat);
-}
-
-function seatOf(row: RoomRow, key: unknown): Side | null {
-  if (typeof key !== 'string' || key === '') {
-    return null;
-  }
-  if (key === row.seat0) {
-    return 0;
-  }
-  return key === row.seat1 ? 1 : null;
+  return sendRoom({ ...room, game, revision: room.revision + 1 }, player);
 }
 
 export async function roomApi(request: Request, db: Database): Promise<Response> {
@@ -141,13 +136,10 @@ export async function roomApi(request: Request, db: Database): Promise<Response>
   }
 
   const { a: action, code, key } = input;
-  if (typeof code !== 'string' || !/^[A-Z2-9]{10}$/.test(code)) {
+  if (!isCode(code, CODE_LENGTH)) {
     return fail('invalid');
   }
-  const row = await db
-    .prepare('SELECT * FROM rooms WHERE code=? AND expires>?')
-    .bind(code, Date.now())
-    .first<RoomRow>();
+  const row = await findRoom(db, code);
   if (!row) {
     return fail('expired', 404);
   }
@@ -162,12 +154,12 @@ export async function roomApi(request: Request, db: Database): Promise<Response>
     return joinRoom(db, room, row.seat0 ? 1 : 0, input);
   }
 
-  const seat = seatOf(row, key);
-  if (seat === null || typeof key !== 'string') {
+  const player = findPlayer(row, key);
+  if (!player) {
     return fail('expired', 403);
   }
   if (action === 'sync') {
-    return sendRoom(room, key, seat);
+    return sendRoom(room, player);
   }
-  return action === 'move' ? playMove(db, room, { key, seat }, input) : fail('invalid');
+  return action === 'move' ? playMove(db, room, player, input) : fail('invalid');
 }
