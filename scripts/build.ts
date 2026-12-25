@@ -18,8 +18,10 @@ import { brotliCompress, constants } from 'node:zlib';
 
 import { pandacss } from '@pandacss/bun';
 
+import type { Language } from '#i18n';
 import type { SiteFile, TextFile } from '~/src/server/site-files';
 import { renderPages } from '~/src/pages/render';
+import { keepLanguage } from './one-language';
 
 const ROOT = join(import.meta.dir, '..');
 const WEB = join(ROOT, 'src/web');
@@ -209,9 +211,12 @@ function buildLabel(): string {
  * Puts styles and scripts inside the page. Fetched separately, they can come from two
  * different releases for a few minutes after a deploy.
  */
-function inlineEverything(texts: Texts): string {
-  const inline = (name: string): string =>
-    getFile(texts, '/' + name).body.replaceAll('</script', '<\\/script');
+function inlineEverything(texts: Texts, language: Language): string {
+  const inline = (name: string): string => {
+    const { body } = getFile(texts, '/' + name);
+    const own = name === 'app.js' ? keepLanguage(body, language) : body;
+    return own.replaceAll('</script', '<\\/script');
+  };
   const page = getFile(texts, '/index.html').body;
   return page
     .replace(
@@ -294,7 +299,7 @@ changeText(texts, '/index.html', (body) => body.replace('__BUILD_LABEL__', build
 stampRelease(texts);
 
 const pageCss = readFileSync(join(ROOT, 'src/pages/page.css'), 'utf8');
-for (const [path, page] of renderPages(inlineEverything(texts), pageCss)) {
+for (const [path, page] of renderPages((language) => inlineEverything(texts, language), pageCss)) {
   const body = addVersions(page.body);
   texts.set(path, { ...page, body, tag: `W/"${hash(body)}"` });
 }

@@ -73,36 +73,16 @@ function useRoomNews({ game }: AppState, isHidden: boolean): void {
 
 /**
  * The text under the start screen comes with the page, for people and search engines, so it is
- * not drawn by React. Another language is fetched from the server.
+ * not drawn by React.
  */
-function useAboutText(language: Language, isShown: boolean): void {
+function useAboutText(isShown: boolean): void {
   useEffect(() => {
     const about = document.querySelector<HTMLElement>('#about');
-    if (!about) {
-      return undefined;
+    if (about) {
+      about.dataset['on'] = '1';
+      about.hidden = !isShown;
     }
-    about.dataset['on'] = '1';
-    // Never show it in the wrong language while the right one is on its way.
-    about.hidden = !isShown || about.lang !== language;
-    if (!isShown || about.lang === language) {
-      return undefined;
-    }
-    const request = new AbortController();
-    const load = async (): Promise<void> => {
-      const response = await fetch(`/about/${language}`, { signal: request.signal });
-      const page = new DOMParser().parseFromString(await response.text(), 'text/html');
-      const next = page.querySelector<HTMLElement>('#about');
-      if (next?.lang === language) {
-        about.lang = language;
-        about.innerHTML = next.innerHTML;
-        about.hidden = false;
-      }
-    };
-    load().catch(() => {
-      // The text stays hidden. The game itself needs nothing from it.
-    });
-    return () => request.abort();
-  }, [language, isShown]);
+  }, [isShown]);
 }
 
 function usePageLanguage(language: Language, title: string): void {
@@ -143,7 +123,7 @@ export function App(): ReactElement {
   const { t, language } = useT();
   const isHidden = useIsHidden();
   usePageLanguage(language, t(pageTitle));
-  useAboutText(language, isAtMenu(state));
+  useAboutText(isAtMenu(state));
   useAutoplay(state, isHidden);
   useRoomNews(state, isHidden);
   return (

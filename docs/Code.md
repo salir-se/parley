@@ -13,7 +13,7 @@ Everything is strict TypeScript, checked by Bun's own tools. The screens are Rea
 | `src/server/` | Rooms, archive, leaderboard and AI requests | Engine |
 | `src/pages/` | Pages for search engines and people without JavaScript | Engine |
 
-Code follows the skills in `.agents/skills/`: `elegant-code` everywhere, and `thin-react-architecture` for the screens. The workflow in `.claude/workflows/elegant-code.js` applies the first one to the whole project and reviews the result.
+Code follows the skills in `.agents/skills/`: `bun-first-elegant-typescript` everywhere, and `thin-react-architecture` for the screens. The workflow in `.claude/workflows/elegant-code.js` applies the first one to the whole project and reviews the result.
 
 ## The screens
 
@@ -52,6 +52,7 @@ Use `./` for files in the same folder. `../` is not used, and a test checks that
 - Keep a text in the `.config.ts` file of the component that shows it. Shared ones live in `src/web/texts/`.
 - Kotori has no plural forms or number formats. Use `Intl.PluralRules` and `Intl.NumberFormat`, because Russian has three plural forms.
 - The address decides the language, then the player's saved choice.
+- Each page carries the texts of its own language only: `scripts/one-language.ts` leaves the others out. Changing the language opens the other page, and the match goes on there.
 - Kotori's version is pinned, and only `src/i18n/` imports it, so it can be replaced in one place.
 - Story texts in `src/engine/story-list.ts` hold their languages in one string, English|Swedish|Russian. The "what to say" pages keep theirs in `src/pages/content.ts`.
 

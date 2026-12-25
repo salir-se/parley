@@ -13,24 +13,34 @@ import { ALL_BOARDS } from './watching';
 
 const languageIn = (path: string): Language | undefined =>
   LANGUAGES.find((language) => path.replace(/^\/|\/$/g, '') === language);
-const showLanguage = (language: Language): void =>
-  history.replaceState(null, '', `/${language}${location.search}${location.hash}`);
+const addressIn = (language: Language): string => `/${language}${location.search}${location.hash}`;
 
-/** /en, /sv or /ru. A bare address uses the saved choice, then what the server picked. */
-export function chooseLanguage(): void {
-  const saved = LANGUAGES[savedLanguage() ?? -1];
-  const picked = LANGUAGES.find((language) => language === document.documentElement.lang);
-  const language = languageIn(location.pathname) ?? saved ?? picked ?? 'en';
-  setLanguage(language);
-  if (location.pathname === '/') {
-    showLanguage(language);
+/**
+ * Each page has the texts of one language only. The server picks it from the address, and for a
+ * bare address from the browser. Returns false when the player chose another language earlier, and
+ * the browser is on its way to that page.
+ */
+export function chooseLanguage(): boolean {
+  const page = LANGUAGES.find((language) => language === document.documentElement.lang) ?? 'en';
+  if (!languageIn(location.pathname)) {
+    const wanted = LANGUAGES[savedLanguage() ?? -1] ?? page;
+    if (wanted !== page) {
+      location.replace(addressIn(wanted));
+      return false;
+    }
+    history.replaceState(null, '', addressIn(page));
   }
+  setLanguage(page);
+  return true;
 }
+/** Opens the page in another language. The match goes on there, because the tab has saved it. */
 export function changeLanguage(language: Language): void {
   saveLanguage(LANGUAGES.indexOf(language));
-  showLanguage(language);
-  setLanguage(language);
-  app.set({ dialog: null });
+  if (language === languageIn(location.pathname)) {
+    app.set({ dialog: null });
+  } else {
+    location.replace(addressIn(language));
+  }
 }
 
 const linkedDialogs: Readonly<Record<string, Dialog>> = {

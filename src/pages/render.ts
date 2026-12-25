@@ -435,17 +435,21 @@ ${questions.join('\n')}
 `;
 }
 
-/** Every page by address. `template` is the game's index.html, `css` styles the other pages. */
-export function renderPages(template: string, css: string): Map<string, Page> {
+/**
+ * Every page by address. `templateFor` gives the game's index.html with the texts of one language,
+ * `css` styles the other pages.
+ */
+export function renderPages(
+  templateFor: (language: (typeof LANGUAGES)[Language]) => string,
+  css: string,
+): Map<string, Page> {
   const pages = new Map<string, Page>();
   const addHtml = (path: string, body: string): void => {
     pages.set(path, { type: HTML, body });
   };
 
   for (const language of LANGUAGE_IDS) {
-    addHtml(homePath(language), renderHome(template, language));
-    // The game fetches this part alone when a player changes language on the start screen.
-    addHtml('/about' + homePath(language), renderAbout(language));
+    addHtml(homePath(language), renderHome(templateFor(LANGUAGES[language]), language));
     addHtml(learnPath(language), renderTalkIndex(language, css));
     addHtml(privacyPath(language), renderPrivacy(language, css));
     for (const talk of talks) {

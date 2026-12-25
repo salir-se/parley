@@ -59,9 +59,6 @@ function headersFor(path: string, { type, tag }: SiteFile): Headers {
   if (path === '/') {
     headers.set('Vary', 'Accept-Language');
   }
-  if (path.startsWith('/about/')) {
-    headers.set('X-Robots-Tag', 'noindex');
-  }
   return headers;
 }
 function isUnchanged(request: Request, { tag }: SiteFile): boolean {

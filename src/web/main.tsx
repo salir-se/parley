@@ -16,7 +16,9 @@ function start(): void {
   if (!root) {
     throw new Error('The page has no place for the game');
   }
-  chooseLanguage();
+  if (!chooseLanguage()) {
+    return;
+  }
   keepSaved();
   createRoot(root).render(
     <StrictMode>

@@ -37,12 +37,17 @@ test('everything a page needs comes in one response, so a release can never mix 
 
   // Pages from an older release still ask for the files one by one.
   for (const name of inlined) {
+    const [, onPage = ''] =
+      new RegExp(`data-from="${name}">(.*?)</(?:script|style)>`, 's').exec(html) ?? [];
     for (const path of [name, `${revision}.${name}`, `v000000000000.${name}`]) {
       const file = await fetchBuilt(`${ORIGIN}/${path}`);
       assert.equal(file.status, 200);
       assert.equal(file.headers.get('cache-control'), 'no-store');
       const body = await file.text();
-      assert.ok(html.includes(body.replaceAll('</script', '<\\/script')));
+      // The script on the page is shorter: it has the texts of one language.
+      const isSame = onPage === body.replaceAll('</script', '<\\/script');
+      assert.equal(isSame, name === 'panda.css', path);
+      assert.ok(body.includes(revision));
     }
   }
 });
