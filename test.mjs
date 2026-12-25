@@ -738,3 +738,20 @@ new Function('assert','localStorage',source+'\n'+mandateSource+`
  assert.match(await (await get('/robots.txt')).text(),/Sitemap: https:\/\/play\.example\.org\/sitemap\.xml/)
  console.log('Verified '+locs.length+' search pages, their language links, previews and structured data.')
 }
+
+// Links in the docs must lead somewhere, including to a heading on the page.
+{
+ const slug=x=>x.trim().toLowerCase().replace(/[^\p{L}\p{N} _-]/gu,'').replace(/ /g,'-')
+ const heads=file=>new Set([...fs.readFileSync(file,'utf8').matchAll(/^#+ (.+)$/gm)].map(m=>slug(m[1])))
+ let count=0
+ for(const file of ['README.md','CONTRIBUTING.md','docs/Self-hosting.md','docs/Deploy.md','promo/README.md']){
+  for(const m of fs.readFileSync(file,'utf8').matchAll(/(?:\]\(|src=")([^)"\s]+)/g)){
+   if(/^https?:/.test(m[1]))continue
+   const [path,anchor]=m[1].split('#'),target=path?new URL(path,new URL(file,import.meta.url)):new URL(file,import.meta.url)
+   assert.ok(fs.existsSync(target),file+' links to a missing file: '+m[1])
+   if(anchor)assert.ok(heads(target).has(anchor),file+' links to a missing heading: '+m[1])
+   count++
+  }
+ }
+ console.log('Verified '+count+' links in the docs.')
+}

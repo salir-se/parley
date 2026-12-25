@@ -18,7 +18,7 @@ cp -a ~/github/salir/.secrets .secrets   # new machine only
 mise trust && mise install
 mise run start    # http://localhost:3000
 mise run test     # three quick suites
-mise run smoke    # plays 18 matches in Chromium, checking every turn
+mise run smoke    # plays 35 matches in Chromium, checking every turn
 mise -E staging exec -- sops edit .env.salir-one.json   # change the staging token
 ```
 

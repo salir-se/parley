@@ -1,111 +1,148 @@
+<div align="center">
+
+<img src="web/icon.png" width="72" alt="Parley logo: a gold star">
+
 # Parley
 
-A two-sided negotiation card game in English, Swedish and Russian. This package contains the published v10 game, an added standalone server, deployment examples and shareable trailers.
+**A free card game for practising sales negotiation, one quick talk at a time.**
 
-**Source snapshot** — v10, commit `5e1aa07a64e07d69a5d88ada8057550a0397ce1c`. The original game files and tests are included. The export extends package.json and .gitignore for self-hosting. It has no production data, API keys, Git history or service credentials. The existing site is unchanged.
+Every card is something you could say to a customer. Play the seller or the buyer, against the computer or a friend, in English, Swedish or Russian.
 
-**Salir hosting** — staging is parley.salir.one and production is parley.salir.se, both on Cloudflare. See [docs/Deploy.md](docs/Deploy.md).
+[![Tests](https://github.com/salir-se/parley/actions/workflows/deploy-staging.yml/badge.svg?branch=main)](https://github.com/salir-se/parley/actions/workflows/deploy-staging.yml)
+[![Bun 1.5](https://img.shields.io/badge/Bun-1.5-edc681)](package.json)
+[![Languages: EN, SV, RU](https://img.shields.io/badge/languages-EN_·_SV_·_RU-2a7472)](#documentation)
 
-## Run locally
+### [▶ Play it now](https://parley.salir.one)
 
-Use Bun 1.5 and run these commands from the extracted Parley folder. The game has no external runtime dependencies.
+[Quick start](#quick-start) · [How to play](docs/Parley-Rules-EN.md) · [Host it](docs/Self-hosting.md) · [How it works](#how-it-works) · [Contribute](CONTRIBUTING.md)
+
+<img src="docs/media/demo.gif" width="860" alt="A match from start to finish: read the story, pick a card, hear the buyer's answer, plan ahead in What if?, and sign the deal">
+
+</div>
+
+## Why Parley?
+
+Good sales talks come down to habits: ask before you talk price, show proof, stay calm, know when to walk away. Most people learn them from a book or a course, or by losing real deals.
+
+Parley turns them into a game you can play in a coffee break. You pick a line, the other side answers, and you see at once what it did to trust and risk. Nobody lectures you. The good habits are simply the ones that win.
+
+## What you get
+
+- **14 real situations in 54 stories.** The customer wants a discount, goes quiet, was overcharged or has a cheaper offer.
+- **100 different cards.** Each has its own line, effect and picture. 12 luck cards can go either way.
+- **A planner called What if?** Guess your next move, then see how the talk is likely to go, up to five turns ahead.
+- **Four ways to play.** Against the computer, online with a friend, two people on one screen, or watch two AIs.
+- **Replays and a leaderboard.** Watch any match again and share your score.
+- **Nothing to install or sign up for.** It runs in the browser, on phones too.
+
+## Quick start
+
+**Just want to play?** Open [parley.salir.one](https://parley.salir.one) and press **Play now**. This is the test site, so scores and saved games there may be reset.
+
+**Run it yourself.** You need [Bun](https://bun.sh) 1.5 or later.
 
 ```sh
+git clone https://github.com/salir-se/parley.git
+cd parley
 bun run start
 ```
 
-Open [http://localhost:3000](http://localhost:3000). This builds the Worker, applies pending schema migrations and runs the persistent HTTP server. The first launch creates `data/parley.sqlite`. Use the exact origin shown in the terminal for browser requests. Keep the database on durable storage.
+You should see:
 
-For the original temporary development environment, run `bun run dev` and open [http://127.0.0.1:3000](http://127.0.0.1:3000). That server uses in-memory SQLite and resets after each restart.
-
-## Host it yourself
-
-Choose one deployment path. Serve the app at the root of one origin. The frontend calls /api/room, /api/library, /api/results and /api/ai on the same origin. A static web server alone cannot run these features.
-
-### Single server using Bun and SQLite
-
-Build once, then run the service as an unprivileged user under your process manager. Give that user write access to the database directory.
-
-```sh
-bun run build
-PUBLIC_ORIGIN=https://play.example.org PARLEY_DB=/srv/parley/data/parley.sqlite bun hosting/start.mjs
+```text
+Parley ready at http://localhost:3000
 ```
 
-Replace the example domain. Terminate HTTPS at your proxy and forward the full site, including /api/, to 127.0.0.1:3000. Preserve the browser Origin and cookies. For example, a Caddy site block can be as short as
+Open that address and press **Play now**. There are no packages to download, no keys and no settings.
 
-```caddyfile
-play.example.org {
-    reverse_proxy 127.0.0.1:3000
-}
-```
+Games are saved in `data/parley.sqlite`. Stop the server with Ctrl+C, and delete the `data` folder to start fresh.
 
-| Variable | Default | Meaning |
-| --- | --- | --- |
-| HOST | 127.0.0.1 | Listener address. The container uses 0.0.0.0 internally. |
-| PORT | 3000 | Service port |
-| PUBLIC_ORIGIN | http://localhost:3000 | Exact browser scheme, host and optional port, without a path. Adjust it if you change ports. |
-| PARLEY_DB | data/parley.sqlite | Local SQLite path, resolved from the project root |
-
-Run one instance with a local database volume. Keep the database, backups and logs away from the public web root. Stop the service and copy the database directory for a consistent offline backup, or use a SQLite backup tool. Back up before upgrades. Check /healthz on the Bun adapter and run an online duel in two separate browser profiles after rollout.
-
-### Docker Compose
+<details>
+<summary>Run it with Docker instead</summary>
 
 ```sh
 docker compose up -d --build
 ```
 
-For an HTTPS proxy, use `PUBLIC_ORIGIN=https://play.example.org docker compose up -d --build`. The host port listens only on loopback. The named volume parley-data stores /data/parley.sqlite. Preserve that volume when replacing containers. The build excludes the promo directory. The Docker and Cloudflare configurations are templates. Only the standalone path was run in the export environment.
+Then open <http://localhost:3000>. `docker compose down` stops it and keeps your games. `docker compose down -v` also deletes them.
 
-### Cloudflare Workers and D1
+</details>
 
-The original service is a Worker with one D1 binding named `DB`. A prebuilt entry point is in `dist/server/index.js`. It includes the web assets. Use your own Cloudflare account, a configured Wrangler CLI and a fresh D1 database. The tracked wrangler.toml targets the Salir account, so replace it with a copy of wrangler.example.toml. Create the database, put its ID in wrangler.toml and adjust the Worker name if needed.
+## Your first match
 
-```sh
-bun run build
-wrangler d1 create parley
-# Set database_id in wrangler.toml before the remaining commands.
-wrangler d1 migrations apply parley --remote
-wrangler deploy
+1. **Read the story.** It says who you are, what you're selling and what the other side worries about.
+2. **Ask first.** Play a card from **Ask** to find a clue about the buyer.
+3. **Show proof, then talk price.** Four lights tell you what's missing: Proof, Price, Trust and Calm.
+4. **Sign.** When all four are lit, ask for a yes.
+
+Want more?
+
+- **Play a friend:** choose **More ways to play**, start an online duel and send the link.
+- **Practise one situation:** pick one of the [14 tricky sales talks](https://parley.salir.one/en/learn), read the short answer, then play it.
+
+## Is it for you?
+
+**A good fit if** you sell, buy, freelance or run a small business and want to practise in a few spare minutes, or you want a warm-up for a sales workshop.
+
+**Look elsewhere if** you need certified training, progress reports for a team, or free-form conversation. You choose from cards; you don't type your own lines. Winning odds in the game aren't real sales statistics.
+
+## How it works
+
+```mermaid
+flowchart LR
+  P["Player's browser<br>game rules and screens"] -->|"saved games, online moves, scores"| W["Parley server<br>checks every online move"]
+  W --> D[("SQLite or<br>Cloudflare D1")]
+  W -.->|"optional AI, player's own key"| A["OpenAI or OpenRouter"]
 ```
 
-Use the **drizzle** SQL files in order, exactly once. The existing .openai/hosting.json is retained as build input for the original site. Its project ID does not grant access. Wrangler deployment uses your own configuration. Do not mix the standalone migration ledger with D1 migration tracking.
+- **One set of rules.** The browser and the server run the same engine, so an online move can't break the rules, and you never receive your opponent's hidden cards.
+- **One small server.** The same code runs on Bun with SQLite, or on Cloudflare Workers with D1. It uses no runtime packages.
+- **The computer opponent is local.** It needs no AI service.
 
-## Moving data
-
-The live v10 database has six application tables. The ZIP includes their schema. A fresh installation starts with no players, games or scores. Obtain an authorized database backup separately if you need historical data. Keep it private. Do not commit the backup to the repository or distribute it with this package.
-
-For a trusted v10 SQLite snapshot containing all migrations, the optional import below creates a **new** file. If you have SQL, restore it into a separate SQLite file first and check the schema. Run the import before booting the destination service.
-
-```sh
-bun hosting/import.mjs /private/source.sqlite /private/new-parley.sqlite
-```
-
-The importer copies results and replay_library, including opted-in public replays, with original ownership IDs. It omits rooms, replay_seats, replay_codes and replay_devices. Let active matches finish first. Confirm the reported row counts, then set PARLEY_DB to the new path. A failed import may leave an empty destination database. Choose a new filename before retrying.
-
-**Changing domains also changes browser storage.** Player history uses a random browser owner ID or a linked-device credential. Restoring database rows alone will not give a new browser access to those private games. Plan an authenticated account migration separately or start fresh. Keep the old site available during transition. Do not put player IDs, API keys or pairing codes in public links.
-
-## AI, privacy and operations
-
-Human vs AI and the observer demo work with the local rules engine. The optional model mode in ai.js uses the player's own OpenAI API key for GPT-5.4 mini. No server-wide key is bundled. HTTPS, same-origin cookies and outbound access to api.openai.com are required for hosted model play. The key passes through your server. Avoid request-body and cookie logging. Apply appropriate access and rate controls before inviting the public. The application does not carry over any platform-level access restrictions.
-
-## Verify the package
-
-```sh
-bun run test
-bun run test:hosting
-```
-
-The original suite covers the game, UI rendering, scoring, multiplayer, replay privacy and simulated model calls. The hosting smoke test creates a room, joins a guest, plays a card, restarts the server and checks the room and recording. It uses a temporary database. No paid model calls are needed.
-
-## Project map
-
-| Path | Contents |
+| Folder or file | What's in it |
 | --- | --- |
-| web/ | Client, game rules, scenarios, dialogue, fonts, licenses and original illustrations |
-| server.js, archive.js, results.js, ai.js | Worker routing, multiplayer, saved games, leaderboard and optional AI |
-| drizzle/ | Three ordered SQL migrations |
-| build.mjs, dist/ | Build script and ready-to-run Worker bundle |
-| dev.mjs, db.mjs | Original in-memory development server and test database |
-| hosting/ | Added Bun adapter, persistent SQLite setup, restart test and optional record importer |
-| docs/ | Standalone player rules in three languages. The in-game guide reflects the current UI. |
-| promo/ | Invitation copy, three MP4s and editable trailer source. See promo/README.md for changing the QR destination. |
+| `web/` | The game: rules, cards, stories, texts, pictures |
+| `pages/` | The "what to say" pages and link previews |
+| `server.js`, `archive.js`, `results.js`, `ai.js` | Online rooms, saved games, leaderboard, optional AI |
+| `drizzle/` | Database setup, in order |
+| `hosting/`, `infra/` | Server, deploy scripts and Cloudflare access tokens |
+| `test.mjs`, `e2e/` | Tests |
+
+## Privacy and security
+
+- There are no accounts, ads or analytics. A random ID in your browser links you to your saved games.
+- The server stores matches, plus any scores and nicknames you choose to share. An online room closes after 24 hours. Saved games and scores have no automatic end date.
+- Free AI and GPT matches are optional. The game state goes to OpenRouter or OpenAI through the Parley server, using your own account. The server doesn't store your key.
+- Found a security problem? Please [follow these steps](CONTRIBUTING.md#security-problems) and leave the details out of public issues.
+
+## Good to know
+
+- A native speaker hasn't checked the newest Swedish and Russian texts yet.
+- Free AI and GPT matches have been tested with stand-ins, not with a real account.
+- Scores from matches against the computer are for practice. A player could fake them.
+- The older **Classic** version is still under **More ways to play**, with simpler rules and older texts.
+
+## Documentation
+
+| I want to… | Read |
+| --- | --- |
+| Learn the rules | [English](docs/Parley-Rules-EN.md) · [Svenska](docs/Parley-Regler-SV.md) · [Русский](docs/Parley-Rules-RU.md) |
+| Know what to say to a customer | [14 tricky sales talks](https://parley.salir.one/en/learn) |
+| Host my own copy | [Self-hosting](docs/Self-hosting.md) |
+| Deploy to salir's Cloudflare | [Deploying](docs/Deploy.md) |
+| Change the game | [Contributing](CONTRIBUTING.md) |
+| Share a trailer | [Promo films](promo/README.md) |
+
+## Getting help and taking part
+
+Questions, bugs and ideas are welcome in [GitHub Issues](https://github.com/salir-se/parley/issues). Better Swedish and Russian wording is especially useful. See [CONTRIBUTING.md](CONTRIBUTING.md) to get started.
+
+Parley is maintained by [salir-se](https://github.com/salir-se).
+
+## License
+
+**No license has been chosen yet.** You can read the code and play the game, but until a license is added, the usual copyright rules apply to reuse. The fonts have their own open licenses: [DM Sans](web/DM-Sans-OFL.txt) and [Fraunces](web/Fraunces-OFL.txt).
+
+---
+
+**Closed a deal?** [Play another](https://parley.salir.one), send a friend the link, or tell us which sales talk we should add next.
