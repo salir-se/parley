@@ -97,3 +97,17 @@ test.each([
     assert.equal(((await response.json()) as { id: number }).id, 2);
   }
 });
+
+test('a damaged or oversized request is refused before it reaches a model', async () => {
+  replaceServices(() => assert.fail('nothing may leave the server'));
+  const post = (body: string): Promise<Response> =>
+    send(
+      new Request(LOCAL_ORIGIN + '/api/ai', {
+        method: 'POST',
+        headers: { origin: LOCAL_ORIGIN, 'content-type': 'application/json' },
+        body,
+      }),
+    );
+  assert.equal((await post('{"a":')).status, 400);
+  assert.equal((await post(JSON.stringify({ a: 'x'.repeat(9000) }))).status, 413);
+});

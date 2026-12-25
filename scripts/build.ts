@@ -118,14 +118,12 @@ async function bundle(options: Bun.BuildConfig): Promise<string> {
 }
 
 /** The rules as one script for the screens, which are still plain scripts. */
-async function buildEngineScript(): Promise<string> {
-  const script = await bundle({
+function buildEngineScript(): Promise<string> {
+  return bundle({
     entrypoints: [join(ROOT, 'src/engine/browser-globals.ts')],
     format: 'iife',
     target: 'browser',
   });
-  // Tests join it with other scripts, where a missing semicolon would change the meaning.
-  return ';' + script;
 }
 
 type Texts = Map<string, SiteFile>;
@@ -226,8 +224,7 @@ const texts = readTexts(
   addVersions,
 );
 
-export const engineScript = await buildEngineScript();
-texts.set('/engine.js', { type: JAVASCRIPT, body: engineScript });
+texts.set('/engine.js', { type: JAVASCRIPT, body: await buildEngineScript() });
 changeText(texts, '/index.html', (body) => body.replace('__BUILD_LABEL__', buildLabel()));
 stampRelease(texts);
 

@@ -1,12 +1,12 @@
 // Scores from games played in the browser arrive as moves. They are played again here.
 import { DECK, limits, mission, rescueDeal, storyRules, suits } from '../engine';
+import { OLD_DECK } from '../engine/codes';
 import type { MatchState, Secret, Side, StoryRules } from '../engine';
 import type { Input } from './http';
 import { isIntegerBetween, isOneOf, isRecord } from './http';
 import { isStory, playSentMove, PUZZLE, PUZZLE_ROUNDS } from './sent-match';
 
 // A match played before the ten-card stacks is checked with its own rules.
-const OLD_DECK = 6;
 
 const isCardList = (cards: unknown): cards is number[] =>
   Array.isArray(cards) && cards.every((card) => Number.isInteger(card));

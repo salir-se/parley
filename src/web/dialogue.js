@@ -265,7 +265,7 @@ function trialGoal(story) {
 // Maya's team did the trial, so Alex speaks about "you" and "your".
 function testResult(story) {
   const goal = trialGoal(story);
-  const english = goal.replace('our ', 'your ');
+  const english = goal.replace(/\bour /, 'your ');
   const swedish = goal.replace('klara oss', 'klara er');
   return t(
     `The test shows you can ${english}.|Testet visar att ni kan ${swedish}.|Тест показал, что вы сможете ${goal}.`,

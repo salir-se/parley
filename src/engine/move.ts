@@ -20,8 +20,12 @@ import type {
 const PRICE_STEPS = [80, 85, 90, 95, 100];
 const LUCK_CARDS = [50, 51, 52, 53, 54, 55];
 
-/** What earns a luck card. Matches with the old cards gave the card with this number. */
-const LuckReason = { proof: 50, discount: 51 } as const;
+/**
+ * A player can earn two luck cards. Showing proof or learning a price or risk limit fills the
+ * first slot. Getting a discount or learning a wish or the bonus round fills the second.
+ * Matches with the old cards gave the card with this number.
+ */
+const LuckSlot = { first: 50, second: 51 } as const;
 
 /** How often a question or benefit shows one of the other side's cards. */
 const SEE_CARD_CHANCE = 0.65;
@@ -135,15 +139,15 @@ function learn(player: Secret, order: readonly number[]): number | undefined {
 const clueFirst = (first: number | undefined, rest: readonly number[]): readonly number[] =>
   first === undefined ? rest : [first, ...rest];
 
-/** `reason` is what earned the card. Each reason counts once per player. */
-function giveLuckCard({ state, draw }: Turn, player: Secret, reason: number): void {
-  if (player.earned.includes(reason)) {
+/** Each slot gives one card per player. */
+function giveLuckCard({ state, draw }: Turn, player: Secret, slot: number): void {
+  if (player.earned.includes(slot)) {
     return;
   }
-  player.earned.push(reason);
+  player.earned.push(slot);
 
   if (!state.cards) {
-    player.bonus.push(reason);
+    player.bonus.push(slot);
     return;
   }
 
@@ -217,7 +221,7 @@ function findOut(turn: Turn, card: CardRule | null): void {
   const { side, entry, me, them, draw } = turn;
   const found = learn(me, clueFirst(card?.clue, clueOrder(side, entry.id)));
   if (found !== undefined) {
-    giveLuckCard(turn, me, found % 2 === 0 ? LuckReason.proof : LuckReason.discount);
+    giveLuckCard(turn, me, found % 2 === 0 ? LuckSlot.first : LuckSlot.second);
   }
 
   const seesCard = draw() < SEE_CARD_CHANCE;
@@ -303,14 +307,14 @@ function playStackEffect(turn: Turn, card: CardRule | null, rate: number, term: 
       return;
     case Kind.proof:
       if (side === SELLER && !card?.weak) {
-        giveLuckCard(turn, them, LuckReason.proof);
+        giveLuckCard(turn, them, LuckSlot.first);
       }
       break;
     case Kind.price:
       next.rate = rate;
       next.term = term;
       if (side === SELLER && rate < 100) {
-        giveLuckCard(turn, them, LuckReason.discount);
+        giveLuckCard(turn, them, LuckSlot.second);
       }
       break;
     case Kind.sign:

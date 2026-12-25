@@ -1,7 +1,7 @@
 // Turns content.ts into plain HTML pages, for crawlers, link previews and people without JavaScript.
 import { LANGUAGES, pageText, quickQuestions, talks } from './content';
 import type { Language, Talk } from './content';
-import { DEFAULT_LANGUAGE, LANGUAGE_IDS, ORIGIN, renderHead, shareImage } from './head';
+import { LANGUAGE_IDS, ORIGIN, renderHead, shareImage } from './head';
 import type { PageInfo, PathIn } from './head';
 import { escapeHtml, summarize } from './html';
 import {
@@ -382,31 +382,33 @@ Disallow: /api/
 Sitemap: ${ORIGIN}/sitemap.xml
 `;
 
+/** llms.txt is always in English, whatever the default language is. */
+const ENGLISH: Language = 0;
+
 function renderLlmsText(): string {
-  const english = DEFAULT_LANGUAGE;
   const talkLinks = talks.map(
     (talk) =>
-      `- [${talk.question[english]}](${ORIGIN}${talkPath(talk)(english)}): ${summarize(talk.answer[english])}`,
+      `- [${talk.question[ENGLISH]}](${ORIGIN}${talkPath(talk)(ENGLISH)}): ${summarize(talk.answer[ENGLISH])}`,
   );
   const questions = quickQuestions.map(
-    ({ question, answer }) => `- ${question[english]} ${answer[english]}`,
+    ({ question, answer }) => `- ${question[ENGLISH]} ${answer[ENGLISH]}`,
   );
 
   return `# Parley
 
-> ${pageText.aboutText[english]}
+> ${pageText.aboutText[ENGLISH]}
 
 Available in English, Swedish and Russian. Swap /en for /sv or /ru in any address below.
 
 ## Play
 
-- [Play Parley](${ORIGIN}${homePath(english)}): ${pageText.description[english]}
+- [Play Parley](${ORIGIN}${homePath(ENGLISH)}): ${pageText.description[ENGLISH]}
 
-## ${pageText.learnTitle[english]}
+## ${pageText.learnTitle[ENGLISH]}
 
 ${talkLinks.join('\n')}
 
-## ${pageText.faqTitle[english]}
+## ${pageText.faqTitle[ENGLISH]}
 
 ${questions.join('\n')}
 `;

@@ -906,7 +906,9 @@ header:has(.switch:empty) .wrap {
   letter-spacing: 0.08em;
   margin: -13px auto 8px;
 }
+/* The copy of a card that flies to the table is outside the hand, so it needs these two sizes. */
 .actionFace .paper strong {
+  font-size: clamp(1.2rem, 1.3vw, 1.5rem);
   letter-spacing: -0.025em;
   line-height: 1.1;
 }
@@ -942,6 +944,9 @@ header:has(.switch:empty) .wrap {
   width: 100%;
   padding-top: 6px;
   font-variant-numeric: tabular-nums;
+  font-size: clamp(0.79rem, 0.78vw, 0.88rem);
+}
+:is(.spread, .lessons) .impacts {
   font-size: 0.82rem;
 }
 .impacts > div {

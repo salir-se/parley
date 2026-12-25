@@ -1,7 +1,7 @@
 // Matches between AI models. Players bring their own OpenAI key or OpenRouter account.
 import { ACCEPT, deals } from '../engine';
 import type { Input } from './http';
-import { isIntegerBetween, isOwnJsonPost, isRecord, json } from './http';
+import { isIntegerBetween, isOwnJsonPost, json, parseInput } from './http';
 import { isUuid } from './identity';
 import { askModel, ModelError } from './model-services';
 import type { Question } from './model-services';
@@ -77,16 +77,35 @@ async function answer(request: Request, input: Input): Promise<Response> {
   return json(await askModel({ token, ...position }));
 }
 
+/** Returns null for a damaged body. Its text is never logged, because it can hold the player's key. */
+function readInput(body: string): Input | null {
+  try {
+    return parseInput(body);
+  } catch {
+    return null;
+  }
+}
+
 export async function modelApi(request: Request): Promise<Response> {
-  const isTooLarge = Number(request.headers.get('content-length')) > MAX_BODY;
-  if (!isOwnJsonPost(request) || isTooLarge) {
+  if (!isOwnJsonPost(request)) {
     return json({}, 403);
   }
+  const body = await request.text();
+  if (body.length > MAX_BODY) {
+    return json({}, 413);
+  }
 
+  const input = readInput(body);
+  if (!input) {
+    return json({}, 400);
+  }
   try {
-    const input: unknown = await request.json();
-    return isRecord(input) ? await answer(request, input) : json({}, 400);
+    return await answer(request, input);
   } catch (error) {
-    return json({}, error instanceof ModelError ? error.status : 502);
+    if (error instanceof ModelError) {
+      return json({}, error.status);
+    }
+    console.error('AI match failed', error);
+    return json({}, 502);
   }
 }

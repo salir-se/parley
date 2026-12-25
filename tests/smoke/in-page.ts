@@ -23,6 +23,7 @@ declare const t: (texts: string) => string;
 
 /** The match as the page keeps it in the browser tab. */
 export interface StoredGame {
+  id: string;
   mode: number;
   seat: Engine.Side;
   model?: string;
@@ -226,23 +227,29 @@ export function readPreview(): Preview {
 export const readSpokenLine = (): string | null =>
   document.querySelector<HTMLElement>('.exchange blockquote')?.innerText ?? null;
 
-/** Plays the last move again in the page's own engine, with the recorded random draws. */
+/**
+ * Plays the intended move in the page's own engine, with the recorded random draws. Using the
+ * recorded move instead would hide a button that plays something else.
+ */
 export function findEngineDisagreements({
   before,
   after,
+  move,
 }: {
   before: MatchState;
   after: MatchState;
+  move: Move;
 }): string[] {
   const turn = before.log.length;
   const entry = after.log[turn];
   if (!entry) {
     return ['the move was not recorded'];
   }
+  if (entry.id !== move.id) {
+    return [`the screen played ${entry.id} instead of ${move.id}`];
+  }
 
   const draws = (after.rollTape?.[turn] ?? []).slice();
-  const { rate, term } = entry.after;
-  const move = { id: entry.id, rx: entry.rx, rate, term };
   const replayed = moveDeal(before, move, () => draws.shift() ?? Number.NaN);
   const fields = [
     ...(['turn', 'risk', 'trust', 'crisis', 'rate'] as const),

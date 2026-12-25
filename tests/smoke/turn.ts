@@ -131,7 +131,7 @@ export async function playTurn(tab: Tab, move: Move, takesPicture: boolean): Pro
   const preview = await makeMove(tab, move, { turn, takesPicture });
   const after = await readFullMatch(tab);
 
-  tab.report(...(await tab.page.evaluate(findEngineDisagreements, { before, after })));
+  tab.report(...(await tab.page.evaluate(findEngineDisagreements, { before, after, move })));
   const isPrice = which(move.id) === PRICE;
   if (isPrice && (after.rate !== move.rate || after.term !== move.term)) {
     tab.report('offer changed after playing');

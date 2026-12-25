@@ -179,7 +179,9 @@ export function loadScreens(): Screens {
 export function loadCardFile(): (side: Side, card: number) => string {
   const ui = readScript('ui');
   const declarationOf = (name: string): string => {
-    const [declaration] = new RegExp(`^ {2}const ${name} = [^]*?;$`, 'm').exec(ui) ?? [];
+    // It ends on its first line, or on the next line with the same indent.
+    const pattern = `^ {2}const ${name} = (?:.*;|[^]*?\\n {2}\\S.*;)$`;
+    const [declaration] = new RegExp(pattern, 'm').exec(ui) ?? [];
     if (declaration === undefined) {
       throw new Error('ui.js has no ' + name);
     }

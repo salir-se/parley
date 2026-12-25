@@ -358,6 +358,7 @@
     clearTimeout(waitTimer);
     enterGame();
     playback = null;
+    netError = '';
     game = { ...empty(), s: state, mode, practice: true };
     resetTurn();
     save();
@@ -554,10 +555,16 @@
     ],
   ];
   const specialArt = { 50: 0, 51: 1, 60: 4, 80: 5 };
-  // Kept free of other helpers, because a test runs these two lines on their own.
-  const cardFile = (i, id) =>
-    (id in specialArt && `card-x-${specialArt[id] + (i && id < 60 ? 2 : 0)}`) ||
-    (id < 60 ? `card-${i ? 'b' : 's'}${which(id)}-${id % 10}` : '');
+  // Kept free of other helpers, because a test runs these two declarations on their own.
+  const cardFile = (i, id) => {
+    if (id in specialArt) {
+      return `card-x-${specialArt[id] + (i && id < 60 ? 2 : 0)}`;
+    }
+    if (id >= 60) {
+      return '';
+    }
+    return `card-${i ? 'b' : 's'}${which(id)}-${id % 10}`;
+  };
   const cardAddress = (file) => `${file}.${pictureFormat}?v=__CARDS__`;
   const MIDDLE_OF_ART = 45;
   const cardArt = (seat, id, fallback) => {
@@ -832,7 +839,7 @@
     if (entry.mode !== WATCH_AI) {
       return '';
     }
-    return ' · ' + (entry.model ? 'GPT-5.4 mini' : t('Rules|Regler|Правила'));
+    return ' · ' + (entry.model ? modelLabel(entry.model) : t('Rules|Regler|Правила'));
   }
   function filmRow(entry) {
     const title = entry.challenge ? challengeName() : scenarios(entry.c);
@@ -3127,7 +3134,7 @@
     const plan = planning;
     const level = Math.floor(n / 10);
     const k = n % 10;
-    if (level === 0 && !plan.guess) {
+    if (level === 0 && plan.guess == null) {
       plan.guess = plan.tree ? plan.tree[k].k : planPiles(visible(state, seat), seat)[k];
     }
     plan.path = plan.path.slice(0, level).concat(k);
@@ -4066,7 +4073,11 @@
   }
   function changeLanguage(n) {
     lang = n;
-    localStorage.setItem('parley-language', n);
+    try {
+      localStorage.setItem('parley-language', n);
+    } catch {
+      // Storage is full or blocked. The language still changes, only this visit remembers it.
+    }
     history.replaceState(null, '', '/' + LANGUAGES[n] + location.search + location.hash);
     draw();
   }

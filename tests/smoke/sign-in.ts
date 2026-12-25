@@ -156,6 +156,26 @@ async function checkAiMatch(tab: Tab, run: SmokeRun): Promise<void> {
   await tab.snap('match');
 }
 
+/** After a reload the key is gone. Signing in again continues the same match. */
+async function checkResume(tab: Tab, signIn: SignInRequest): Promise<void> {
+  const { id } = await tab.game();
+  await tab.page.reload();
+  await tab.tryPress('resumeGame');
+  await tab.press('resumeKey');
+
+  signIn.answer = 'cancel';
+  await Promise.all([tab.page.waitForEvent('load'), tab.press('freeAI', 1)]);
+  // The button still says "resume" after the way back, or the next try would start a new match.
+  await tab.page.waitForSelector('dialog[open] [data-act=freeAI][data-n="1"]');
+
+  signIn.answer = 'ok';
+  await Promise.all([tab.page.waitForResponse('**/api/ai'), tab.press('freeAI', 1)]);
+  await tab.page.waitForSelector('dialog[open]', { state: 'detached' });
+  if ((await tab.game()).id !== id) {
+    tab.report('signing in again started another match');
+  }
+}
+
 /** The free AI sign-in, with OpenRouter and the model replaced by local stand-ins. */
 export async function playWithFreeAi(run: SmokeRun, look: Look): Promise<void> {
   const tab = await Tab.open(run, 'free AI sign-in ' + describeLook(look), look);
@@ -176,6 +196,7 @@ export async function playWithFreeAi(run: SmokeRun, look: Look): Promise<void> {
     signIn.answer = 'ok';
     await goThroughSignIn(tab, run.url, 'ok');
     await checkAiMatch(tab, run);
+    await checkResume(tab, signIn);
     run.report.matches += 1;
   } catch (error) {
     // The address can hold a sign-in code, so leave the values out.

@@ -72,7 +72,7 @@ const boardStops = [
   {
     name: 'The top bar|Översta raden|Верхняя строка',
     text: 'Parley takes you home. The story shows how it all started. Next to it is the yearly price. Round 2 / 10 means you’re in the second of ten rounds. Each player gets one turn per round.|Parley tar dig hem. Berättelsen visar hur allt började. Bredvid står årspriset. Runda 2 / 10 är andra rundan av tio. Båda får ett drag per runda.|Parley открывает главное меню. «История» показывает, с чего всё началось. Рядом указана цена за год. Раунд 2 / 10 — второй из десяти. В каждом раунде у обоих по ходу.',
-    hint: 'The trophy shows top scores. Past games are saved too. The round arrow starts game setup. The letters change the language.|Pokalen visar topplistan. Tidigare spel finns också sparade. Den runda pilen öppnar ett nytt spel. Bokstäverna byter språk.|Кубок открывает рейтинг, Рядом — прошлые игры. Круговая стрелка открывает настройки новой партии. Буквы меняют язык.',
+    hint: 'The trophy shows top scores. Past games are saved too. The round arrow starts game setup. The letters change the language.|Pokalen visar topplistan. Tidigare spel finns också sparade. Den runda pilen öppnar ett nytt spel. Bokstäverna byter språk.|Кубок открывает рейтинг. Рядом — прошлые игры. Круговая стрелка открывает настройки новой партии. Буквы меняют язык.',
   },
   {
     name: 'Who said what?|Vem sa vad?|Кто что сказал?',
