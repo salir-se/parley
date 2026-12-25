@@ -33,7 +33,7 @@ You need four things: proof has been discussed, a price is on the table, the pri
 - **Time’s up:** ask to sign while there’s still a turn left to answer.
 - **Surprise!** Once per game something happens that nobody planned.
 
-## Eighteen kinds of talks
+## Twenty kinds of talks
 
 Every story has its own challenge, and stars show how hard it is. **Play now** starts easy and moves on as you close deals.
 
@@ -55,6 +55,8 @@ Every story has its own challenge, and stars show how hard it is. **Play now** s
 - **Prove it here:** ask what the test must show, then show it.
 - **Too big a bite:** offer to start small.
 - **Bad news first:** show the problem in your first two turns.
+- **Who pays until then?** agree on payment now, not later.
+- **Just one more thing:** don’t answer “I hear you” when she asks for more.
 
 ## Plan before you talk
 

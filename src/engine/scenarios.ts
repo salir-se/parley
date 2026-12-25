@@ -11,7 +11,9 @@ import {
   FRIENDLY,
   LEAVE,
   MIDDLEMAN,
+  NOD_ALONG,
   OVERCHARGED,
+  PAID_FIRST,
   PROMISE,
   PROVE_HERE,
   RIVAL,
@@ -174,6 +176,12 @@ function applySituation(rules: StoryRules, situation: number, level: Level): voi
       break;
     case BAD_NEWS:
       rules.trust[BUYER] = byLevel(47, 43, 41);
+      break;
+    case PAID_FIRST:
+      rules.risk[SELLER] = byLevel(32, 33, 34);
+      break;
+    case NOD_ALONG:
+      rules.risk[SELLER] = byLevel(32, 32, 33);
       break;
     default:
       throw new Error('Unknown situation: ' + String(situation));

@@ -1,6 +1,6 @@
 # Fifty new scenarios: the plan
 
-**Status, 25 December 2026.** Batch 1 is in the game: P01, P05, P08, P11, P15, P19, P39, P41, P46 and P47 are stories 54–63, with four new rules. These ten, the 11 pages and the 9 overlaps also have a what-to-say page. The other 20 wait for batches 2 and 3. The rest of this page is the plan as it was approved.
+**Status, 25 December 2026.** All three batches are in the game. The 30 playable scenarios are stories 54–83, with six new rules, and all 50 have a what-to-say page. “Don’t nod along” costs 8 points of risk instead of 10, because 10 was too harsh. The rest of this page is the plan as it was approved.
 
 **In short**
 

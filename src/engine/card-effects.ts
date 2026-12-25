@@ -58,6 +58,8 @@ function storyTwist(
   const offersPrice = kind === Kind.price;
   const wantsSomething = offersPrice || kind === Kind.sign;
   const givesDiscount = offersPrice && rate < 100;
+  // Only a price card brings new terms. Anything else is about the ones on the table.
+  const agreed = offersPrice ? term : state.term;
   const own = state.log.filter((entry) => entry.i === SELLER);
   const questions = own.filter((entry) => isQuestion(SELLER, entry.id)).length;
   const hasAsked = questions > 0;
@@ -106,10 +108,14 @@ function storyTwist(
       return wantsSomething && questions < 2 ? { trust: -18 } : null;
     case situation.PROVE_HERE:
       return kind === Kind.proof && !hasAsked ? { trust: -16, other: 12 } : null;
-    case situation.BIG_BITE: {
-      // Only a price card brings new terms. Anything else is about the ones on the table.
-      const agreed = offersPrice ? term : state.term;
+    case situation.BIG_BITE:
       return wantsSomething && agreed === Payment.yearNow ? { trust: -10, other: 18 } : null;
+    case situation.PAID_FIRST:
+      return wantsSomething && agreed === Payment.startSmall ? { mine: 10 } : null;
+    case situation.NOD_ALONG: {
+      const heard = state.log.at(-1);
+      const sheAskedForMore = heard?.kind === Kind.price || heard?.kind === Kind.sign;
+      return sheAskedForMore && reaction === Reply.listen ? { mine: 8 } : null;
     }
     case situation.BAD_NEWS: {
       if (hasShown(Kind.proof)) {

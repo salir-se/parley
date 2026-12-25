@@ -47,7 +47,7 @@ const SPREAD: Look[] = [
   { lang: 2, size: 'small' },
 ];
 /** The stories told in the owner's own words. */
-const NEW_STORIES = [54, 55, 56, 57, 58, 59, 60, 61, 62, 63];
+const NEW_STORIES = Array.from({ length: 30 }, (_, n) => 54 + n);
 /** One story of each of the first situations and all new ones, spread over languages and sizes. */
 const situationMatches = [
   28,

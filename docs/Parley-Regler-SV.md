@@ -33,7 +33,7 @@ Fyra saker behövs: ni har pratat om bevis, det finns ett pris på bordet, prise
 - **Tiden är ute:** be om underskrift medan det finns ett drag kvar att svara på.
 - **Oj!** En gång per spel händer något som ingen hade planerat.
 
-## Arton sorters samtal
+## Tjugo sorters samtal
 
 Varje berättelse har sin egen utmaning, och stjärnorna visar hur svår den är. **Spela nu** börjar lätt och går vidare när du gör affärer.
 
@@ -55,6 +55,8 @@ Varje berättelse har sin egen utmaning, och stjärnorna visar hur svår den är
 - **Visa det här hos oss:** fråga vad testet måste visa och visa det sedan.
 - **För mycket på en gång:** föreslå att ni börjar smått.
 - **Dåliga nyheter först:** visa problemet i dina två första drag.
+- **Vem betalar så länge?** kom överens om betalning nu, inte sen.
+- **Bara en sak till:** svara inte ”Jag hör dig” när hon vill ha mer.
 
 ## Planera innan du pratar
 

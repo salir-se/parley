@@ -5,8 +5,8 @@ import { classicTalks } from './content';
 import type { Localized, Talk, TalkGroup } from './content';
 import { newTalks, toPage } from './new-talks';
 
-/** What the reader can practise. A talk waits until its story is in the game. */
-function practiceFor(scenario: NewScenario): Pick<Talk, 'kind' | 'story'> | null {
+/** What the reader can practise. */
+function practiceFor(scenario: NewScenario): Pick<Talk, 'kind' | 'story'> {
   switch (scenario.fit) {
     case 'story':
       return { story: scenario.story };
@@ -14,21 +14,19 @@ function practiceFor(scenario: NewScenario): Pick<Talk, 'kind' | 'story'> | null
       return { kind: scenario.situation };
     case 'page':
       return {};
-    case 'waiting':
-      return null;
   }
 }
-function toTalk(scenario: NewScenario): Talk[] {
+function toTalk(scenario: NewScenario): Talk {
   const texts = newTalks.find(({ id }) => id === scenario.id);
-  const practice = practiceFor(scenario);
-  return texts && practice
-    ? [{ ...toPage(texts, scenario.slug), ...practice, group: scenario.category }]
-    : [];
+  if (!texts) {
+    throw new Error(`Scenario ${scenario.id} has no texts`);
+  }
+  return { ...toPage(texts, scenario.slug), ...practiceFor(scenario), group: scenario.category };
 }
 
 export const talks: readonly Talk[] = [
   ...classicTalks.map((talk): Talk => ({ ...talk, group: 'classic' })),
-  ...newScenarios.flatMap(toTalk),
+  ...newScenarios.map(toTalk),
 ];
 
 /** The groups in the order of the list, each with a card picture for its pages. */

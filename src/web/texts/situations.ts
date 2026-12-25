@@ -11,7 +11,9 @@ import {
   FRIENDLY,
   LEAVE,
   MIDDLEMAN,
+  NOD_ALONG,
   OVERCHARGED,
+  PAID_FIRST,
   PROMISE,
   PROVE_HERE,
   RIVAL,
@@ -388,6 +390,42 @@ const situations: Readonly<Record<number, Situation>> = {
       en: 'She needs to know first',
       sv: 'Hon behöver veta först',
       ru: 'Сначала расскажите ей',
+    }),
+  },
+  [PAID_FIRST]: {
+    name: d({ en: 'Who pays until then?', sv: 'Vem betalar så länge?', ru: 'А пока платит кто?' }),
+    mood: d({
+      en: 'Maya would rather pay later.',
+      sv: 'Maya vill helst betala senare.',
+      ru: 'Майя предпочла бы заплатить потом.',
+    }),
+    tip: d({
+      en: 'Don’t carry her costs. Agree on payment now.',
+      sv: 'Ligg inte ute med pengar åt henne. Kom överens om betalning nu.',
+      ru: 'Не платите за неё. Договоритесь об оплате сразу.',
+    }),
+    twist: d({
+      en: 'You’re paying for her',
+      sv: 'Nu betalar du åt henne',
+      ru: 'Вы платите за неё',
+    }),
+  },
+  [NOD_ALONG]: {
+    name: d({ en: 'Just one more thing', sv: 'Bara en sak till', ru: 'Ещё кое-что' }),
+    mood: d({
+      en: 'Maya keeps asking for a little more.',
+      sv: 'Maya ber hela tiden om lite till.',
+      ru: 'Майя всё время просит ещё немного.',
+    }),
+    tip: d({
+      en: 'When she asks for more, “I hear you” sounds like a yes. Push back or play it safe.',
+      sv: 'När hon vill ha mer låter ”Jag hör dig” som ett ja. Säg emot eller ta det lugnt.',
+      ru: 'Когда она просит больше, «Понимаю» звучит как «да». Возразите или ответьте осторожно.',
+    }),
+    twist: d({
+      en: 'That sounded like a yes',
+      sv: 'Det lät som ett ja',
+      ru: 'Это прозвучало как «да»',
     }),
   },
 };

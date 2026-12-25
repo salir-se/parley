@@ -48,9 +48,9 @@ export const pageText = {
     'Карты Parley веером на тёмном столе и слова «Заключите сделку»',
   ],
   learnTitle: [
-    'What to say in 44 tricky sales talks',
-    'Vad du säger i 44 kluriga säljsamtal',
-    'Что говорить в 44 непростых разговорах с клиентом',
+    'What to say in 64 tricky sales talks',
+    'Vad du säger i 64 kluriga säljsamtal',
+    'Что говорить в 64 непростых разговорах с клиентом',
   ],
   learnIntro: [
     'Short answers for real moments: the customer wants a discount, goes quiet or has a cheaper offer. Read one in a minute, then play most of them as a card game.',
@@ -71,7 +71,7 @@ export const pageText = {
   avoid: ['Don’t say this', 'Säg inte så här', 'Так не надо'],
   why: ['Why it works', 'Därför funkar det', 'Почему это работает'],
   more: ['More tricky talks', 'Fler kluriga samtal', 'Другие непростые разговоры'],
-  all: ['All 44 talks', 'Alla 44 samtal', 'Все 44 разговора'],
+  all: ['All 64 talks', 'Alla 64 samtal', 'Все 64 разговора'],
   home: ['Home', 'Start', 'Главная'],
 } as const satisfies Record<string, Localized>;
 

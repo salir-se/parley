@@ -21,3 +21,7 @@ export const PROVE_HERE = 15;
 export const BIG_BITE = 16;
 /** Bad news gets worse the longer Alex waits. */
 export const BAD_NEWS = 17;
+/** Starting small leaves Alex with the bill. */
+export const PAID_FIRST = 18;
+/** "I hear you" sounds like a yes when Maya names a price or asks to sign. */
+export const NOD_ALONG = 19;

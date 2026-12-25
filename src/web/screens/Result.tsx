@@ -112,6 +112,9 @@ function BigMoments({ match }: { match: MatchView }): ReactElement {
   );
 }
 
+/** Some names are questions, and those need no full stop. */
+const asSentence = (words: string): string => (words.endsWith('?') ? words : `${words}.`);
+
 /** How the match on screen ended. */
 export function Result({ state }: { state: AppState }): ReactElement {
   const { t } = useT();
@@ -147,7 +150,7 @@ export function Result({ state }: { state: AppState }): ReactElement {
       )}
       {match.story && !match.challenge && (
         <p className="lesson">
-          <b>{t(situation.name)}.</b> {t(lessonOf(match.c))}
+          <b>{asSentence(t(situation.name))}</b> {t(lessonOf(match.c))}
         </p>
       )}
       {isWin && isOwnMatch && <p className="progress">{progressText(t)}</p>}

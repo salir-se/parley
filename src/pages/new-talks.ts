@@ -1,6 +1,6 @@
 // Texts of the fifty scenarios in src/engine/new-scenarios.ts, for the "what to say" pages.
 // The English is the owner's. Translate by meaning, and keep facts and numbers the same.
-import type { NewRule, ScenarioId } from '../engine/new-scenarios';
+import type { ScenarioId } from '../engine/new-scenarios';
 import type { Localized, Talk } from './content';
 
 export interface NewTalk {
@@ -19,13 +19,6 @@ export interface NewTalk {
   why: Localized;
   /** What a good ending looks like. */
   answer: Localized;
-  /** Only for scenarios that wait for their story. src/web/texts/own-stories.ts has the others. */
-  game?: {
-    /** On the card, before the player makes the mistake. */
-    warning: Localized;
-    /** After the talk. */
-    lesson: Localized;
-  };
 }
 
 function quoted([en, sv, ru]: Localized): Localized {
@@ -51,26 +44,6 @@ export function toPage(talk: NewTalk, slug: string): Omit<Talk, 'group'> {
     why: talk.why,
   };
 }
-
-/** What the player sees about each new rule before the talk starts. */
-export const newRuleTexts: Record<NewRule, { name: Localized; hint: Localized }> = {
-  getPaidFirst: {
-    name: ['Who pays until then?', 'Vem betalar så länge?', 'А пока платит кто?'],
-    hint: [
-      'Don’t carry her costs. Agree on payment now.',
-      'Ligg inte ute med pengar åt henne. Kom överens om betalning nu.',
-      'Не платите за неё. Договоритесь об оплате сразу.',
-    ],
-  },
-  dontNodAlong: {
-    name: ['Just one more thing', 'Bara en sak till', 'Ещё кое-что'],
-    hint: [
-      'When she asks for more, “I hear you” sounds like a yes. Push back or play it safe.',
-      'När hon vill ha mer låter ”Jag hör dig” som ett ja. Säg emot eller ta det lugnt.',
-      'Когда она просит больше, «Понимаю» звучит как «да». Возразите или ответьте осторожно.',
-    ],
-  },
-};
 
 export const newTalks: readonly NewTalk[] = [
   {
@@ -219,18 +192,6 @@ export const newTalks: readonly NewTalk[] = [
       'Kom överens om att gå igenom ett exempel, eller sälj ritningen som ett eget jobb.',
       'Договоритесь посмотреть пример вместе или продайте проект как отдельную работу.',
     ],
-    game: {
-      warning: [
-        'You’re about to work for free',
-        'Nu är du på väg att jobba gratis',
-        'Сейчас вы поработаете бесплатно',
-      ],
-      lesson: [
-        'A sample shows what you can do. The finished plan is the thing you sell.',
-        'Ett exempel visar vad du kan. Den färdiga ritningen är det du säljer.',
-        'Пример показывает, что вы умеете. А готовый проект — это то, что вы продаёте.',
-      ],
-    },
   },
   {
     id: 'P04',
@@ -427,18 +388,6 @@ export const newTalks: readonly NewTalk[] = [
       'Kom överens om hur många bokningar ni siktar på och hur mycket köket klarar, tid för tid.',
       'Договоритесь, сколько броней нужно и сколько потянет кухня в каждый час.',
     ],
-    game: {
-      warning: [
-        'You’ve only heard one of them',
-        'Du har bara hört den ena',
-        'Вы выслушали только одного',
-      ],
-      lesson: [
-        'Two people, two questions. When you know what worries each of them, one plan can often fit both.',
-        'Två personer, två frågor. När du vet vad som oroar var och en kan en plan ofta passa båda.',
-        'Два человека — два вопроса. Когда знаешь, что волнует каждого, один план часто подходит обоим.',
-      ],
-    },
   },
   {
     id: 'P08',
@@ -684,14 +633,6 @@ export const newTalks: readonly NewTalk[] = [
       'Håll isär beställningen som redan är testad och ett vintertest där det är tydligt vad som är godkänt.',
       'Отделите то, что уже проверено, от зимней проверки и заранее решите, что в ней считать успехом.',
     ],
-    game: {
-      warning: ['Which vans is this for?', 'Vilka bilar gäller det?', 'Для каких это фургонов?'],
-      lesson: [
-        'Ask what the new test is for and what counts as a pass. Maybe only two vans need it.',
-        'Fråga vad det nya testet är till för och vad som är godkänt. Det kanske bara gäller två bilar.',
-        'Спросите, зачем нужна новая проверка и что считать успехом. Может, она нужна только двум фургонам.',
-      ],
-    },
   },
   {
     id: 'P13',
@@ -741,14 +682,6 @@ export const newTalks: readonly NewTalk[] = [
       'Kom överens om vilka beställningar ni jämför, hur ni tar tid och vad som räcker, innan ni testar.',
       'До проверки договоритесь, какие заказы сравнивать, как засекать время и какая разница вас устроит.',
     ],
-    game: {
-      warning: ['Faster than what?', 'Snabbare än vad?', 'Быстрее, чем что?'],
-      lesson: [
-        'Agree on what you’ll compare before you start the clock. Then the result belongs to both of you.',
-        'Kom överens om vad ni jämför innan ni börjar ta tid. Då litar båda på resultatet.',
-        'Договоритесь, что сравниваете, и только потом засекайте время. Тогда результату поверят оба.',
-      ],
-    },
   },
   {
     id: 'P14',
@@ -798,18 +731,6 @@ export const newTalks: readonly NewTalk[] = [
       'Låt en nyanställd göra en vanlig uppgift och skriv upp var det behövdes hjälp.',
       'Дайте новичку обычную задачу и запишите, где ему понадобилась помощь.',
     ],
-    game: {
-      warning: [
-        'Your star makes it look easy',
-        'Din stjärna får det att se lätt ut',
-        'У вашей звезды всё легко',
-      ],
-      lesson: [
-        'Ask who will find it hardest, and let that person try. That’s the test people believe.',
-        'Fråga vem som får det svårast och låt den personen prova. Det är ett sådant test man tror på.',
-        'Спросите, кому будет труднее всего, и дайте попробовать этому человеку. Такой проверке верят.',
-      ],
-    },
   },
   {
     id: 'P15',
@@ -1006,18 +927,6 @@ export const newTalks: readonly NewTalk[] = [
       'Jämför tre val: blanda gammalt och nytt, byta allt eller behålla allt.',
       'Сравните три варианта: добавить одно к другому, заменить всё или оставить всё как есть.',
     ],
-    game: {
-      warning: [
-        'That throws out what still works',
-        'Då kastar ni det som fungerar',
-        'Так вы выбросите то, что работает',
-      ],
-      lesson: [
-        'Keep what works and add one piece. A small step is easier to say yes to.',
-        'Behåll det som fungerar och lägg till en sak. Ett litet steg är lättare att säga ja till.',
-        'Оставьте то, что работает, и добавьте что-то одно. На маленький шаг легче согласиться.',
-      ],
-    },
   },
   {
     id: 'P19',
@@ -1165,14 +1074,6 @@ export const newTalks: readonly NewTalk[] = [
       'Kom överens skriftligt om ett byte eller ett pris för det extra innan ni skriver på.',
       'До подписи запишите, что на что меняете или сколько стоит добавка.',
     ],
-    game: {
-      warning: ['That sounded like a yes', 'Det lät som ett ja', 'Это прозвучало как «да»'],
-      lesson: [
-        'One more thing is still work. Swap it for something, or put a price on it.',
-        'En sak till är också jobb. Byt den mot något eller sätt ett pris på den.',
-        'Ещё одна мелочь — тоже работа. Обменяйте её на что-то или назовите цену.',
-      ],
-    },
   },
   {
     id: 'P22',
@@ -1222,18 +1123,6 @@ export const newTalks: readonly NewTalk[] = [
       'Skriv ner vem som godkänner, hur många rundor som ingår och vad som gäller för fler.',
       'Запишите, кто утверждает, сколько кругов правок входит в цену и что делать, если нужны ещё.',
     ],
-    game: {
-      warning: [
-        'You just promised endless changes',
-        'Nu lovade du att ändra för evigt',
-        'Вы пообещали править вечно',
-      ],
-      lesson: [
-        'Before you say yes, agree who decides and how many rounds are included.',
-        'Bestäm vem som säger ja och hur många rundor som ingår innan du går med på något.',
-        'Прежде чем соглашаться, решите, за кем последнее слово и сколько кругов правок входит в цену.',
-      ],
-    },
   },
   {
     id: 'P23',
@@ -1283,18 +1172,6 @@ export const newTalks: readonly NewTalk[] = [
       'Bestäm vem som lastar av, monterar och tar hand om kartongerna, och vad det kostar och när det sker.',
       'Решите, кто разгружает, собирает и увозит коробки, когда и за сколько.',
     ],
-    game: {
-      warning: [
-        'She still doesn’t know what’s missing',
-        'Hon vet fortfarande inte vad som saknas',
-        'Она ещё не знает, чего не хватает',
-      ],
-      lesson: [
-        'Say what you forgot while there’s still time to fix it. Later it costs much more.',
-        'Säg vad du glömde medan det går att rätta till. Senare kostar det mycket mer.',
-        'Скажите, что вы упустили, пока это ещё можно исправить. Потом выйдет намного дороже.',
-      ],
-    },
   },
   {
     id: 'P24',
@@ -1344,18 +1221,6 @@ export const newTalks: readonly NewTalk[] = [
       'Testa en svensk faktura i dag, eller skriv att köpet bara gäller om funktionen verkligen fungerar.',
       'Проверьте счёт на шведском сегодня или запишите, что покупка состоится, только когда перевод заработает.',
     ],
-    game: {
-      warning: [
-        'Did you just promise June?',
-        'Lovade du juni nu?',
-        'Вы только что пообещали июнь?',
-      ],
-      lesson: [
-        'Don’t promise what isn’t built. Find the small part they need and test that.',
-        'Lova inte det som inte finns än. Hitta den lilla del de behöver och testa den.',
-        'Не обещайте того, чего ещё нет. Найдите маленькую часть, которая правда нужна, и проверьте её.',
-      ],
-    },
   },
   {
     id: 'P25',
@@ -1405,18 +1270,6 @@ export const newTalks: readonly NewTalk[] = [
       'Kom överens om en kontroll, och om att jobbet pausas för ett ja om ni hittar dolda skador.',
       'Договоритесь о проверке и о том, что при скрытых повреждениях работа встаёт, пока клиент не скажет «да».',
     ],
-    game: {
-      warning: [
-        'Nobody has looked behind the wall',
-        'Ingen har tittat bakom väggen',
-        'За стену ещё никто не заглядывал',
-      ],
-      lesson: [
-        'Sell a small look first. Then price the big job when you know what’s there.',
-        'Sälj en liten kontroll först. Sätt pris på det stora jobbet när du vet vad som finns där.',
-        'Сначала продайте небольшую проверку. А большую работу оцените, когда узнаете, что внутри.',
-      ],
-    },
   },
   {
     id: 'P26',
@@ -1466,18 +1319,6 @@ export const newTalks: readonly NewTalk[] = [
       'Bestäm vem som köper materialet och när arbetet ska betalas.',
       'Решите, кто покупает материалы и когда вам заплатят за работу.',
     ],
-    game: {
-      warning: [
-        'You’re paying for their timber',
-        'Nu betalar du deras virke',
-        'Вы платите за их дерево',
-      ],
-      lesson: [
-        'Don’t be your customer’s bank. Get the big costs paid first.',
-        'Var inte kundens bank. Se till att de stora kostnaderna betalas först.',
-        'Не будьте банком для клиента. Пусть сначала оплатят самые большие расходы.',
-      ],
-    },
   },
   {
     id: 'P27',
@@ -1527,18 +1368,6 @@ export const newTalks: readonly NewTalk[] = [
       'Bestäm vad som räknas som ett godkänt jobb, och hur en bonus tjänas in och kontrolleras.',
       'Решите, какая съёмка считается принятой, за что платят бонус и как это проверить.',
     ],
-    game: {
-      warning: [
-        'You’ve worked, but who pays?',
-        'Du har jobbat, men vem betalar?',
-        'Вы поработали, а кто заплатит?',
-      ],
-      lesson: [
-        'Get paid for what you control. Keep the rest as a bonus.',
-        'Ta betalt för det du själv styr över. Resten kan bli en bonus.',
-        'Берите деньги за то, что зависит от вас. Остальное пусть будет бонусом.',
-      ],
-    },
   },
   {
     id: 'P28',
@@ -1588,18 +1417,6 @@ export const newTalks: readonly NewTalk[] = [
       'Bestäm ett säkert antal, en sista tid att ändra och hur många extra måltider du faktiskt klarar.',
       'Назначьте точное число, последний срок для изменений и сколько лишних обедов вы правда потянете.',
     ],
-    game: {
-      warning: [
-        'Who pays for the empty plates?',
-        'Vem betalar de tomma tallrikarna?',
-        'Кто заплатит за пустые тарелки?',
-      ],
-      lesson: [
-        'Get the sure part paid first. Then plan something simpler for the maybes.',
-        'Se till att det säkra betalas först. Planera sedan något enklare för dem som kanske kommer.',
-        'Пусть сначала оплатят то, что точно. А для тех, кто «может быть», придумайте вариант попроще.',
-      ],
-    },
   },
   {
     id: 'P29',
@@ -1649,18 +1466,6 @@ export const newTalks: readonly NewTalk[] = [
       'Välj mellan att de betalar för att du håller dagarna eller att de får svara först fram till ett visst datum.',
       'Выберите: клиент платит за бронь или до назначенного дня отвечает первым.',
     ],
-    game: {
-      warning: [
-        'You’re keeping those days for free',
-        'Du håller dagarna gratis',
-        'Вы держите эти дни бесплатно',
-      ],
-      lesson: [
-        'Your time costs money, even when nothing happens. Ask for a fee, or set a date to let go.',
-        'Din tid kostar även när inget händer. Ta en avgift eller bestäm ett datum då du släpper dagarna.',
-        'Ваше время стоит денег, даже если ничего не происходит. Попросите плату или назначьте день, когда отпустите даты.',
-      ],
-    },
   },
   {
     id: 'P30',
@@ -1759,18 +1564,6 @@ export const newTalks: readonly NewTalk[] = [
       'Bestäm vilken produkt det gäller, var, hur länge och hur mycket de minst ska köpa.',
       'Решите, какой это товар, где, на какой срок и сколько клиент точно купит.',
     ],
-    game: {
-      warning: [
-        'Did you just give away the whole town?',
-        'Gav du bort hela stan nu?',
-        'Вы отдали целый город?',
-      ],
-      lesson: [
-        'Ask what she’s really afraid of. Then promise only that, and only for a while.',
-        'Fråga vad hon egentligen är rädd för. Lova bara det, och bara en tid.',
-        'Спросите, чего она на самом деле боится. Обещайте только это и только на время.',
-      ],
-    },
   },
   {
     id: 'P32',
@@ -1820,18 +1613,6 @@ export const newTalks: readonly NewTalk[] = [
       'Bestäm vad som får jämföras och hur ni går igenom det, utan att berätta om andra kunders avtal.',
       'Решите, что с чем сравнивать и как это проверять, не раскрывая чужих договоров.',
     ],
-    game: {
-      warning: [
-        'That’s a promise about every future deal',
-        'Då lovar du något om alla kommande affärer',
-        'Это обещание про все будущие сделки',
-      ],
-      lesson: [
-        'Don’t promise the lowest price forever. Offer to compare orders that are really alike.',
-        'Lova inte lägsta pris för alltid. Föreslå att ni jämför beställningar som verkligen är lika.',
-        'Не обещайте самую низкую цену навсегда. Предложите сравнивать только похожие заказы.',
-      ],
-    },
   },
   {
     id: 'P33',
@@ -1979,18 +1760,6 @@ export const newTalks: readonly NewTalk[] = [
       'Skriv ner vem som leder projektet, när hon granskar och vem som hoppar in om hon inte kan. Lova bara det ni klarar.',
       'Запишите, кто ведёт проект, что и когда она проверяет и кто её заменит. Обещайте только то, что сможете выполнить.',
     ],
-    game: {
-      warning: [
-        'Can she really be at every meeting?',
-        'Kan hon verkligen vara med på varje möte?',
-        'Она правда сможет быть на каждой встрече?',
-      ],
-      lesson: [
-        'Promise the moments that matter, not every minute. Then keep the promise.',
-        'Lova de viktiga stunderna, inte varje minut. Och håll det du lovar.',
-        'Обещайте главные моменты, а не каждую минуту. И сдержите слово.',
-      ],
-    },
   },
   {
     id: 'P36',
@@ -2481,18 +2250,6 @@ export const newTalks: readonly NewTalk[] = [
       'Kom överens om ett test som liknar verkligheten, vad som är godkänt och vad ni gör om det går fel.',
       'Договоритесь о проверке, похожей на жизнь, что считать успехом и что делать, если снова не выйдет.',
     ],
-    game: {
-      warning: [
-        'It passed that test last time too',
-        'Det testet klarade den förra gången också',
-        'Эту проверку она и раньше проходила',
-      ],
-      lesson: [
-        'Ask when it breaks, and test exactly that moment. The same old test proves nothing.',
-        'Fråga när det går sönder och testa just det läget. Samma gamla test bevisar ingenting.',
-        'Спросите, когда всё ломается, и проверьте именно этот момент. Старая проверка ничего не докажет.',
-      ],
-    },
   },
   {
     id: 'P46',
@@ -2738,17 +2495,5 @@ export const newTalks: readonly NewTalk[] = [
       'Bestäm hur mycket, till vilket pris, till vilket datum och vad som händer om det tar längre tid.',
       'Договоритесь о количестве, цене, последнем дне и о том, что делать, если всё затянется.',
     ],
-    game: {
-      warning: [
-        'She needs three weeks, not a year',
-        'Hon behöver tre veckor, inte ett år',
-        'Ей нужны три недели, а не год',
-      ],
-      lesson: [
-        'Help with the three weeks and set an end date. Don’t use her bad luck to sell a year.',
-        'Hjälp till i tre veckor och bestäm ett slutdatum. Utnyttja inte hennes otur för att sälja ett helt år.',
-        'Помогите на три недели и назначьте последний день. Не пользуйтесь её бедой, чтобы продать целый год.',
-      ],
-    },
   },
 ];

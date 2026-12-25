@@ -3,29 +3,15 @@
 import { EASY, HARD, MEDIUM } from './codes';
 import {
   AGAIN,
-  BAD_NEWS,
   BARGAIN,
-  BIG_BITE,
-  DIG_DEEPER,
   MIDDLEMAN,
   OVERCHARGED,
-  PROVE_HERE,
   RIVAL,
   RUSHED,
   STRETCHED,
   WORRIED,
 } from './situations';
 import type { Level } from './types';
-
-/** Game rules that are still to be built. Each one becomes a new situation. */
-export const NEW_RULES = [
-  /** Starting small leaves Alex with the bill. */
-  'getPaidFirst',
-  /** "I hear you" sounds like a yes when Maya names a price or asks to sign. */
-  'dontNodAlong',
-] as const;
-
-export type NewRule = (typeof NEW_RULES)[number];
 
 export type Category =
   | 'openDeal'
@@ -41,16 +27,9 @@ export type Category =
 
 export type ScenarioId = `P${number}`;
 
-/**
- * Where a scenario belongs: a story in the game, a talk still waiting for its story, a page to
- * read, or a page about a situation the game already has.
- */
+/** Where a scenario is used: a story, a page to read, or a page about an earlier situation. */
 export type Fit =
-  | { fit: 'story'; story: number }
-  | { fit: 'waiting'; rule: NewRule }
-  | { fit: 'waiting'; situation: number }
-  | { fit: 'page' }
-  | { fit: 'overlap'; situation: number };
+  { fit: 'story'; story: number } | { fit: 'page' } | { fit: 'overlap'; situation: number };
 
 export type NewScenario = Fit & {
   id: ScenarioId;
@@ -81,8 +60,8 @@ export const newScenarios: readonly NewScenario[] = [
     slug: 'a-free-blueprint',
     category: 'openDeal',
     level: EASY,
-    fit: 'waiting',
-    rule: 'dontNodAlong',
+    fit: 'story',
+    story: 64,
   },
   {
     id: 'P04',
@@ -106,8 +85,8 @@ export const newScenarios: readonly NewScenario[] = [
     slug: 'two-bosses-one-order',
     category: 'decisionMakers',
     level: HARD,
-    fit: 'waiting',
-    situation: DIG_DEEPER,
+    fit: 'story',
+    story: 77,
   },
   {
     id: 'P08',
@@ -139,24 +118,24 @@ export const newScenarios: readonly NewScenario[] = [
     slug: 'the-moving-finish-line',
     category: 'proof',
     level: HARD,
-    fit: 'waiting',
-    situation: PROVE_HERE,
+    fit: 'story',
+    story: 78,
   },
   {
     id: 'P13',
     slug: 'the-missing-baseline',
     category: 'proof',
     level: HARD,
-    fit: 'waiting',
-    situation: PROVE_HERE,
+    fit: 'story',
+    story: 79,
   },
   {
     id: 'P14',
     slug: 'the-star-operator',
     category: 'proof',
     level: HARD,
-    fit: 'waiting',
-    situation: PROVE_HERE,
+    fit: 'story',
+    story: 80,
   },
   {
     id: 'P15',
@@ -187,8 +166,8 @@ export const newScenarios: readonly NewScenario[] = [
     slug: 'the-sunk-investment',
     category: 'value',
     level: MEDIUM,
-    fit: 'waiting',
-    situation: BIG_BITE,
+    fit: 'story',
+    story: 75,
   },
   {
     id: 'P19',
@@ -211,72 +190,72 @@ export const newScenarios: readonly NewScenario[] = [
     slug: 'one-tiny-extra',
     category: 'scope',
     level: EASY,
-    fit: 'waiting',
-    rule: 'dontNodAlong',
+    fit: 'story',
+    story: 65,
   },
   {
     id: 'P22',
     slug: 'what-does-done-mean',
     category: 'scope',
     level: MEDIUM,
-    fit: 'waiting',
-    rule: 'dontNodAlong',
+    fit: 'story',
+    story: 66,
   },
   {
     id: 'P23',
     slug: 'the-missing-handoff',
     category: 'scope',
     level: MEDIUM,
-    fit: 'waiting',
-    situation: BAD_NEWS,
+    fit: 'story',
+    story: 76,
   },
   {
     id: 'P24',
     slug: 'the-unfinished-feature',
     category: 'scope',
     level: HARD,
-    fit: 'waiting',
-    rule: 'dontNodAlong',
+    fit: 'story',
+    story: 67,
   },
   {
     id: 'P25',
     slug: 'the-blank-cheque',
     category: 'scope',
     level: HARD,
-    fit: 'waiting',
-    situation: BIG_BITE,
+    fit: 'story',
+    story: 82,
   },
   {
     id: 'P26',
     slug: 'the-90-day-wait',
     category: 'cost',
     level: MEDIUM,
-    fit: 'waiting',
-    rule: 'getPaidFirst',
+    fit: 'story',
+    story: 71,
   },
   {
     id: 'P27',
     slug: 'paid-only-on-results',
     category: 'cost',
     level: HARD,
-    fit: 'waiting',
-    rule: 'getPaidFirst',
+    fit: 'story',
+    story: 73,
   },
   {
     id: 'P28',
     slug: 'the-uncertain-guest-list',
     category: 'cost',
     level: MEDIUM,
-    fit: 'waiting',
-    rule: 'getPaidFirst',
+    fit: 'story',
+    story: 72,
   },
   {
     id: 'P29',
     slug: 'the-empty-calendar',
     category: 'cost',
     level: HARD,
-    fit: 'waiting',
-    rule: 'getPaidFirst',
+    fit: 'story',
+    story: 74,
   },
   {
     id: 'P30',
@@ -291,16 +270,16 @@ export const newScenarios: readonly NewScenario[] = [
     slug: 'exclusive-in-town',
     category: 'promises',
     level: HARD,
-    fit: 'waiting',
-    rule: 'dontNodAlong',
+    fit: 'story',
+    story: 68,
   },
   {
     id: 'P32',
     slug: 'the-price-promise',
     category: 'promises',
     level: HARD,
-    fit: 'waiting',
-    rule: 'dontNodAlong',
+    fit: 'story',
+    story: 69,
   },
   { id: 'P33', slug: 'who-owns-the-recipe', category: 'promises', level: HARD, fit: 'page' },
   { id: 'P34', slug: 'the-surprise-endorsement', category: 'promises', level: EASY, fit: 'page' },
@@ -309,8 +288,8 @@ export const newScenarios: readonly NewScenario[] = [
     slug: 'the-architect-they-came-for',
     category: 'promises',
     level: HARD,
-    fit: 'waiting',
-    rule: 'dontNodAlong',
+    fit: 'story',
+    story: 70,
   },
   { id: 'P36', slug: 'off-the-record', category: 'ethics', level: MEDIUM, fit: 'page' },
   { id: 'P37', slug: 'the-uncomfortable-reference', category: 'ethics', level: HARD, fit: 'page' },
@@ -354,8 +333,8 @@ export const newScenarios: readonly NewScenario[] = [
     slug: 'the-fix-that-failed',
     category: 'repair',
     level: HARD,
-    fit: 'waiting',
-    situation: PROVE_HERE,
+    fit: 'story',
+    story: 81,
   },
   {
     id: 'P46',
@@ -392,7 +371,7 @@ export const newScenarios: readonly NewScenario[] = [
     slug: 'the-comeback-call',
     category: 'relationship',
     level: HARD,
-    fit: 'waiting',
-    situation: BIG_BITE,
+    fit: 'story',
+    story: 83,
   },
 ];

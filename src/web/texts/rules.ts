@@ -116,9 +116,9 @@ export const ruleSections: readonly RuleSection[] = [
   },
   {
     heading: d({
-      en: 'Eighteen kinds of talks',
-      sv: 'Arton sorters samtal',
-      ru: 'Восемнадцать видов переговоров',
+      en: 'Twenty kinds of talks',
+      sv: 'Tjugo sorters samtal',
+      ru: 'Двадцать видов переговоров',
     }),
     text: d({
       en: 'Every story has its own challenge, and stars show how hard it is. <b>Play now</b> starts easy and moves on as you close deals.',
@@ -215,6 +215,16 @@ export const ruleSections: readonly RuleSection[] = [
         en: '<b>Bad news first:</b> show the problem in your first two turns.',
         sv: '<b>Dåliga nyheter först:</b> visa problemet i dina två första drag.',
         ru: '<b>Сначала плохая новость:</b> покажите проблему в первые два хода.',
+      }),
+      d({
+        en: '<b>Who pays until then?</b> agree on payment now, not later.',
+        sv: '<b>Vem betalar så länge?</b> kom överens om betalning nu, inte sen.',
+        ru: '<b>А пока платит кто?</b> договоритесь об оплате сейчас, а не потом.',
+      }),
+      d({
+        en: '<b>Just one more thing:</b> don’t answer “I hear you” when she asks for more.',
+        sv: '<b>Bara en sak till:</b> svara inte ”Jag hör dig” när hon vill ha mer.',
+        ru: '<b>Ещё кое-что:</b> не отвечайте «Понимаю», когда она просит больше.',
       }),
     ],
   },

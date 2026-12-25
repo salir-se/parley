@@ -1,4 +1,4 @@
-// The 64 stories: levels, possible prices, and the one special rule of each situation.
+// The 84 stories: levels, possible prices, and the one special rule of each situation.
 import assert from 'node:assert/strict';
 import { describe, test } from 'bun:test';
 
@@ -20,7 +20,9 @@ import {
   MIDDLEMAN,
   mission,
   moveDeal,
+  NOD_ALONG,
   OVERCHARGED,
+  PAID_FIRST,
   PROMISE,
   PROVE_HERE,
   randomCase,
@@ -44,14 +46,15 @@ const FEWER_LEVELS = new Map([
   [FRIENDLY, [0, 1]],
   [PROVE_HERE, [0, 2]],
   [BAD_NEWS, [1, 2]],
+  [PAID_FIRST, [1, 2]],
 ]);
-const SITUATIONS = 18;
+const SITUATIONS = 20;
 const LEVELS = [0, 1, 2] as const;
 const PRICE_STEPS = [80, 85, 90, 95, 100];
 /** The first card of the stacks and moves these tests play. */
 const [ASK, BENEFIT, PROOF, PRICE, SIGN, LISTEN] = [0, 10, 20, 30, 40, 60] as const;
 
-test('every situation has its levels, and every level has about as many stories', () => {
+test('every situation has its levels, and every level has plenty of stories', () => {
   assert.equal(stories.length, deals.length);
   for (let situation = 0; situation < SITUATIONS; situation += 1) {
     const levels = stories.filter(([kind]) => kind === situation).map(([, level]) => level);
@@ -62,7 +65,7 @@ test('every situation has its levels, and every level has about as many stories'
     );
   }
   const sizes = LEVELS.map((level) => stories.filter((story) => story[1] === level).length);
-  assert.deepEqual(sizes, [21, 21, 22]);
+  assert.deepEqual(sizes, [23, 26, 35]);
 });
 
 test('a random story is never the one just played', () => {
@@ -207,6 +210,23 @@ describe('each situation has one rule, which goes away when the player does the 
     const agreed = { ...talk, term: START_SMALL };
     assert(!intentEffect(agreed, 0, SIGN, 1, PAY_NOW).twist);
     assert(intentEffect({ ...talk, term: PAY_NOW }, 0, SIGN, 1, START_SMALL).twist);
+  });
+
+  test('PAID_FIRST: only payment now is safe', () => {
+    const [PAY_NOW, START_SMALL] = [0, 1];
+    const talk = talkAfter(PAID_FIRST, [ASK, ASK]);
+    assert(intentEffect(talk, 0, PRICE, 1, START_SMALL).twist);
+    assert(!intentEffect(talk, 0, PRICE, 1, PAY_NOW).twist);
+    assert(intentEffect({ ...talk, term: START_SMALL }, 0, SIGN, 1).twist);
+  });
+
+  test('NOD_ALONG: “I hear you” is only a trap when she asks for something', () => {
+    for (const asksForMore of [PRICE, SIGN]) {
+      const talk = talkAfter(NOD_ALONG, [ASK, asksForMore]);
+      assert(intentEffect(talk, 0, PROOF, 1).twist);
+      assert(!intentEffect(talk, 0, PROOF, 0).twist && !intentEffect(talk, 0, PROOF, 2).twist);
+    }
+    assert(!intentEffect(talkAfter(NOD_ALONG, [ASK, ASK]), 0, PROOF, 1).twist);
   });
 
   test('STRETCHED: don’t push back', () => {

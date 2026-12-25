@@ -232,13 +232,10 @@ function renderTalkIndex(language: Language, css: string): string {
     data: [PUBLISHER, breadcrumbs(language, [[title, learnPath(language)]]), list],
   };
 
-  // A group stays out of the list until one of its talks has a page.
-  const groups = (Object.keys(talkGroups) as TalkGroup[])
-    .filter((group) => talks.some((talk) => talk.group === group))
-    .map(
-      (group) =>
-        `<h2>${escapeHtml(talkGroups[group].name[language])}</h2>${talkList(language, group)}`,
-    );
+  const groups = (Object.keys(talkGroups) as TalkGroup[]).map(
+    (group) =>
+      `<h2>${escapeHtml(talkGroups[group].name[language])}</h2>${talkList(language, group)}`,
+  );
   return renderShell(
     language,
     css,
