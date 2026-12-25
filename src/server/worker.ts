@@ -7,8 +7,15 @@ import { resultsApi } from './results';
 import { roomApi } from './rooms';
 import { siteResponse } from './site';
 
+/** The static files Cloudflare stores with the Worker. */
+export interface Assets {
+  fetch(address: URL): Promise<Response>;
+}
+
 export interface Environment {
   DB: Database;
+  /** Only on Cloudflare. Elsewhere the pages are inside the bundle. */
+  ASSETS?: Assets;
   ENVIRONMENT?: string;
   /** Only on Cloudflare. The standalone server relies on its reverse proxy. */
   API_LIMIT?: { limit(options: { key: string }): Promise<{ success: boolean }> };
@@ -43,7 +50,7 @@ async function route(request: Request, environment: Environment): Promise<Respon
     case '/api/room':
       return roomApi(request, environment.DB);
     default:
-      return siteResponse(request);
+      return siteResponse(request, environment.ASSETS);
   }
 }
 

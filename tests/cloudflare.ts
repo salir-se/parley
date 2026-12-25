@@ -2,6 +2,7 @@
 //   bun run test:cloudflare
 import assert from 'node:assert/strict';
 import { rmSync } from 'node:fs';
+import { brotliDecompressSync } from 'node:zlib';
 
 import { createApi, FOREIGN_ORIGIN } from './support/client';
 import { checkOnlineMatch, startOnlineMatch } from './support/online-match';
@@ -25,7 +26,7 @@ const address = `127.0.0.1:${port}`;
 const origin = 'http://' + address;
 const api = createApi(fetch, origin, origin);
 const target = ['--local', '--env', 'staging', '--persist-to', folder];
-const environment = { ...process.env, CI: '1' };
+const environment = { ...process.env, CI: '1', PARLEY_ORIGIN: origin };
 
 function run(...command: string[]): void {
   const { exitCode, stdout, stderr } = Bun.spawnSync(command, { cwd: ROOT, env: environment });
@@ -98,6 +99,23 @@ async function checkSite(page: Response): Promise<void> {
   }
 }
 
+/** Pages were compressed at build time, and must arrive exactly like that. */
+async function checkPackedPages(): Promise<void> {
+  const headers = { 'accept-encoding': 'br' };
+  const untouched = await fetch(origin + '/en', { headers, decompress: false });
+  assert.equal(untouched.headers.get('content-encoding'), 'br');
+  const sent = Buffer.from(await untouched.arrayBuffer());
+  const html = brotliDecompressSync(sent).toString();
+  assert.ok(html.includes(`<link rel="canonical" href="${origin}/en"`), 'the address is wrong');
+  assert.ok(!html.includes('__ORIGIN__'));
+  assert.ok(sent.length < html.length / 3, `${sent.length} bytes is too much`);
+
+  const tag = untouched.headers.get('etag');
+  assert(tag);
+  const again = await fetch(origin + '/en', { headers: { 'if-none-match': tag } });
+  assert.equal(again.status, 304);
+}
+
 async function checkForeignSite(): Promise<void> {
   const foreign = createApi(fetch, origin, FOREIGN_ORIGIN);
   await foreign.library.refuses(403, { a: 'list', owner: crypto.randomUUID() });
@@ -124,10 +142,13 @@ try {
   run('bunx', WRANGLER, 'd1', 'migrations', 'apply', 'DB', ...target);
   wrangler = startWrangler();
   await checkSite(await waitForPage(wrangler));
+  await checkPackedPages();
   await checkForeignSite();
   await checkOnlineMatch(api, await startOnlineMatch(api));
   await checkRateLimit();
-  console.log('Passed workerd assets, headers, D1 migrations, online room, replay and rate limit.');
+  console.log(
+    'Passed workerd assets, compressed pages, headers, D1 migrations, online room, replay and rate limit.',
+  );
 } finally {
   if (wrangler) {
     await stop(wrangler);

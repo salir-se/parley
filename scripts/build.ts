@@ -1,4 +1,7 @@
 // Builds dist/: the server bundle with every page inside, and the pictures and fonts next to it.
+//
+// With PARLEY_ORIGIN, the address of the finished site, it builds dist/cloudflare/ instead. There
+// the pages are compressed files next to the pictures, and the bundle only knows where they are.
 import { createHash } from 'node:crypto';
 import {
   existsSync,
@@ -10,16 +13,22 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { basename, extname, join } from 'node:path';
+import { promisify } from 'node:util';
+import { brotliCompress, constants } from 'node:zlib';
 
 import { pandacss } from '@pandacss/bun';
 
-import type { SiteFile } from '~/src/server/site-files';
+import type { SiteFile, TextFile } from '~/src/server/site-files';
 import { renderPages } from '~/src/pages/render';
 
 const ROOT = join(import.meta.dir, '..');
 const WEB = join(ROOT, 'src/web');
-const ASSETS = join(ROOT, 'dist/assets');
-const SERVER = join(ROOT, 'dist/server');
+/** Set for Cloudflare only. Elsewhere the address isn't known until the server starts. */
+const ORIGIN = process.env['PARLEY_ORIGIN'] ?? '';
+const OUTPUT = join(ROOT, ORIGIN ? 'dist/cloudflare' : 'dist');
+const ASSETS = join(OUTPUT, 'assets');
+const SERVER = join(OUTPUT, 'server');
+const PACKED = join(ASSETS, 'packed');
 
 const YEAR = 'public, max-age=31536000, immutable';
 const DAY = 'public, max-age=86400';
@@ -141,7 +150,7 @@ async function buildGame(): Promise<{ script: string; styles: string }> {
   return { script: await readOutput(outputs, '.js'), styles: await readOutput(outputs, '.css') };
 }
 
-type Texts = Map<string, SiteFile>;
+type Texts = Map<string, TextFile>;
 
 function readTexts(paths: string[], addVersions: (text: string) => string): Texts {
   const texts: Texts = new Map();
@@ -155,7 +164,7 @@ function readTexts(paths: string[], addVersions: (text: string) => string): Text
   return texts;
 }
 
-function getFile(texts: Texts, name: string): SiteFile {
+function getFile(texts: Texts, name: string): TextFile {
   const file = texts.get(name);
   if (!file) {
     throw new Error('Missing ' + name);
@@ -212,6 +221,41 @@ function inlineEverything(texts: Texts): string {
     );
 }
 
+const brotli = promisify(brotliCompress);
+/** The slowest and best setting. Nobody waits for it here, unlike when a page is requested. */
+async function pack(body: string): Promise<string> {
+  const data = Buffer.from(body);
+  const params = {
+    [constants.BROTLI_PARAM_QUALITY]: constants.BROTLI_MAX_QUALITY,
+    [constants.BROTLI_PARAM_MODE]: constants.BROTLI_MODE_TEXT,
+    [constants.BROTLI_PARAM_SIZE_HINT]: data.length,
+  };
+  const name = `${hash(data, 16)}.br`;
+  const path = join(PACKED, name);
+  // The name says what is inside, so an existing file is always right.
+  if (!existsSync(path)) {
+    writeSafely(path, await brotli(data, { params }));
+  }
+  return name;
+}
+/** Stores every page and script as a compressed file, and returns where each one is. */
+async function packAll(texts: Texts): Promise<Record<string, SiteFile>> {
+  mkdirSync(PACKED, { recursive: true });
+  const packed = await Promise.all(
+    [...texts].map(async ([path, { body, ...info }]) => {
+      const name = await pack(body.replaceAll('__ORIGIN__', ORIGIN));
+      return [path, { ...info, packed: '/packed/' + name }] as const;
+    }),
+  );
+  const current = new Set(packed.map(([, file]) => basename(file.packed)));
+  for (const name of readdirSync(PACKED)) {
+    if (!current.has(name)) {
+      rmSync(join(PACKED, name), { force: true });
+    }
+  }
+  return Object.fromEntries(packed);
+}
+
 /** Bundles the server, with the finished pages in place of the empty site-files.ts. */
 async function buildServer(files: Record<string, SiteFile>): Promise<string> {
   const outputs = await bundle({
@@ -253,4 +297,5 @@ for (const [path, page] of renderPages(inlineEverything(texts), pageCss)) {
 }
 
 mkdirSync(SERVER, { recursive: true });
-writeSafely(join(SERVER, 'index.js'), await buildServer(Object.fromEntries(texts)));
+const files = ORIGIN ? await packAll(texts) : Object.fromEntries(texts);
+writeSafely(join(SERVER, 'index.js'), await buildServer(files));

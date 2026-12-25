@@ -1,6 +1,7 @@
 // Serves the game, the "what to say" pages and the files search engines read.
 import { siteFiles } from './site-files';
-import type { SiteFile } from './site-files';
+import type { PackedFile, SiteFile, TextFile } from './site-files';
+import type { Assets } from './worker';
 
 const LANGUAGES = ['en', 'sv', 'ru'];
 
@@ -13,30 +14,51 @@ function visitorLanguage(request: Request): string {
   return wanted.find((language) => LANGUAGES.includes(language)) ?? 'en';
 }
 
-function sendPage(request: Request, path: string, file: SiteFile, tag: string): Response {
+/** Passes on a page that is already compressed, exactly as it is stored. */
+async function sendPacked(
+  request: Request,
+  { packed }: PackedFile,
+  headers: Headers,
+  assets: Assets | undefined,
+): Promise<Response> {
+  const stored = await assets?.fetch(new URL(packed, request.url));
+  if (!stored?.ok) {
+    throw new Error(`The stored page ${packed} is missing`);
+  }
+  headers.set('Content-Encoding', 'br');
+  // Cloudflare's own option: without it, the Worker would compress the body once more.
+  const alreadyEncoded: ResponseInit & { encodeBody: 'manual' } = { headers, encodeBody: 'manual' };
+  return new Response(stored.body, alreadyEncoded);
+}
+function sendText(request: Request, { body }: TextFile, headers: Headers): Response {
+  const { origin } = new URL(request.url);
+  return new Response(body.replaceAll('__ORIGIN__', origin), { headers });
+}
+
+function headersFor(path: string, { type, tag }: SiteFile): Headers {
   const headers = new Headers({
-    'Content-Type': file.type,
+    'Content-Type': type,
     // Always ask again, but skip the download when nothing changed.
-    'Cache-Control': 'no-cache',
-    ETag: tag,
+    'Cache-Control': tag ? 'no-cache' : 'no-store',
   });
+  if (tag) {
+    headers.set('ETag', tag);
+  }
   if (path === '/') {
     headers.set('Vary', 'Accept-Language');
   }
   if (path.startsWith('/about/')) {
     headers.set('X-Robots-Tag', 'noindex');
   }
-
+  return headers;
+}
+function isUnchanged(request: Request, { tag }: SiteFile): boolean {
   // A proxy may weaken the tag with a W/ prefix, so compare only the quoted part.
-  const quotedTag = tag.replace(/^W\//, '');
-  if (request.headers.get('if-none-match')?.includes(quotedTag)) {
-    return new Response(null, { status: 304, headers });
-  }
-  const { origin } = new URL(request.url);
-  return new Response(file.body.replaceAll('__ORIGIN__', origin), { headers });
+  const quotedTag = tag?.replace(/^W\//, '');
+  return Boolean(quotedTag && request.headers.get('if-none-match')?.includes(quotedTag));
 }
 
-export function siteResponse(request: Request): Response {
+export async function siteResponse(request: Request, assets?: Assets): Promise<Response> {
   const { pathname, search } = new URL(request.url);
 
   // One address per page, so links and search results never split between two.
@@ -52,10 +74,11 @@ export function siteResponse(request: Request): Response {
   if (!file) {
     return new Response('Not found', { status: 404 });
   }
-  if (file.tag) {
-    return sendPage(request, path, file, file.tag);
+  const headers = headersFor(path, file);
+  if (isUnchanged(request, file)) {
+    return new Response(null, { status: 304, headers });
   }
-  return new Response(file.body, {
-    headers: { 'Content-Type': file.type, 'Cache-Control': 'no-store' },
-  });
+  return 'packed' in file
+    ? sendPacked(request, file, headers, assets)
+    : sendText(request, file, headers);
 }

@@ -61,6 +61,7 @@ test staging.
 
 - `/api/*` allows 300 requests a minute per IP address. Staging sends `noindex`.
 - Moving from the chatgpt.site address starts players fresh: their history is tied to browser storage there.
+- Pages are compressed at build time and stored as static files in `dist/cloudflare/`, so the Worker only passes them on. The site's address is written into them, so `scripts/deploy.ts` sets `PARLEY_ORIGIN` before it builds. Running `wrangler deploy` by hand would build for no address, and fail.
 - To undo a release, run `mise -E production exec -- wrangler rollback --env production`. This does not undo migrations.
 
 ## Search, AI assistants and link previews

@@ -13,9 +13,18 @@ const MAX_CHECKS = 30;
 const CHECK_TIMEOUT_MS = 10_000;
 const PAUSE_MS = 10_000;
 
+const environment = process.argv[2] ?? '';
+const host = HOSTS.get(environment);
+if (!host) {
+  throw new Error('Usage: bun scripts/deploy.ts staging|production');
+}
+const origin = 'https://' + host;
+
 function run(...command: string[]): void {
   const { exitCode } = Bun.spawnSync(command, {
     cwd: ROOT,
+    // Wrangler hands this on to the build.
+    env: { ...process.env, PARLEY_ORIGIN: origin },
     stdio: ['inherit', 'inherit', 'inherit'],
   });
   if (exitCode !== 0) {
@@ -53,11 +62,6 @@ async function waitUntilHealthy(origin: string): Promise<void> {
   }
 }
 
-const environment = process.argv[2] ?? '';
-const host = HOSTS.get(environment);
-if (!host) {
-  throw new Error('Usage: bun scripts/deploy.ts staging|production');
-}
 const missingDatabase = `REPLACE_WITH_${environment.toUpperCase()}_D1_ID`;
 if (readFileSync(join(ROOT, 'wrangler.toml'), 'utf8').includes(missingDatabase)) {
   throw new Error(`Set the ${environment} database_id in wrangler.toml first.`);
@@ -69,6 +73,5 @@ const target = ['--env', environment];
 run('bunx', WRANGLER, 'd1', 'migrations', 'apply', 'DB', '--remote', ...target);
 run('bunx', WRANGLER, 'deploy', ...target);
 
-const origin = 'https://' + host;
 await waitUntilHealthy(origin);
 console.log('Live and reading D1: ' + origin);
