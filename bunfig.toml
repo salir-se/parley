@@ -5,7 +5,7 @@ bun = true # Package tools such as Wrangler run on Bun too, so Node.js isn't nee
 [fmt]
 printWidth = 100
 singleQuote = true
-ignorePatterns = ["*.md", "*.yml", "*.yaml", "*.toml", "promo/", ".agents/", ".claude/workflows/", "src/styled-system/"]
+ignorePatterns = ["*.md", "*.yml", "*.yaml", "*.toml", "promo/", ".agents/", ".claude/workflows/", "src/styled-system/", "src/web/analytics/events.ts"]
 
 [lint]
 typeAware = true

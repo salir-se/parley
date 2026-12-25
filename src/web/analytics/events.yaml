@@ -1,0 +1,41 @@
+# Everything Parley counts. After a change, run `bun run events` to update events.ts.
+# If an event says something new about players, change the privacy page too.
+# Never add names, nicknames, IDs, room codes or keys.
+
+x-match: &match
+  mode: "'one_screen' | 'online' | 'computer' | 'watch_ai' | 'puzzle' | 'practice'"
+  side: "'seller' | 'buyer' | 'both'" # The player's side. Both when both are played on one screen.
+  story: number
+  situation: string
+  level: "'easy' | 'medium' | 'hard'"
+  rounds: number
+
+events:
+  match_started:
+    description: A new match is on the table. Resumed matches are not counted again.
+    params: *match
+
+  match_finished:
+    description: A match ended, with or without a deal
+    params:
+      <<: *match
+      result: "'signed' | 'walked_away' | 'lost_trust' | 'too_risky' | 'out_of_time'"
+      turns: number
+      points: number
+      used_planner: boolean
+
+  planner_opened:
+    description: The player opened What if?
+    params:
+      <<: *match
+      turn: number
+
+  help_opened:
+    description: The player opened the guide, the planner's help or the list of all cards
+    params:
+      topic: string
+
+  score_shared:
+    description: The player put a result on the leaderboard
+    params:
+      with_replay: boolean

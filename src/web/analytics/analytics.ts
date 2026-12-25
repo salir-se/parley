@@ -3,7 +3,8 @@
 import { createAnalytics } from '@alyt/core';
 import type { AnalyticsPlugin } from '@alyt/core';
 
-import type { GameEvents, PageFacts } from './events';
+import type { Language } from '#i18n';
+import type { AnalyticsEventMap, AnalyticsEventName } from './events';
 
 const alyt = createAnalytics();
 /** Calls made before the service has loaded. null means that nothing is counted. */
@@ -18,10 +19,13 @@ function send(call: () => void): void {
   }
 }
 
-export function track<Name extends keyof GameEvents>(name: Name, facts: GameEvents[Name]): void {
+export function track<Name extends AnalyticsEventName>(
+  name: Name,
+  facts: AnalyticsEventMap[Name],
+): void {
   send(() => alyt.track(name, { ...facts }));
 }
-export function countPage(name: string, facts: PageFacts): void {
+export function countPage(name: string, facts: { language: Language }): void {
   send(() => alyt.page(name, { ...facts }));
 }
 

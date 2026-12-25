@@ -1,6 +1,7 @@
 {
   "type": "module",
   "scripts": {
+    "events": "bun scripts/events.ts",
     "prepare": "panda codegen",
     "dev": "bun scripts/dev.ts",
     "test": "bun scripts/build.ts && bun test --parallel=4 --timeout=120000 ./tests/",
@@ -22,6 +23,7 @@
   },
   "packageManager": "bun@1.5.0",
   "devDependencies": {
+    "@alyt/codegen": "0.1.6",
     "@pandacss/bun": "2.8.0",
     "@pandacss/dev": "2.8.0",
     "@pandacss/preset-base": "2.8.0",

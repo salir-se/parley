@@ -1,8 +1,10 @@
 // What we count, and above all what we don't.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { beforeEach, describe, test } from 'bun:test';
 
 import './support/browser';
+import { EVENTS_FILE, eventTypes } from '~/scripts/events';
 import { stories } from '#engine';
 import { SELLER } from '#engine/codes';
 import { SITUATION_NAMES } from '@/analytics/watch-game.config';
@@ -100,6 +102,10 @@ describe('a match', () => {
       assert.ok(SITUATION_NAMES[situation], String(situation));
     }
   });
+});
+
+test('the types of the events match events.yaml', () => {
+  assert.equal(readFileSync(EVENTS_FILE, 'utf8'), eventTypes(), 'run: bun run events');
 });
 
 describe('privacy', () => {

@@ -6,8 +6,10 @@ import { app } from '@/game/app';
 import { hasOwnSeat, Mode } from '@/game/modes';
 import type { AppState, Game } from '@/game/types';
 import { track } from './analytics';
-import type { GameEvents, MatchFacts } from './events';
+import type { AnalyticsEventMap } from './events';
 import { SITUATION_NAMES } from './watch-game.config';
+
+type MatchFacts = AnalyticsEventMap['match_started'];
 
 const modeNames = {
   [Mode.sharedScreen]: 'one_screen',
@@ -50,7 +52,7 @@ function factsOf(game: Game): MatchFacts {
   };
 }
 
-function resultOf({ over }: MatchView): GameEvents['match_finished']['result'] | null {
+function resultOf({ over }: MatchView): AnalyticsEventMap['match_finished']['result'] | null {
   return over === '' ? null : resultNames[over];
 }
 

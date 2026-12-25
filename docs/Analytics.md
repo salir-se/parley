@@ -4,7 +4,8 @@ Parley counts how the game is played with [PostHog](https://posthog.com), throug
 
 | File in `src/web/analytics/` | Job |
 | --- | --- |
-| `events.ts` | The list of events and what each one says |
+| `events.yaml` | The list of events and what each one says |
+| `events.ts` | Their types, written by `bun run events`. Never edit it by hand |
 | `watch-game.ts` | Turns changes of the game into events |
 | `analytics.ts` | `track()`, through Alyt. Keeps events until the service has loaded |
 | `provider.ts` | The only file that knows PostHog. Replace it to use another service |
@@ -13,7 +14,7 @@ Parley counts how the game is played with [PostHog](https://posthog.com), throug
 ## Rules
 
 - No cookies, browser storage or identified people. Never send a name, nickname, Parley ID, room code or key: the Parley ID opens a player's saved games.
-- Nothing is captured automatically. An event has to be in `events.ts`. If it says something new about players, change `src/pages/privacy.ts` too.
+- Nothing is captured automatically. An event has to be in `events.yaml`. If it says something new about players, change `src/pages/privacy.ts` too.
 - Players with "Do Not Track", Global Privacy Control or the box on the privacy page are not counted.
 - `analytics.js` is a file of its own that loads a few seconds after the game, so it never delays the start.
 
