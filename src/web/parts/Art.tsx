@@ -9,7 +9,7 @@ import { PERSON } from './Art.config';
 interface StackArtProps {
   side: Side;
   stack: number;
-  className?: string;
+  className?: string | undefined;
 }
 /** A picture from the sheet of one side: one of its stacks. */
 export function StackArt({ side, stack, className }: StackArtProps): ReactElement {
@@ -18,7 +18,7 @@ export function StackArt({ side, stack, className }: StackArtProps): ReactElemen
 }
 interface PersonArtProps {
   side: Side;
-  className?: string;
+  className?: string | undefined;
 }
 /** Alex or Maya. Their portraits sit on each other's sheet. */
 export function PersonArt({ side, className }: PersonArtProps): ReactElement {
@@ -38,16 +38,17 @@ interface CardArtProps {
   card: number;
   /** The stack to show for moves without a picture of their own. */
   fallback: number;
+  className?: string | undefined;
 }
-export function CardArt({ side, card, fallback }: CardArtProps): ReactElement {
+export function CardArt({ side, card, fallback, className }: CardArtProps): ReactElement {
   const picture = cardPicture(side, card);
   if (!picture) {
-    return <StackArt side={side} stack={fallback} />;
+    return <StackArt side={side} stack={fallback} className={className} />;
   }
   return (
     <div
       aria-hidden="true"
-      className="art own"
+      className={cx('art own', className)}
       style={{
         backgroundImage: `url(${pictureAddress(picture)})`,
         backgroundPositionY: `${focusOf(side, card)}%`,

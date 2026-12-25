@@ -31,10 +31,14 @@ function slideIn(element: Element | null, from: string, duration: number, delay 
 }
 /** Brings in what is new on the board after a turn. */
 export function animateBoard(board: Element, comesFromLeft: boolean): void {
-  slideIn(board.querySelector('.exchange'), `${comesFromLeft ? '-24px' : '24px'} 0`, 450);
-  slideIn(board.querySelector('.spread'), '0 25px', 420, 110);
+  slideIn(
+    board.querySelector('[data-part=exchange]'),
+    `${comesFromLeft ? '-24px' : '24px'} 0`,
+    450,
+  );
+  slideIn(board.querySelector('[data-part=hand]'), '0 25px', 420, 110);
   lift(board.querySelector('[data-part=summary]'));
-  for (const [k, reply] of board.querySelectorAll('.rx').entries()) {
+  for (const [k, reply] of board.querySelectorAll('[data-act=rx]').entries()) {
     slideIn(reply, '0 12px', 300, 75 * k);
   }
 }
@@ -49,8 +53,8 @@ export function pointToReplies(): void {
 
 /** Lets a copy of the chosen card fly to the table. The copy is on its own, outside React. */
 export function flyChosenCard(): void {
-  const card = document.querySelector<HTMLElement>('.spread .chosen');
-  const target = document.querySelector('.exchange');
+  const card = document.querySelector<HTMLElement>('[data-part=hand] [aria-pressed=true]');
+  const target = document.querySelector('[data-part=exchange]');
   if (!card || !target || prefersStillness()) {
     return;
   }
@@ -59,7 +63,6 @@ export function flyChosenCard(): void {
   const copy = card.cloneNode(true) as HTMLElement;
   copy.inert = true;
   copy.setAttribute('aria-hidden', 'true');
-  copy.classList.remove('chosen');
   Object.assign(copy.style, {
     position: 'fixed',
     width: `${from.width}px`,

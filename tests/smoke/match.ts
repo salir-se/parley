@@ -76,7 +76,7 @@ async function uncoverHand(tab: Tab): Promise<void> {
 async function reload(tab: Tab, movesPlayed: number): Promise<void> {
   await tab.page.reload();
   const { s: match } = await tab.game();
-  const board = await tab.page.$('.controlRail,.handoff');
+  const board = await tab.page.$('[data-part=controls],[data-part=hand-over]');
   if (match.log.length !== movesPlayed || !board) {
     tab.report('reload lost the match');
   }

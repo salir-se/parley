@@ -1,12 +1,23 @@
 /** Named states and screen widths. A smaller width wins over a larger one. */
 export const conditions = {
+  /** Wide but low screens, such as small laptops. */
+  low: '@media (min-width: 1001px) and (max-height: 900px)',
+  lowWide: '@media (min-width: 1251px) and (max-height: 900px)',
+  /** Not quite wide enough for the start screen's cards next to its words. */
+  square: '@media (min-width: 881px) and (max-aspect-ratio: 3/2)',
+  sharp: '@media (min-width: 881px) and (min-resolution: 1.5dppx)',
+  tightHeader: '@media (min-width: 1161px) and (max-width: 1300px)',
   max1250: '@media (max-width: 1250px)',
+  max1160: '@media (max-width: 1160px)',
   max1100: '@media (max-width: 1100px)',
   max1020: '@media (max-width: 1020px)',
+  tablet: '@media (min-width: 761px) and (max-width: 1100px)',
   max1000: '@media (max-width: 1000px)',
   below1000: '@media (max-width: 999px)',
   max980: '@media (max-width: 980px)',
   max940: '@media (max-width: 940px)',
+  max880: '@media (max-width: 880px)',
+  max850: '@media (max-width: 850px)',
   max800: '@media (max-width: 800px)',
   max760: '@media (max-width: 760px)',
   max720: '@media (max-width: 720px)',
@@ -16,6 +27,7 @@ export const conditions = {
   max620: '@media (max-width: 620px)',
   max580: '@media (max-width: 580px)',
   max570: '@media (max-width: 570px)',
+  max510: '@media (max-width: 510px)',
   max480: '@media (max-width: 480px)',
   max400: '@media (max-width: 400px)',
   moving: '@media (prefers-reduced-motion: no-preference)',
@@ -23,4 +35,8 @@ export const conditions = {
   inChosen: '[aria-pressed="true"] > &',
   inOpenCard: '[aria-pressed="true"] &',
   inDialog: 'dialog &',
+  inHand: '[data-part=hand] &',
+  onStart: 'body:has([data-part=start]) &',
+  onBoard: 'body:has([data-part=hand-area], [data-part=waiting]) &',
+  peeking: '&[data-peek]',
 };

@@ -26,6 +26,7 @@ import {
 import { CardArt, PersonArt, Portrait } from '@/parts/Art';
 import { Icon } from '@/parts/Icon';
 import { Ribbons, SplitBar } from '@/parts/Ribbons';
+import * as titleRow from '@/parts/title-row.styles';
 import { effectLine } from '@/texts/card-notes';
 import {
   common,
@@ -47,6 +48,7 @@ import { LuckNotes, Warning } from './Board';
 import { Result } from './Result';
 import { text, exampleName, gptName, REPLIES } from './Film.config';
 import * as styles from './Film.styles';
+import * as boardStyles from './Board.styles';
 import * as resultStyles from './Result.styles';
 
 export const modelName = (model: string): Text => (model === FREE_MODEL ? common.freeAi : gptName);
@@ -397,14 +399,16 @@ export function FilmTitle({ playback }: { playback: Playback }): ReactElement {
   // The last screen of a public replay has its own way out.
   const hasOwnExit = isShared && pos >= match.log.length;
   return (
-    <div className="dealTitle flex line">
-      <div className="flex">
+    <div data-part="title" className={cx('flex line', titleRow.row)}>
+      <div className={cx('flex', titleRow.names)}>
         <b>{isShared ? <ReplayOwner record={record} /> : t(text.matchFilm)}</b>
-        <span>{storyTitle(t, match.c)}</span>
+        <span className={titleRow.detail}>{storyTitle(t, match.c)}</span>
       </div>
-      <b>{perYear(t, cash(match, match.log[pos]?.after.rate ?? match.rate))}</b>
+      <b className={titleRow.middle}>
+        {perYear(t, cash(match, match.log[pos]?.after.rate ?? match.rate))}
+      </b>
       {!hasOwnExit && (
-        <button data-act="exitWatch" className="gold" onClick={leaveReplay}>
+        <button data-act="exitWatch" className={cx('gold', titleRow.button)} onClick={leaveReplay}>
           {t(isShared ? text.backToLeaderboard : wayOut)}
         </button>
       )}
@@ -447,7 +451,9 @@ export function Film({ state }: { state: AppState }): ReactElement {
         </div>
       )}
       {ai.isThinking && game.model && (
-        <div className="waitingMove">{t(modelName(game.model))} …</div>
+        <div data-part="waiting" className={boardStyles.waiting}>
+          {t(modelName(game.model))} …
+        </div>
       )}
     </>
   );

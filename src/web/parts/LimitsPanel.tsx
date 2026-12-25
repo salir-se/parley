@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 
+import { cx } from '#css';
 import { cash } from '#engine';
 import type { MatchView, Secret, Side } from '#engine';
 import { BUYER } from '#engine/codes';
@@ -18,6 +19,7 @@ import {
 } from '@/texts/common';
 import { Icon } from './Icon';
 import { text } from './LimitsPanel.config';
+import * as styles from './LimitsPanel.styles';
 
 interface Limit {
   name: string;
@@ -56,27 +58,34 @@ interface LimitsPanelProps {
   side: Side;
   /** Whether these are the limits of the person at the screen, during a match. */
   isOwn: boolean;
+  isCompact?: boolean;
 }
-export function LimitsPanel({ match, side, isOwn }: LimitsPanelProps): ReactElement | null {
+export function LimitsPanel(props: LimitsPanelProps): ReactElement | null {
+  const { match, side, isOwn, isCompact = false } = props;
   const { t } = useT();
   const secret = match.secret[side];
   if (!secret) {
     return null;
   }
   return (
-    <div className="mandate">
-      <div className="flex line">
+    <div className={styles.panel({ isCompact })}>
+      <div className={cx('flex line', styles.title)}>
         <b>{isOwn ? t(common.secretLimits) : `${t(text.theirLimits)} · ${firstNames[side]}`}</b>
         <Icon name="target" size={18} />
       </div>
       {limitsOf(t, match, side, secret).map(({ name, value, limit, isBroken }) => (
-        <div key={name} className={`meter ${isBroken ? 'danger' : ''}`}>
+        <div
+          key={name}
+          data-part="limit"
+          data-broken={isBroken}
+          className={styles.limit({ isCompact, isBroken })}
+        >
           <span>{name}</span>
           <b>{value}</b>
-          <small>{limit}</small>
+          <small className={styles.range({ isBroken })}>{limit}</small>
         </div>
       ))}
-      <div className="wish">
+      <div className={styles.wish}>
         <Icon name="star" size={13} />
         {t(text.wish)}: {t(at(paymentNames, secret.priority))}
         <br />

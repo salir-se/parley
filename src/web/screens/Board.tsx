@@ -1,6 +1,7 @@
 // The negotiating table: what was said, what changed, and the player's choices.
 import type { ReactElement, ReactNode } from 'react';
 
+import { cx } from '#css';
 import { ACCEPT, canSignNow, cash, gates, otherSide, ruleOf, SIDES, visible } from '#engine';
 import { at } from '#engine';
 import type { LogEntry, MatchView, Side } from '#engine';
@@ -28,6 +29,7 @@ import {
   PUZZLE_START,
   blockerNames,
 } from './Board.config';
+import * as styles from './Board.styles';
 
 export function Warning({ children }: { children: ReactNode }): ReactElement {
   return <div className="warning">{children}</div>;
@@ -35,6 +37,7 @@ export function Warning({ children }: { children: ReactNode }): ReactElement {
 
 function Party({ match, side, tag }: { match: MatchView; side: Side; tag: string }): ReactElement {
   const { t } = useT();
+  const place = side === SELLER ? 'left' : 'right';
   const goal = (): string => {
     if (ownStory(match.c)) {
       return t(goalsOfOwnStories[side]);
@@ -44,17 +47,17 @@ function Party({ match, side, tag }: { match: MatchView; side: Side; tag: string
       : t(worksForEveryone);
   };
   return (
-    <>
-      <Portrait side={side} />
+    <div className={cx('flex', styles.party({ place }))}>
+      <Portrait side={side} className={styles.portrait({ place })} />
       <div>
-        <div className="seatTag">
+        <div className={styles.seatTag}>
           {t(sideNames[side])}
           {tag && ` · ${tag}`}
         </div>
-        <h2>{fullNames[side]}</h2>
-        <p>{goal()}</p>
+        <h2 className={styles.partyName({ place })}>{fullNames[side]}</h2>
+        <p className={styles.partyGoal}>{goal()}</p>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -68,28 +71,26 @@ export function Scene({ match, side, isAgainstComputer }: SceneProps): ReactElem
   const { t } = useT();
   const latest = match.log.at(-1);
   const speaker = latest?.i ?? BUYER;
+  const isStarted = latest !== undefined;
   const party = (k: Side): ReactElement => {
     const otherTag = isAgainstComputer ? t(text.ai) : '';
-    return (
-      <div className={`party flex ${k === side ? 'isYou' : ''}`}>
-        <Party match={match} side={k} tag={k === side ? t(common.you) : otherTag} />
-      </div>
-    );
+    return <Party match={match} side={k} tag={k === side ? t(common.you) : otherTag} />;
   };
   return (
-    <section className="scene">
+    <section className={styles.scene({ isStarted })}>
       {party(SELLER)}
-      <div className="exchange">
+      <div data-part="exchange" className={styles.exchange}>
         {latest && (
-          <div className="lastWords">
-            <b>{firstNames[otherSide(speaker)]}</b> “{wordsBefore(t, match)}”
+          <div className={styles.wordsBefore}>
+            <b className={styles.speakerBefore}>{firstNames[otherSide(speaker)]}</b> “
+            {wordsBefore(t, match)}”
           </div>
         )}
-        <div className="seatTag">
+        <div className={styles.seatTag}>
           {fullNames[speaker]} · {latest ? cardName(t, latest.i, latest.id) : t(common.firstWords)}
         </div>
-        <blockquote>“{lastMessage(t, match)}”</blockquote>
-        <div className="metric">
+        <blockquote className={styles.words({ isStarted })}>“{lastMessage(t, match)}”</blockquote>
+        <div className={styles.facts}>
           {match.story && (
             <>
               <b>{t(situationOf(match.c).name)}</b> ·{' '}
@@ -112,10 +113,10 @@ interface NoteProps {
 }
 function Note({ tone, sign: mark, title, children }: NoteProps): ReactElement {
   return (
-    <div className={`luckNote ${tone}`}>
-      <i>{mark}</i>
+    <div className={styles.note({ tone })}>
+      <i className={styles.noteSign}>{mark}</i>
       <span>
-        <b>{title}</b> {children}
+        <b className={styles.noteTitle({ tone })}>{title}</b> {children}
       </span>
     </div>
   );
@@ -189,7 +190,7 @@ function News({ match, side }: { match: MatchView; side: Side }): ReactElement {
         <LuckNotes key={k} match={match} entry={entry} />
       ))}
       {newCard !== null && turn === side && log.length > 1 && (
-        <div className="drew">
+        <div className={styles.newCard}>
           <Icon name="cards" size={16} /> {t(text.drewCard)}: <b>{cardName(t, side, newCard)}</b>
         </div>
       )}
@@ -210,7 +211,7 @@ function SigningCall({ match, side, canSign }: SigningCallProps): ReactElement {
   const { t } = useT();
   if (canSign) {
     return (
-      <div className="sign flex line">
+      <div className={cx('flex line', styles.signingCall)}>
         <b>
           {money(t, cash(match))} · {t(at(paymentNames, match.term))}
         </b>
@@ -249,10 +250,10 @@ export function Board({ state }: { state: AppState }): ReactElement {
       {isMyTurn ? (
         <TurnChoices key={match.log.length} state={state} side={side} />
       ) : (
-        <div className="waitingMove">
-          <i />
-          <i />
-          <i /> {t(text.waitingFor)} {fullNames[match.turn]}…
+        <div data-part="waiting" className={styles.waiting}>
+          <i className={styles.dot} />
+          <i className={styles.dot} />
+          <i className={styles.dot} /> {t(text.waitingFor)} {fullNames[match.turn]}…
         </div>
       )}
     </>

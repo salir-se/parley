@@ -14,6 +14,7 @@ import type { AppState, Game } from '@/game/types';
 import { PersonArt } from '@/parts/Art';
 import { Icon } from '@/parts/Icon';
 import { animateBoard } from '@/parts/motion';
+import * as titleRow from '@/parts/title-row.styles';
 import { common, fullNames, modeNames, perYear, sideNames } from '@/texts/common';
 import { storyTitle } from '@/texts/stories';
 import { Board } from './Board';
@@ -31,24 +32,24 @@ function MatchTitle({ state }: { state: AppState }): ReactElement {
   const match = game.s;
   const round = Math.min(cap(match), 1 + Math.floor(match.log.length / 2));
   return (
-    <div className="dealTitle flex line">
-      <div className="flex">
+    <div data-part="title" className={cx('flex line', titleRow.row)}>
+      <div className={cx('flex', titleRow.names)}>
         <button
           data-act="brief"
-          className="title caseLink"
+          className={cx('title', styles.storyButton)}
           aria-haspopup="dialog"
           onClick={() => openDialog({ kind: hidesLimits ? 'story' : 'limits' })}
         >
           <Icon name="case" size={18} />
-          <strong>{storyTitle(t, match.c)}</strong>
-          <small>{t(common.story)}</small>
+          <strong className={styles.storyName}>{storyTitle(t, match.c)}</strong>
+          <small className={styles.storyHint}>{t(common.story)}</small>
         </button>
-        <span>{perYear(t, cash(match))}</span>
+        <span className={titleRow.detail}>{perYear(t, cash(match))}</span>
       </div>
-      <b>
+      <b className={titleRow.middle}>
         {t(common.round)} {round} / {cap(match)}
       </b>
-      <button data-act="setup" className="gold" onClick={openSetup}>
+      <button data-act="setup" className={cx('gold', titleRow.button)} onClick={openSetup}>
         <Icon name="slider" size={16} />
         {t(at(modeNames, game.mode))}
         <Icon name="down" size={14} />
@@ -101,7 +102,7 @@ function Lobby({ game }: { game: Game }): ReactElement {
 function HandOver({ side }: { side: Side }): ReactElement {
   const { t } = useT();
   return (
-    <div className={styles.handOver}>
+    <div data-part="hand-over" className={styles.handOver}>
       <PersonArt side={side} className={styles.nextPlayer} />
       <h1 className={styles.nextName}>
         {t(sideNames[side])} · {fullNames[side]}
@@ -170,7 +171,7 @@ export function MatchScreen({ state }: { state: AppState }): ReactElement {
   }, [frame, comesFromLeft]);
 
   return (
-    <div ref={table} className="bare">
+    <div ref={table}>
       {playback ? <FilmTitle playback={playback} /> : <MatchTitle state={state} />}
       {roomError && <p role="alert">{t(roomError)}</p>}
       {saveFailed && <p role="alert">{t(text.notSaved)}</p>}

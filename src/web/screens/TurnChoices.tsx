@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 
+import { cx } from '#css';
 import { at, catalog, LISTEN, ownSecret, suits, WALK_AWAY, which } from '#engine';
 import type { LogEntry, MatchView, Reaction, Secret, Side } from '#engine';
 import { Kind, Reply } from '#engine/codes';
@@ -31,11 +32,12 @@ import {
   REPLIES,
   REPLY_ICONS,
 } from './TurnChoices.config';
+import * as styles from './TurnChoices.styles';
 
 function PlanNudge({ side }: { side: Side }): ReactElement {
   const { t } = useT();
   return (
-    <button data-act="testMove" className="planNudge" onClick={openPlannerFromTop}>
+    <button data-act="testMove" className={styles.planNudge} onClick={openPlannerFromTop}>
       <Icon name="map" size={18} />
       <span>
         <b>{t(text.notSure)}</b> {t(planAdvice[side])}
@@ -55,30 +57,36 @@ function ReplyRow({ match, heard, draft, card }: ReplyRowProps): ReactElement {
   const { reply: chosen, rate, term } = draft;
   const isAnswered = chosen !== Reply.none;
   return (
-    <div id="responses" className={`reactionRow ${isAnswered ? 'answered' : 'unanswered'}`}>
-      <h2>
-        <i>{isAnswered ? <Icon name="check" size={16} /> : 1}</i>
+    <div id="responses" className={styles.replyRow}>
+      <h2 className={styles.replyHeading}>
+        <i className={styles.replyNumber({ isAnswered })}>
+          {isAnswered ? <Icon name="check" size={16} /> : 1}
+        </i>
         {t(text.respond)}
-        <small>{t(isAnswered ? text.replyChosen : text.pickOne)}</small>
+        <small className={styles.replyHint({ isAnswered })}>
+          {t(isAnswered ? text.replyChosen : text.pickOne)}
+        </small>
       </h2>
-      <div className="reactions">
+      <div className={styles.replies}>
         {REPLIES.map((reply, k) => (
           <button
             key={reply}
             data-act="rx"
             data-n={reply}
-            className="rx"
+            className={styles.reply({ isAnswered })}
             aria-pressed={chosen === reply}
             onClick={(event) => {
               chooseReply(reply);
               lift(event.currentTarget);
             }}
           >
-            <b>
+            <b className={styles.replyName}>
               <Icon name={at(REPLY_ICONS, k)} size={16} />
               {t(at(replyNames, k))}
             </b>
-            <span>{replyLine(t, match, heard, reply, { id: card, rate, term })}</span>
+            <span className={styles.replyWords}>
+              {replyLine(t, match, heard, reply, { id: card, rate, term })}
+            </span>
           </button>
         ))}
       </div>
@@ -98,24 +106,32 @@ function Stacks({ side, secret, open, onOpen }: StacksProps): ReactElement {
   const newStack = fresh === null || fresh === undefined ? null : which(fresh);
   const stacks = bonus.length > 0 ? [...suits, Kind.luck] : suits;
   return (
-    <div className="piles">
+    <div className={styles.stacks}>
       {stacks.map((stack) => (
         <button
           key={stack}
           data-act="suit"
           data-n={stack}
-          className={`pile suit${stack}`}
+          className={cx(`suit${stack}`, styles.stack)}
           aria-pressed={stack === open}
           onClick={() => onOpen(stack)}
         >
           {stack === Kind.luck ? (
             <Icon name="star" size={24} />
           ) : (
-            <StackArt side={side} stack={stack} />
+            <StackArt
+              side={side}
+              stack={stack}
+              className={styles.stackPicture({ column: stack % 2 === 0 ? 'left' : 'right' })}
+            />
           )}
-          <b>{stack === Kind.luck ? t(common.luckCards) : stackName(t, side, stack)}</b>
-          <small>{stack === Kind.luck ? bonus.length : at(hand, stack).length}</small>
-          {stack === newStack && <span className="freshDot" title={t(text.newCard)} />}
+          <b className={styles.stackName}>
+            {stack === Kind.luck ? t(common.luckCards) : stackName(t, side, stack)}
+          </b>
+          <small className={styles.stackCount}>
+            {stack === Kind.luck ? bonus.length : at(hand, stack).length}
+          </small>
+          {stack === newStack && <span className={styles.newCardDot} title={t(text.newCard)} />}
         </button>
       ))}
     </div>
@@ -143,9 +159,9 @@ function PlayBox({ side, heard, reply, isBusy }: PlayBoxProps): ReactElement {
     playChosenCard();
   };
   return (
-    <div className="moveBox">
+    <div>
       {!hasReplied && (
-        <div className="prompt" role="status">
+        <div className={styles.prompt} role="status">
           {t(text.pickReply)}
         </div>
       )}
@@ -153,7 +169,7 @@ function PlayBox({ side, heard, reply, isBusy }: PlayBoxProps): ReactElement {
         <button
           ref={playButton}
           data-act="commit"
-          className="primary"
+          className={cx('primary', styles.playButton)}
           disabled={isBusy}
           onClick={play}
         >
@@ -163,7 +179,7 @@ function PlayBox({ side, heard, reply, isBusy }: PlayBoxProps): ReactElement {
       ) : (
         <button
           data-act="needReply"
-          className="primary goReply"
+          className={cx('primary', styles.playButton)}
           aria-controls="responses"
           onClick={pointToReplies}
         >
@@ -171,12 +187,21 @@ function PlayBox({ side, heard, reply, isBusy }: PlayBoxProps): ReactElement {
           {t(text.chooseReply)}
         </button>
       )}
-      <div className="below flex line">
-        <button data-act="walk" className="gold" onClick={() => openDialog({ kind: 'leave' })}>
+      <div className={cx('flex line', styles.otherMoves)}>
+        <button
+          data-act="walk"
+          className={cx('gold', styles.leaveButton)}
+          onClick={() => openDialog({ kind: 'leave' })}
+        >
           {cardName(t, side, WALK_AWAY)}
         </button>
         {heard && heard.id !== LISTEN && (
-          <button data-act="listen" className="gold" disabled={!hasReplied} onClick={listen}>
+          <button
+            data-act="listen"
+            className={cx('gold', styles.listenButton)}
+            disabled={!hasReplied}
+            onClick={listen}
+          >
             <Icon name="chat" size={15} />
             {cardName(t, side, LISTEN)}
           </button>
@@ -197,26 +222,34 @@ function ControlRail({ match, side, draft, choice, children }: ControlRailProps)
   const { t } = useT();
   const { intel, reveals } = ownSecret(match, side);
   return (
-    <div className="controlRail">
-      <LimitsPanel match={match} side={side} isOwn />
-      <div className="flex line">
-        <button data-act="intel" className="gold" onClick={() => openDialog({ kind: 'clues' })}>
+    <div data-part="controls" className={styles.controls}>
+      <LimitsPanel match={match} side={side} isOwn isCompact />
+      <div className={cx('flex line', styles.helpButtons)}>
+        <button
+          data-act="intel"
+          className={cx('gold', styles.helpButton)}
+          onClick={() => openDialog({ kind: 'clues' })}
+        >
           <Icon name="chat" size={16} />
           {t(common.clues)} · {intel.length}/4 {reveals.length > 0 && `✦ ${reveals.length}`}
         </button>
-        <button data-act="brief" className="gold" onClick={() => openDialog({ kind: 'limits' })}>
+        <button
+          data-act="brief"
+          className={cx('gold', styles.helpButton)}
+          onClick={() => openDialog({ kind: 'limits' })}
+        >
           <Icon name="target" size={16} />
           {t(common.secretLimits)}
         </button>
       </div>
       <LightRow match={match} side={side} />
       {isPriceCard(choice.card) && (
-        <div className="bidFields">
-          <label>
+        <div data-part="offer" className={styles.offer}>
+          <label className={styles.offerField}>
             {t(common.pricePerYear)}
             <PricePicker match={match} draft={draft} label={t(priceLimitNames[side])} />
           </label>
-          <label>
+          <label className={styles.offerField}>
             {t(common.terms)}
             <TermsPicker draft={draft} />
           </label>
@@ -231,15 +264,27 @@ function HandTools({ state }: { state: AppState }): ReactElement {
   const { t } = useT();
   return (
     <>
-      <button data-act="testMove" className="gold testMove" onClick={openPlannerFromTop}>
+      <button
+        data-act="testMove"
+        className={cx('gold', styles.planButton)}
+        onClick={openPlannerFromTop}
+      >
         <Icon name="map" size={17} />
         {t(common.whatIf)}
       </button>
-      <button data-act="academy" className="gold" onClick={() => openAllCards(state)}>
+      <button
+        data-act="academy"
+        className={cx('gold', styles.handToolButton)}
+        onClick={() => openAllCards(state)}
+      >
         <Icon name="cards" size={17} />
         {t(common.allCards)}
       </button>
-      <button data-act="history" className="gold" onClick={() => openDialog({ kind: 'chat' })}>
+      <button
+        data-act="history"
+        className={cx('gold', styles.handToolButton)}
+        onClick={() => openDialog({ kind: 'chat' })}
+      >
         <Icon name="history" size={16} />
         {t(common.chat)}
       </button>
@@ -269,16 +314,16 @@ export function TurnChoices({ state, side }: { state: AppState; side: Side }): R
     <>
       {!hasPlanned() && match.log.length < NUDGED_TURNS && <PlanNudge side={side} />}
       {heard && <ReplyRow match={match} heard={heard} draft={draft} card={choice.card} />}
-      <section className="handArea">
-        <div className="playhead flex line">
-          <h2>
-            <i>{heard ? 2 : 1}</i>
+      <section data-part="hand-area" className={styles.handArea}>
+        <div className={cx('flex line', styles.handTop)}>
+          <h2 className={styles.handHeading}>
+            <i className={styles.handNumber}>{heard ? 2 : 1}</i>
             {t(handNames[side])} · {cards.length}
           </h2>
-          <div className="rule" />
+          <div className={styles.divider} />
           <HandTools state={state} />
         </div>
-        <div className="field">
+        <div className={styles.field}>
           <Stacks side={side} secret={secret} open={choice.stack} onOpen={openStack} />
           <Hand
             {...{ match, side, draft, choice, isDealt }}

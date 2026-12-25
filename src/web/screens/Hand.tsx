@@ -2,16 +2,19 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactElement } from 'react';
 
+import { cx } from '#css';
 import type { MatchView, Side } from '#engine';
 import { useT } from '#i18n';
 import { isPriceCard } from '@/game/app';
 import type { Choice } from '@/game/app';
 import type { Draft } from '@/game/types';
 import { CardFace, colourOf, isLuckCard } from '@/parts/CardFace';
+import { face } from '@/parts/CardFace.styles';
 import { Icon } from '@/parts/Icon';
 import { lift } from '@/parts/motion';
 import { useHandHover } from '@/parts/use-hand-hover';
 import { newCard, SCROLL_MARGIN } from './Hand.config';
+import * as styles from './Hand.styles';
 
 interface HandCardProps {
   match: MatchView;
@@ -22,6 +25,8 @@ interface HandCardProps {
   fromMiddle: number;
   fromChosen: number;
   isNew: boolean;
+  /** All cards of a stack the player just opened come in together. */
+  isDealt: boolean;
   /** A new card turns over once. */
   flips: boolean;
   onFlipped: () => void;
@@ -40,14 +45,18 @@ function HandCard(props: HandCardProps): ReactElement {
     '--far': Math.abs(fromChosen),
     '--z': 10 - Math.abs(fromChosen),
   };
-  const sideOfChosen = fromChosen < 0 ? 'beforePick' : 'afterPick';
-  const place = isChosen ? 'chosen' : sideOfChosen;
+  const comesIn = flips ? 'flipped' : 'still';
+  const arrives = props.isDealt ? 'dealt' : comesIn;
   return (
     <button
       data-act="intent"
       data-n={card}
       aria-pressed={isChosen}
-      className={`card actionFace ${flips ? 'flipIn ' : ''}${isLuck ? 'lucky ' : ''}suit${colourOf(card)} ${place}`}
+      className={cx(
+        `card suit${colourOf(card)}`,
+        face({ isLucky: isLuck }),
+        styles.card({ isChosen, arrives }),
+      )}
       style={style as CSSProperties}
       onAnimationEnd={onFlipped}
       onClick={(event) => {
@@ -56,6 +65,7 @@ function HandCard(props: HandCardProps): ReactElement {
       }}
     >
       <CardFace
+        look="hand"
         match={match}
         side={side}
         card={card}
@@ -63,14 +73,14 @@ function HandCard(props: HandCardProps): ReactElement {
         // Only a price card follows the price and terms being picked.
         offer={isPriceCard(card) ? draft : match}
       />
-      {flips && <i className="cardBack" />}
-      {isNew && <span className="fresh">{t(newCard)}</span>}
-      <span className="rank">{rank}</span>
-      <span className="rank other" aria-hidden="true">
+      {flips && <i className={styles.back} />}
+      {isNew && <span className={styles.newLabel}>{t(newCard)}</span>}
+      <span className={styles.rank({ corner: 'left' })}>{rank}</span>
+      <span className={styles.rank({ corner: 'right' })} aria-hidden="true">
         {rank}
       </span>
       {isChosen && (
-        <div className="tick">
+        <div className={styles.tick}>
           <Icon name="check" size={16} />
         </div>
       )}
@@ -99,7 +109,7 @@ export function Hand(props: HandProps): ReactElement {
   // On phones the hand is a row to swipe, and the chosen card should be in sight.
   useEffect(() => {
     const element = row.current;
-    const card = element?.querySelector<HTMLElement>('.chosen');
+    const card = element?.querySelector<HTMLElement>('[aria-pressed=true]');
     if (element && card && element.scrollWidth > element.clientWidth + SCROLL_MARGIN) {
       element.scrollLeft = card.offsetLeft + (card.offsetWidth - element.clientWidth) / 2;
     }
@@ -112,13 +122,14 @@ export function Hand(props: HandProps): ReactElement {
     <div
       ref={row}
       key={`${turn}/${stack}`}
-      className={`spread ${isDealt ? 'dealing' : ''}`}
+      data-part="hand"
+      className={styles.hand}
       style={style as CSSProperties}
     >
       {hand.map((card, k) => (
         <HandCard
           key={card}
-          {...{ match, side, card, draft, onChoose }}
+          {...{ match, side, card, draft, isDealt, onChoose }}
           fromMiddle={k - middle}
           fromChosen={k - chosenAt}
           isNew={card === props.newCard}

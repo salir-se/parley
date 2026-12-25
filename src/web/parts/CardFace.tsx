@@ -1,6 +1,7 @@
 // The front of a card. The list of all cards and a live hand show exactly the same.
 import type { ReactElement } from 'react';
 
+import { cx } from '#css';
 import { intentEffect, isTrick, luckChance, otherSide, ruleOf, TRICK_COST, which } from '#engine';
 import type { MatchView, Reaction, Side } from '#engine';
 import { FIRST_LUCK_CARD } from '#engine/codes';
@@ -10,17 +11,19 @@ import { common, plus, riskNames, stackName, trustNames } from '@/texts/common';
 import { cardLine, cardName } from '@/texts/dialogue';
 import { CardArt } from './Art';
 import { text } from './CardFace.config';
+import * as styles from './CardFace.styles';
+import type { Tone } from './CardFace.styles';
 
 export const isLuckCard = (card: number): boolean => card >= FIRST_LUCK_CARD;
 /** Luck cards have no stack of their own colour, so they borrow one of two. */
 export const colourOf = (card: number): number => (isLuckCard(card) ? 2 + (card % 2) : which(card));
 
 /** More trust is good and more risk is bad. */
-function toneOf(change: number, moreIsBetter: boolean): string {
+function toneOf(change: number, moreIsBetter: boolean): Tone {
   if (change === 0) {
-    return '';
+    return 'same';
   }
-  return change > 0 === moreIsBetter ? 'improve' : 'worsen';
+  return change > 0 === moreIsBetter ? 'better' : 'worse';
 }
 
 interface CardProps {
@@ -38,18 +41,25 @@ function LuckOdds({ match, side, card }: CardProps): ReactElement | null {
   const chance = luckChance(match, side, card) ?? 0;
   return (
     <>
-      <span className="odds">
-        <b className="improve">☀ {chance}%</b> {effectWords(t, side, good)}
+      <span>
+        <b className={styles.change({ tone: 'better' })}>☀ {chance}%</b>{' '}
+        {effectWords(t, side, good)}
       </span>
-      <span className="odds">
-        <b className="worsen">☁ {100 - chance}%</b> {effectWords(t, side, bad)}
+      <span>
+        <b className={styles.change({ tone: 'worse' })}>☁ {100 - chance}%</b>{' '}
+        {effectWords(t, side, bad)}
       </span>
     </>
   );
 }
 
 /** The rule line is made from the numbers in the engine, so it can never say something else. */
-function CardRuleNote({ match, side, card }: CardProps): ReactElement | null {
+function CardRuleNote({
+  match,
+  side,
+  card,
+  look,
+}: CardProps & { look: Look }): ReactElement | null {
   const { t } = useT();
   const rule = ruleOf(side, card);
   if (!match.cards || !rule) {
@@ -60,11 +70,11 @@ function CardRuleNote({ match, side, card }: CardProps): ReactElement | null {
   const isPlain =
     clue === undefined && ![luck, when, later, isHidden, weak, give, peek].some(Boolean);
   return (
-    <div className="cardRule">
+    <div className={styles.rule({ look })}>
       <LuckOdds match={match} side={side} card={card} />
       {when && `${t(text.best)} ${t(moments[when])}. `}
       {later && (
-        <b className="worsen">
+        <b className={styles.change({ tone: 'worse' })}>
           {t(text.nextTurn)}: {effectWords(t, side, later)}.
         </b>
       )}
@@ -79,11 +89,14 @@ function CardRuleNote({ match, side, card }: CardProps): ReactElement | null {
   );
 }
 
+/** In the player's hand, or in the list of all cards. */
+type Look = 'hand' | 'list';
 export interface CardFaceProps extends CardProps {
+  look: Look;
   reply: Reaction;
   offer: { rate: number; term: number };
 }
-export function CardFace({ match, side, card, reply, offer }: CardFaceProps): ReactElement {
+export function CardFace({ look, match, side, card, reply, offer }: CardFaceProps): ReactElement {
   const { t } = useT();
   const { rate, term } = offer;
   const effect = intentEffect(match, side, card, reply, term, rate);
@@ -96,20 +109,31 @@ export function CardFace({ match, side, card, reply, offer }: CardFaceProps): Re
   ];
   return (
     <>
-      <CardArt side={side} card={card} fallback={colourOf(card)} />
-      <div className="paper">
-        <div className="suit">
+      <CardArt
+        side={side}
+        card={card}
+        fallback={colourOf(card)}
+        className={styles.picture({ look })}
+      />
+      <div className={cx('paper', styles.paper)}>
+        <div className={cx('suit', styles.stack)}>
           {isLuckCard(card) ? t(common.luckCard) : stackName(t, side, which(card))}
         </div>
-        <strong>{cardName(t, side, card)}</strong>
-        <div className="script">“{cardLine(t, match, side, { id: card, rate, term })}”</div>
-        {signal && <div className={`signal ${effect.twist ? 'twist' : ''}`}>{signal}</div>}
-        <CardRuleNote match={match} side={side} card={card} />
-        <div className="impacts">
+        <strong className={styles.name({ look })}>{cardName(t, side, card)}</strong>
+        <div data-part="script" className={styles.words({ look })}>
+          “{cardLine(t, match, side, { id: card, rate, term })}”
+        </div>
+        {signal && (
+          <div className={styles.signal({ isTwist: Boolean(effect.twist) })}>{signal}</div>
+        )}
+        <CardRuleNote look={look} match={match} side={side} card={card} />
+        <div data-part="impacts" className={styles.impacts}>
           {impacts.map(({ name, change, moreIsBetter }, k) => (
-            <div key={k}>
-              <span>{t(name)}</span>
-              <b className={toneOf(change, moreIsBetter)}>{plus(change)}</b>
+            <div key={k} className={styles.impact}>
+              <span className={styles.impactName}>{t(name)}</span>
+              <b className={styles.change({ tone: toneOf(change, moreIsBetter) })}>
+                {plus(change)}
+              </b>
             </div>
           ))}
         </div>

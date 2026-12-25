@@ -73,7 +73,7 @@ describe.each(LANGUAGES)('in language %s', (language) => {
       for (const stack of [...suits, LUCK]) {
         openDialog({ kind: 'cards', side, stack });
         const page = drawPage();
-        const cards = countOf('<article class="card actionFace', page);
+        const cards = countOf('<article data-part="card"', page);
         assert.equal(cards, stack === LUCK ? 6 : 10);
         assert.doesNotMatch(page, BROKEN);
       }
@@ -160,7 +160,7 @@ describe.each(LANGUAGES)('in language %s', (language) => {
           const hand = at(secret.hand, stack);
           assert.equal(countOf(control('intent'), page), hand.length);
           assert.ok(hand.includes(currentChoice(app.get().draft, view, side).card));
-          assert.equal(page.includes('class="bidFields"'), stack === PRICE);
+          assert.equal(page.includes('data-part="offer"'), stack === PRICE);
         }
         secret.bonus = [50, 51];
         assert.equal(countOf(control('intent'), drawStack(LUCK)), 2);

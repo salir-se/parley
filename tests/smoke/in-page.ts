@@ -122,7 +122,7 @@ export function findBoardProblems(): string[] {
   const side = mode === ONLINE || mode === COMPUTER ? seat : match.turn;
   const secret = parley.ownSecret(match, side);
 
-  const title = document.querySelector<HTMLElement>('.dealTitle')?.innerText ?? '';
+  const title = document.querySelector<HTMLElement>('[data-part=title]')?.innerText ?? '';
   if (!title.includes(parley.money(parley.cash(match)))) {
     problems.push('title price is not ' + parley.money(parley.cash(match)));
   }
@@ -153,13 +153,13 @@ export function findBoardProblems(): string[] {
       isInDanger: trust < secret.trust,
     },
   ];
-  const meters = document.querySelectorAll('.controlRail .meter');
+  const meters = document.querySelectorAll('[data-part=controls] [data-part=limit]');
   for (const [n, meter] of expected.entries()) {
     const shown = meters[n];
     const [, value, limit] = shown ? [...shown.children] : [];
     compare(`meter ${n} value`, (value as HTMLElement | undefined)?.innerText, meter.value);
     compare(`meter ${n} limit`, (limit as HTMLElement | undefined)?.innerText, meter.limit);
-    const isMarked = String(shown?.classList.contains('danger'));
+    const isMarked = String(shown?.getAttribute('data-broken') === 'true');
     compare(`meter ${n} danger`, isMarked, String(meter.isInDanger));
   }
 
@@ -178,7 +178,7 @@ export function findBoardProblems(): string[] {
     String(document.querySelector('[data-act=sign]') !== null),
     String(canSign),
   );
-  const piles = [...document.querySelectorAll<HTMLElement>('.pile small')];
+  const piles = [...document.querySelectorAll<HTMLElement>('[data-act=suit] small')];
   compare(
     'cards in piles',
     String(piles.reduce((total, pile) => total + Number(pile.innerText), 0)),
@@ -197,13 +197,13 @@ export interface Preview {
 }
 
 export function readPreview(): Preview {
-  const card = document.querySelector('.spread .chosen');
-  const line = card?.querySelector<HTMLElement>('.script');
+  const card = document.querySelector('[data-part=hand] [aria-pressed=true]');
+  const line = card?.querySelector<HTMLElement>('[data-part=script]');
   if (!card || !line) {
     throw new Error('no card is chosen');
   }
-  const reply = document.querySelector<HTMLElement>('.rx[aria-pressed=true] span');
-  const effects = [...card.querySelectorAll<HTMLElement>('.impacts b')];
+  const reply = document.querySelector<HTMLElement>('[data-act=rx][aria-pressed=true] span');
+  const effects = [...card.querySelectorAll<HTMLElement>('[data-part=impacts] b')];
   return {
     line: line.innerText,
     reply: reply?.innerText ?? null,
@@ -212,7 +212,7 @@ export function readPreview(): Preview {
 }
 
 export const readSpokenLine = (): string | null =>
-  document.querySelector<HTMLElement>('.exchange blockquote')?.innerText ?? null;
+  document.querySelector<HTMLElement>('[data-part=exchange] blockquote')?.innerText ?? null;
 
 /**
  * Plays the intended move in the page's own engine, with the recorded random draws. Using the

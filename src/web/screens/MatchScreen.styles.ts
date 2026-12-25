@@ -49,3 +49,26 @@ export const nextName = css({
   lineHeight: 'normal',
 });
 export const showCards = css({ marginTop: '20px' });
+
+// ---------- The story's name, above the board ----------
+
+export const storyButton = css({
+  gap: '9px',
+  _max850: {
+    display: 'grid',
+    gridTemplateColumns: 'auto 1fr',
+    gap: '3px 6px',
+    '& > svg': { gridRow: '1/3' },
+  },
+  _max760: { maxWidth: '71%', fontSize: '0.94rem' },
+});
+export const storyName = css({ _max850: { gridColumn: '2' } });
+export const storyHint = css({
+  flex: 'none',
+  color: 'accent',
+  fontSize: '0.82rem',
+  textDecoration: 'underline',
+  textUnderlineOffset: '4px',
+  'button:hover > &': { color: 'white' },
+  _max850: { gridColumn: '2', textAlign: 'left' },
+});

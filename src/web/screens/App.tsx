@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import type { ReactElement } from 'react';
 
+import { cx } from '#css';
 import { useT } from '#i18n';
 import type { Language } from '#i18n';
 import { DialogHost } from '@/dialogs/DialogHost';
@@ -17,6 +18,7 @@ import { HomeScreen } from './HomeScreen';
 import { MatchScreen } from './MatchScreen';
 import { StoryScreen } from './StoryScreen';
 import { text, SYNC_PAUSE, HIDDEN_SYNC_PAUSE } from './App.config';
+import * as styles from './App.styles';
 
 function watchVisibility(onChange: () => void): () => void {
   document.addEventListener('visibilitychange', onChange);
@@ -147,7 +149,7 @@ export function App(): ReactElement {
   return (
     <>
       <Header state={state} />
-      <main className="wrap" id="app">
+      <main className={cx('wrap', styles.main)} id="app">
         <Screen state={state} />
       </main>
       <DialogHost state={state} />

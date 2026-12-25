@@ -8,6 +8,7 @@ import { useT } from '#i18n';
 import { openDialog } from '@/game/app';
 import { DEFAULT_ROUNDS } from '@/game/modes';
 import { CardFace, colourOf } from '@/parts/CardFace';
+import { face } from '@/parts/CardFace.styles';
 import { common, firstNames, sideNames, stackName } from '@/texts/common';
 import { Frame } from './Frame';
 import { stackHints, text, LUCK_CARDS, START_RATE } from './CardsDialog.config';
@@ -80,13 +81,21 @@ export function CardsDialog({ story, side, stack }: CardsDialogProps): ReactElem
           <small className={styles.introNote}>{t(text.numbersChange)}</small>
         </div>
       </div>
-      <div className="lessons">
+      <div className={styles.cards}>
         {cardsIn(stack).map((card) => (
           <article
             key={card}
-            className={`card actionFace suit${stack === Kind.luck ? colourOf(card) : stack}`}
+            data-part="card"
+            className={cx(`card suit${colourOf(card)}`, face(), styles.card)}
           >
-            <CardFace match={match} side={side} card={card} reply={Reply.none} offer={match} />
+            <CardFace
+              look="list"
+              match={match}
+              side={side}
+              card={card}
+              reply={Reply.none}
+              offer={match}
+            />
           </article>
         ))}
       </div>
