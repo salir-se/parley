@@ -53,6 +53,11 @@ async function handle(request,env){
  if(env.ENVIRONMENT==='staging')response.headers.set('X-Robots-Tag','noindex, nofollow')
  return response
 }
+// The first language the browser asks for that we have. Crawlers ask for none and get English.
+function visitorLanguage(request){
+ const wanted=(request.headers.get('accept-language')||'').toLowerCase().split(',').map(x=>x.trim().slice(0,2))
+ return wanted.find(x=>['en','sv','ru'].includes(x))||'en'
+}
 async function route(request,env){
  const url=new URL(request.url),path=url.pathname
  // Bound on Cloudflare only. The standalone server relies on its reverse proxy.
@@ -68,8 +73,15 @@ async function route(request,env){
  if(/^\/(en|sv|ru)(\/[a-z0-9\/-]*)?\/$/.test(path))return new Response(null,{status:301,headers:{Location:path.replace(/\/+$/,'')+url.search}})
  // Resolve an old shell's asset names too. The UI checks for mismatched releases.
  const asset=path.replace(/^\/v[a-f0-9]{12}\.([a-z]+\.(?:js|css))$/,'/$1')
- const file=files[asset==='/'?'/index.html':asset]
+ const file=files[asset==='/'?'/'+visitorLanguage(request):asset]
  if(!Array.isArray(file))return new Response('Not found',{status:404})
- if(file[3])return new Response(file[1].replaceAll('__ORIGIN__',url.origin),{headers:{'Content-Type':file[0],'Cache-Control':'no-store'}})
- return new Response(file[2]?Uint8Array.from(atob(file[1]),x=>x.charCodeAt(0)):file[1],{headers:{'Content-Type':file[0],'Cache-Control':file[2]?'public,max-age=86400':'no-store'}})
+ if(file[2]){
+  // Always ask again, but skip the download when nothing changed.
+  const headers={'Content-Type':file[0],'Cache-Control':'no-cache',ETag:file[2]}
+  if(asset==='/')headers.Vary='Accept-Language'
+  if(asset.startsWith('/about/'))headers['X-Robots-Tag']='noindex'
+  if((request.headers.get('if-none-match')||'').includes(file[2].slice(2)))return new Response(null,{status:304,headers})
+  return new Response(file[1].replaceAll('__ORIGIN__',url.origin),{headers})
+ }
+ return new Response(file[1],{headers:{'Content-Type':file[0],'Cache-Control':'no-store'}})
 }

@@ -568,7 +568,11 @@ console.log('Verified identical illustrated Academy for Classic, Mandates and re
 console.log('Verified the price puzzle, nine board regions for both seats, nine practice pairs, game isolation and Classic help in all three languages.')
 console.log('Verified start menu, both human seats and all hand categories across 30 scenarios and three languages.')
 const shell=await worker.fetch(new Request('https://localhost/'),env)
-assert.equal(shell.headers.get('cache-control'),'no-store')
+assert.equal(shell.headers.get('cache-control'),'no-cache')
+// A reload downloads nothing when the page is unchanged, and the bare address speaks the visitor's language.
+assert.equal((await worker.fetch(new Request('https://localhost/en',{headers:{'if-none-match':shell.headers.get('etag')}}),env)).status,304)
+for(const [asked,lang] of [['sv-SE,sv;q=0.9,en;q=0.8','sv'],['de-DE,ru;q=0.5','ru'],['de','en'],['','en']])
+ assert.ok((await (await worker.fetch(new Request('https://localhost/',{headers:{'accept-language':asked}}),env)).text()).includes('<html lang="'+lang+'"'),asked)
 const page=await shell.text(),revision=page.match(/data-build="(v[a-f0-9]{12})"/)[1]
 assert.ok(page.includes('class="brand" href="./" data-act="home"'))
 // Everything a page needs to run comes in one response, so a release can never mix versions.
@@ -596,7 +600,7 @@ for(const path of ['#cards','#play','#scores']){
  assert.equal(open(current,revision),false)
  assert.equal(cleaned,'/'+path)
 }
-console.log('Verified versioned assets, no-store and bounded recovery preserving Academy, game and leaderboard routes.')
+console.log('Verified versioned assets, caching and bounded recovery preserving Academy, game and leaderboard routes.')
 
 {
  const g=new Function(['cases','cards','game','mandate'].map(k=>fs.readFileSync('web/'+k+'.js','utf8')).join('\n')+';return {askedFirst}')()
@@ -719,7 +723,7 @@ new Function('assert','localStorage',source+'\n'+mandateSource+`
   assert.equal(shown.match(/<h1/g)?.length??0,1,loc)
   for(const m of html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs))JSON.parse(m[1])
   for(const m of shown.matchAll(/href="(\/[^"#]*)/g))if(!/\.png$/.test(m[1]))assert.equal((await get(m[1])).status,200,m[1])
-  for(const m of shown.matchAll(/src="\/(card[^"]+)"/g))assert.ok(fs.existsSync('dist/assets/'+m[1]),m[1])
+  for(const m of shown.matchAll(/src="\/(card[^"]+)"/g))assert.ok(fs.existsSync('dist/assets/'+m[1].split('?')[0]),m[1])
  }
  assert.equal(titles.size,locs.length)
  // The text people read must be the text in the structured data.

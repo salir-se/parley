@@ -2,7 +2,7 @@
 
 Thanks for helping. Bug reports, better wording and new ideas are all useful.
 
-The project has no license yet. Before a large contribution, please open an issue so we can agree on it first.
+Parley uses the [MIT license](LICENSE), and your contribution will too. Before a large change, please open an issue so we can agree on it first.
 
 ## Report a bug
 

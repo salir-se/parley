@@ -11,6 +11,7 @@ Every card is something you could say to a customer. Play the seller or the buye
 [![Tests](https://github.com/salir-se/parley/actions/workflows/deploy-staging.yml/badge.svg?branch=main)](https://github.com/salir-se/parley/actions/workflows/deploy-staging.yml)
 [![Bun 1.5](https://img.shields.io/badge/Bun-1.5-edc681)](package.json)
 [![Languages: EN, SV, RU](https://img.shields.io/badge/languages-EN_·_SV_·_RU-2a7472)](#documentation)
+[![License: MIT](https://img.shields.io/badge/license-MIT-edc681)](LICENSE)
 
 ### [▶ Play it now](https://parley.salir.one)
 
@@ -141,7 +142,7 @@ Parley is maintained by [salir-se](https://github.com/salir-se).
 
 ## License
 
-**No license has been chosen yet.** You can read the code and play the game, but until a license is added, the usual copyright rules apply to reuse. The fonts have their own open licenses: [DM Sans](web/DM-Sans-OFL.txt) and [Fraunces](web/Fraunces-OFL.txt).
+[MIT](LICENSE): use, change and share it freely, as long as you keep the license text. The fonts have their own open licenses: [DM Sans](web/DM-Sans-OFL.txt) and [Fraunces](web/Fraunces-OFL.txt).
 
 ---
 

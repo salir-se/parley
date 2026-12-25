@@ -1,5 +1,6 @@
 import {readFile} from 'node:fs/promises'
 import http from 'node:http'
+import {gzipSync} from 'node:zlib'
 import {fileURLToPath} from 'node:url'
 import {resolve} from 'node:path'
 import {openDB} from './sqlite.mjs'
@@ -28,10 +29,10 @@ const server=http.createServer({requestTimeout:30000},async(req,res)=>{
       DB.prepare('SELECT 1').bind().first()
       res.writeHead(200,{'content-type':'text/plain','cache-control':'no-store'});res.end('ok');return
     }
-    if(/^\/(card-[a-z0-9-]+\.webp|share-[a-z]+\.jpg|icon\.png)$/.test(url.pathname)&&req.method!=='POST'){
+    if(/^\/[\w-]+\.(webp|woff|jpg|png)$/.test(url.pathname)&&req.method!=='POST'){
       const picture=await readFile(new URL('../dist/assets'+url.pathname,import.meta.url)).catch(()=>null)
       if(!picture)return fail(404)
-      res.writeHead(200,{'content-type':{webp:'image/webp',jpg:'image/jpeg',png:'image/png'}[url.pathname.split('.').pop()],'cache-control':'public,max-age=86400','x-content-type-options':'nosniff'})
+      res.writeHead(200,{'content-type':{webp:'image/webp',jpg:'image/jpeg',png:'image/png',woff:'font/woff'}[url.pathname.split('.').pop()],'cache-control':/\.(webp|woff)$/.test(url.pathname)?'public, max-age=31536000, immutable':'public, max-age=86400','x-content-type-options':'nosniff'})
       res.end(req.method==='HEAD'?undefined:picture);return
     }
     const chunks=[]
@@ -47,8 +48,14 @@ const server=http.createServer({requestTimeout:30000},async(req,res)=>{
     const headers=Object.fromEntries(response.headers)
     headers['x-content-type-options']='nosniff'
     headers['referrer-policy']='same-origin'
+    let body=Buffer.from(await response.arrayBuffer())
+    if(body.length>1024&&/\bgzip\b/.test(req.headers['accept-encoding']||'')&&!/^\/api\//.test(url.pathname)){
+      body=gzipSync(body)
+      headers['content-encoding']='gzip'
+      headers.vary=[headers.vary,'Accept-Encoding'].filter(Boolean).join(', ')
+    }
     res.writeHead(response.status,headers)
-    res.end(req.method==='HEAD'?undefined:Buffer.from(await response.arrayBuffer()))
+    res.end(req.method==='HEAD'?undefined:body)
   }catch(e){
     // Path only: bodies and cookies can hold player credentials.
     console.error(req.method,req.url.split('?')[0],e)

@@ -1,7 +1,7 @@
-@font-face{font-family:DM;src:url(DMSans_400Regular.woff)}
-@font-face{font-family:DM;src:url(DMSans_700Bold.woff);font-weight:700}
-@font-face{font-family:Book;src:url(Fraunces_400Regular.woff)}
-@font-face{font-family:Book;src:url(Fraunces_700Bold.woff);font-weight:700}
+@font-face{font-family:DM;src:url(DMSans_400Regular.woff);font-display:swap}
+@font-face{font-family:DM;src:url(DMSans_700Bold.woff);font-weight:700;font-display:swap}
+@font-face{font-family:Book;src:url(Fraunces_400Regular.woff);font-display:swap}
+@font-face{font-family:Book;src:url(Fraunces_700Bold.woff);font-weight:700;font-display:swap}
 :root{color-scheme:dark;--gold:#edc681;--text:#f7f3e7;--muted:#aac1bf;--line:#c2dcd52b;--panel:#0d252b;--deep:#08191f;--serif:Book,Georgia,serif}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 38% 42%,#18464a 0%,#0e3137 38%,#091e26 82%);background-attachment:fixed;color:var(--text);font:1rem/1.45 DM,Arial,sans-serif}

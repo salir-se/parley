@@ -20,7 +20,7 @@ if(document.currentScript&&build.startsWith('v')){
 const langPaths=['/en','/sv','/ru'],langOf=path=>langPaths.indexOf((path||'').replace(/\/$/,''))
 if(langOf(location.pathname)>=0)lang=langOf(location.pathname)
 else if(location.pathname==='/'){
- if(localStorage.getItem('parley-language')===null)lang=Math.max(0,langPaths.indexOf('/'+(navigator.language||'').slice(0,2).toLowerCase()))
+ if(localStorage.getItem('parley-language')===null)lang=Math.max(0,langPaths.indexOf('/'+document.documentElement.lang)) // The server picked it from the browser's settings.
  history.replaceState(null,'',langPaths[lang]+location.search+location.hash)
 }
 const paths={
@@ -150,8 +150,9 @@ function showAbout(){
  const about=$('#about'),code=langPaths[lang].slice(1)
  // Never show it in the wrong language while the right one is on its way.
  about.hidden=!atMenu()||about.lang!==code
+ if(about.dataset)about.dataset.on=1
  if(!atMenu()||about.lang===code||typeof DOMParser==='undefined')return
- fetch(langPaths[lang]).then(r=>r.text()).then(html=>{
+ fetch('/about'+langPaths[lang]).then(r=>r.text()).then(html=>{
   const next=new DOMParser().parseFromString(html,'text/html').querySelector('#about')
   if(next&&next.lang===langPaths[lang].slice(1)){about.lang=next.lang;about.innerHTML=next.innerHTML;about.hidden=!atMenu()}
  }).catch(()=>{})
@@ -163,11 +164,11 @@ function nav(){
  $('.brand').title=mainLabel();$('.brand').ariaLabel='Parley · '+mainLabel()
  if(atMenu()){
   $('.switch').innerHTML=''
-  $('.tools').innerHTML=btn('leader',trophy()+'<span>'+ranking()+'</span>','gold','aria-label="'+ranking()+'"')+btn('archive',I('history')+'<span>'+t('Past games|Tidigare spel|Прошлые игры')+'</span>','','aria-label="'+matchLabel()+'"')+btn('language',['EN','SV','RU'][lang],'language','aria-label="English · Svenska · Русский"')
+  $('.tools').innerHTML=btn('leader',trophy()+'<span>'+ranking()+'</span>','gold','aria-label="'+ranking()+'"')+btn('archive',I('history')+'<span>'+t('Past games|Tidigare spel|Прошлые игры')+'</span>','','aria-label="'+matchLabel()+'"')+btn('language',['EN','SV','RU'][lang],'language','aria-label="'+['EN','SV','RU'][lang]+': English · Svenska · Русский"')
   return
  }
  $('.switch').innerHTML=btn('board',I('board')+t('Game board|Spelbord|Игровой стол'),'',pressed(!map&&!academy))+(watching()||academy?btn('academy',I('cards')+academyTitle(),'',pressed(academy)):btn('map',I('map')+t('What if?|Tänk om?|А что, если?'),'',pressed(map)))
- $('.tools').innerHTML=btn('leader',trophy()+'<span>'+ranking()+'</span>','boardTrophy','aria-label="'+ranking()+'" title="'+ranking()+'"')+btn('archive',I('history')+'<span>'+t('Past games|Tidigare spel|Прошлые игры')+'</span>','','aria-label="'+matchLabel()+'" title="'+matchLabel()+'"')+btn('setup',I('restart'),'','aria-label="'+modes()+'" title="'+modes()+'"')+btn('help',I('help'),'','aria-label="'+t('Help|Hjälp|Помощь')+'"')+btn('language',['EN','SV','RU'][lang],'language','aria-label="English · Svenska · Русский"')
+ $('.tools').innerHTML=btn('leader',trophy()+'<span>'+ranking()+'</span>','boardTrophy','aria-label="'+ranking()+'" title="'+ranking()+'"')+btn('archive',I('history')+'<span>'+t('Past games|Tidigare spel|Прошлые игры')+'</span>','','aria-label="'+matchLabel()+'" title="'+matchLabel()+'"')+btn('setup',I('restart'),'','aria-label="'+modes()+'" title="'+modes()+'"')+btn('help',I('help'),'','aria-label="'+t('Help|Hjälp|Помощь')+'"')+btn('language',['EN','SV','RU'][lang],'language','aria-label="'+['EN','SV','RU'][lang]+': English · Svenska · Русский"')
 }
 function odds(p,base,title,action='compare'){
  return `<aside><div class="flex line"><h2>${title}${btn('rules',I('info',16),'mini','aria-label="'+t('Rules|Regler|Правила')+'"')}</h2>${action?btn(action,t('Compare|Jämför|Сравнить'),'caption'):''}</div>${p.map((v,i)=>`<div class="stat o${i}"><span>${outcome(i)}</span><div class="track"><div style="width:${v}%"></div></div><b>${v}%</b><small>${base?plus(v-base[i]):''}</small></div>`).join('')}</aside>`
@@ -178,11 +179,11 @@ const specialArt={50:0,51:1,60:4,80:5}
 const cardFile=(i,id)=>id in specialArt?'card-x-'+(specialArt[id]+(i&&id<60?2:0)):id<60?'card-'+(i?'b':'s')+which(id)+'-'+id%10:''
 const cardArt=(i,id,fallback)=>{
  const file=cardFile(i,id)
- return file?'<div aria-hidden="true" class="art own" style="background-image:url('+file+'.webp);background-position-y:'+(id<50?artFocus[i][which(id)][id%10]??45:45)+'%"></div>':art(i,fallback)
+ return file?'<div aria-hidden="true" class="art own" style="background-image:url('+file+'.webp?v=__CARDS__);background-position-y:'+(id<50?artFocus[i][which(id)][id%10]??45:45)+'%"></div>':art(i,fallback)
 }
 // Fetch the rest of the hand early, so changing group never shows an empty frame.
 const fetchedArt=new Set()
-function warmArt(i,ids){for(const id of ids){const file=cardFile(i,id);if(file&&!fetchedArt.has(file)){fetchedArt.add(file);new Image().src=file+'.webp'}}}
+function warmArt(i,ids){for(const id of ids){const file=cardFile(i,id);if(file&&!fetchedArt.has(file)){fetchedArt.add(file);new Image().src=file+'.webp?v=__CARDS__'}}}
 function card(i,j,d,active=false,a='card',offer=pack){
  return btn(a,art(i,j)+'<div class="paper"><div class="suit">'+suit(i,j)+'</div><strong>'+label(i,j)+'</strong><span>'+ability(i,j,d,offer)+'</span></div>'+(active?'<div class="tick">'+I('check',16)+'</div>':''),'card suit'+j,num(j)+' '+pressed(active))
 }
@@ -1610,5 +1611,7 @@ function practise(){
 }
 practise()
 window.addEventListener('hashchange',practise)
+// Fetch the full sheets once the start screen has settled. The build adds the version inside url().
+window.addEventListener('load',()=>setTimeout(()=>{for(const x of ['url(atlas.webp)','url(buyer.webp)'])new Image().src=x.slice(4,-1)},2500))
 if(invite&&invite!==game.code){tabMode=1;box(modeName(1),'<p>'+t('A friend wants to make a deal with you. Ready?|En vän vill göra affär med dig. Är du redo?|Друг хочет заключить с вами сделку. Готовы?')+'</p>'+joinForm())}
 })();

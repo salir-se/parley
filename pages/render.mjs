@@ -44,7 +44,7 @@ function home(template,l){
  return template.replace('<html lang="en"','<html lang="'+langs[l]+'"')
   .replace(/<title>.*?<\/title>/,()=>head(l,{title:ui.title[l],description:ui.description[l],path,data}))
   // The game draws over this at once. Crawlers that don't run scripts keep it.
-  .replace('id="app"></main>',()=>'id="app"><h1>'+esc(ui.title[l])+'</h1><p>'+esc(ui.description[l])+'</p></main>')
+  .replace('id="app"></main>',()=>'id="app"><div class="plain"><h1>'+esc(ui.title[l])+'</h1><p>'+esc(ui.description[l])+'</p></div></main>')
   .replace(/<section id="about".*?<\/section>/s,()=>about(l))
 }
 const mark='<svg viewBox="0 0 32 32" width="30" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#123b40"/><path d="M16 4Q17 15 27 16Q17 17 16 28Q15 17 5 16Q15 15 16 4" fill="#edc681"/></svg>'
@@ -73,7 +73,7 @@ function talk(x,l){
  return shell(l,{title:x.q[l]+' · Parley',description:summary(x.a[l]),path,type:'article',data},
 `<nav class="crumbs"><a href="${learn(l)}">${ui.all[l]}</a></nav>
 <article><h1>${esc(x.q[l])}</h1>
-<img src="/card-${art[x.kind]}.webp" width="540" height="360" alt="">
+<img src="/card-${art[x.kind]}.webp?v=__CARDS__" width="540" height="360" alt="">
 <h2>${ui.short[l]}</h2><p class="answer">${esc(x.a[l])}</p>
 <h2>${ui.say[l]}</h2>${x.say[l].map(s=>`<blockquote>${esc(s)}</blockquote>`).join('')}
 <h2>${ui.avoid[l]}</h2><blockquote class="no">${esc(x.no[l])}</blockquote>
@@ -83,7 +83,7 @@ function talk(x,l){
 }
 export function renderPages(template){
  const pages={},html=(path,text)=>pages[path]=['text/html; charset=utf-8',text]
- langs.forEach((k,l)=>{html('/'+k,home(template,l));html(learn(l),index(l));for(const x of talks)html(talkPath(l,x),talk(x,l))})
+ langs.forEach((k,l)=>{html('/'+k,home(template,l));html('/about/'+k,about(l));html(learn(l),index(l));for(const x of talks)html(talkPath(l,x),talk(x,l))})
  const routes=[l=>'/'+langs[l],learn,...talks.map(x=>l=>talkPath(l,x))]
  pages['/sitemap.xml']=['application/xml; charset=utf-8','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+
   routes.flatMap(path=>langs.map((_,l)=>`<url><loc>${ORIGIN+path(l)}</loc><lastmod>${PUBLISHED}</lastmod>${langs.map((k,i)=>`<xhtml:link rel="alternate" hreflang="${k}" href="${ORIGIN+path(i)}"/>`).join('')}</url>`)).join('\n')+'\n</urlset>\n']

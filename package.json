@@ -13,6 +13,7 @@
   },
   "name": "parley",
   "private": true,
+  "license": "MIT",
   "engines": {
     "bun": ">=1.5.0"
   },
