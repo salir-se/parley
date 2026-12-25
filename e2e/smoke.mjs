@@ -53,6 +53,11 @@ async function inspect(page,name,screen){
     for(const m of text.matchAll(/.{0,30}(\.\.(?!\.)|,\.|\s[,.;](?=\s)|\?\.|!\.|“\s|(?<!\p{L}[.,]?)\s”(?!\p{L})|\b(\p{L}{3,}) \2\b).{0,20}/giu))out.push('punctuation or repeated word: '+m[0].trim())
     if(ru)for(const m of text.matchAll(/\b[A-Za-z]{4,}(?: [A-Za-z]{3,})+\b/g))if(!/Alex|Maya|Reed|Chen|English|Parley|GPT|OpenAI|API/i.test(m[0]))out.push('untranslated: '+m[0])
     if(document.documentElement.scrollWidth>innerWidth+1)out.push('page scrolls sideways by '+(document.documentElement.scrollWidth-innerWidth)+'px')
+    // A dialog scrolls on its own, so the page check above can't see it.
+    if(root.matches('dialog')&&root.scrollWidth>root.clientWidth+1){
+      const edge=root.getBoundingClientRect().left+root.clientLeft+root.clientWidth,wide=[...root.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>edge+1)[0]
+      out.push('dialog scrolls sideways because of '+(wide?.className||wide?.tagName))
+    }
     for(const el of root.querySelectorAll('button,p,b,h1,h2,h3,strong,small,span,.paper,.script,blockquote')){
       if(!el.checkVisibility()||!el.textContent.trim()||el.closest('.sr,[aria-hidden=true]'))continue
       const css=getComputedStyle(el),hide=v=>v==='hidden'||v==='clip'

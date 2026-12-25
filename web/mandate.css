@@ -403,7 +403,7 @@ dialog .caseSpeaker .portrait{width:62px}
 .prompt{font-size:.92rem;line-height:1.3}
 .waitingMove i{display:inline-block;width:7px;height:7px;background:var(--gold);border-radius:50%;margin:0 3px}
 .chatLog{display:grid;gap:14px}
-.chatLine{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:start;gap:12px;padding:0;border:none;margin-right:6%}
+.chatLine{width:auto;background:none;display:grid;grid-template-columns:42px minmax(0,1fr);align-items:start;gap:12px;padding:0;border:none;margin-right:6%}
 .chatLine.seat1{margin:0 0 0 6%;grid-template-columns:minmax(0,1fr) 42px}
 .chatLine.seat1>div:first-child{grid-column:2;grid-row:1}
 .chatLine>div:last-child{padding:10px 16px 14px;border:1px solid var(--line);border-radius:3px 15px 15px;background:#224246}
@@ -560,4 +560,17 @@ dialog>.primary,dialog>.secondary{margin-top:10px}
  .spread{display:flex;gap:16px;min-height:0;overflow:auto;align-items:stretch;scroll-snap-type:x proximity;padding:16px 18px 24px;scroll-padding:18px}
  .spread .actionFace.card{flex:none;--size:240px;min-height:330px;scroll-snap-align:center;transform:none}
  .spread .actionFace.card.chosen{transform:translateY(-4px)}
+}
+
+/* Dialogs scroll down, never sideways: long words wrap and rows fold instead of pushing the edge out. */
+.modes,.join{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gLines>*,.gFinish>*,.gNav>*,.modes>*,.limits>*,.gBoardStep{min-width:0}
+.modes .option,.limits .option,.gBoardStep,.gFoot button{overflow-wrap:anywhere;hyphens:auto}
+.gFoot>div{flex-wrap:wrap}
+.gFoot button{max-width:100%;white-space:normal}
+@media(max-width:480px){
+ .limits.levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .gLines{grid-template-columns:minmax(0,1fr)}
+ .gLine{padding:10px 8px}.gLine>div{align-items:flex-start;gap:2px}.gBoardStep{flex:1 1 0;font-size:.74rem}.gBoardStep .lamps{padding:3px;gap:2px}.gArrow{margin-top:14px}
+ .gFoot>div{flex:1 1 100%;margin-left:0}.gFoot .primary{flex:1 1 auto}
 }
