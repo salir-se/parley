@@ -3520,6 +3520,23 @@ dialog > .secondary {
   font-size: 0.75rem;
   font-family: ui-monospace, monospace;
 }
+.siteLinks {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.githubLink {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--muted);
+  border-radius: 10px;
+}
+.githubLink:hover {
+  color: var(--gold);
+  background: #ffffff0a;
+}
 .privacyLink {
   padding: 10px;
   color: var(--gold);
@@ -3548,6 +3565,7 @@ dialog > .secondary {
   background: #f3d200;
 }
 .coffeeButton:focus-visible,
+.githubLink:focus-visible,
 .privacyLink:focus-visible {
   outline: 3px solid white;
   outline-offset: 4px;
