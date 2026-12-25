@@ -1,7 +1,6 @@
 FROM oven/bun:1.5.0-slim AS build
 WORKDIR /app
 COPY package.json ./
-COPY .openai/hosting.json .openai/hosting.json
 COPY scripts/ scripts/
 COPY src/ src/
 RUN bun run build

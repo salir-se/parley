@@ -55,9 +55,6 @@ for(const [path,[mime,text]] of Object.entries(pages)){
 }
 files['/index.html']=files['/en']
 fs.mkdirSync('dist/server',{recursive:true})
-fs.mkdirSync('dist/drizzle',{recursive:true})
-fs.mkdirSync('dist/.openai',{recursive:true})
-for(const name of [...fs.readdirSync('src/db').map(n=>['drizzle/'+n,'src/db/'+n]),['.openai/hosting.json','.openai/hosting.json']])put('dist/'+name[0],fs.readFileSync(name[1]))
 // Write then rename, so suites running in parallel never load a partial bundle.
 const partial='dist/server/index.js.'+process.pid
 fs.writeFileSync(partial,engineScript+'\n'+fs.readFileSync('src/server/archive.js','utf8')+'\n'+fs.readFileSync('src/server/results.js','utf8')+'\n'+fs.readFileSync('src/server/ai.js','utf8')+'\n'+fs.readFileSync('src/server/server.js','utf8')+'\nconst files='+JSON.stringify(files)+';\nexport default {fetch:handle};')

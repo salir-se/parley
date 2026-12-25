@@ -46,8 +46,6 @@ wrangler d1 migrations apply parley --remote
 wrangler deploy
 ```
 
-The build reads `.openai/hosting.json`, which is left over from the first site. The project ID in it gives no access.
-
 ## Before you invite people
 
 - **Limit requests.** The Bun server has no rate limit of its own, so add one for `/api/` in your proxy. The salir setup on Cloudflare allows 300 requests a minute per IP address.
