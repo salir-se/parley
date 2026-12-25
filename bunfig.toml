@@ -12,7 +12,6 @@ typeAware = true
 # Not converted to TypeScript yet. Take a file off this list when it is. See docs/TypeScript.md.
 ignorePatterns = [
   "promo/",
-  "scripts/art/record-demo.mjs",
   "src/web/*.js",
   "tests/*.mjs",
 ]

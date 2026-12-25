@@ -9,8 +9,9 @@ const HOSTS = new Map([
   ['staging', 'parley.salir.one'],
   ['production', 'parley.salir.se'],
 ]);
-const CHECKS = 30;
-const PAUSE = 10_000;
+const MAX_CHECKS = 30;
+const CHECK_TIMEOUT_MS = 10_000;
+const PAUSE_MS = 10_000;
 
 function run(...command: string[]): void {
   const { exitCode } = Bun.spawnSync(command, {
@@ -24,7 +25,7 @@ function run(...command: string[]): void {
 
 /** Returns what is wrong, or null when the page and the database both answer. */
 async function findProblem(origin: string): Promise<string | null> {
-  const signal = AbortSignal.timeout(PAUSE);
+  const signal = AbortSignal.timeout(CHECK_TIMEOUT_MS);
   try {
     const page = await fetch(origin, { signal });
     const leaderboard = await fetch(origin + '/api/results', {
@@ -37,6 +38,18 @@ async function findProblem(origin: string): Promise<string | null> {
     return isHealthy ? null : `page ${page.status}, leaderboard ${leaderboard.status}`;
   } catch (error) {
     return error instanceof Error ? error.message : String(error);
+  }
+}
+
+/** A new custom domain can take a few minutes to receive its certificate, so keep trying. */
+async function waitUntilHealthy(origin: string): Promise<void> {
+  let problem = await findProblem(origin);
+  for (let check = 1; problem && check < MAX_CHECKS; check += 1) {
+    await Bun.sleep(PAUSE_MS);
+    problem = await findProblem(origin);
+  }
+  if (problem) {
+    throw new Error(`Deployed, but ${origin} is not healthy: ${problem}`);
   }
 }
 
@@ -56,14 +69,6 @@ const target = ['--env', environment];
 run('bunx', WRANGLER, 'd1', 'migrations', 'apply', 'DB', '--remote', ...target);
 run('bunx', WRANGLER, 'deploy', ...target);
 
-// A new custom domain can take a few minutes to receive its certificate.
 const origin = 'https://' + host;
-let problem = await findProblem(origin);
-for (let attempt = 1; problem && attempt < CHECKS; attempt += 1) {
-  await Bun.sleep(PAUSE);
-  problem = await findProblem(origin);
-}
-if (problem) {
-  throw new Error(`Deployed, but ${origin} is not healthy: ${problem}`);
-}
+await waitUntilHealthy(origin);
 console.log('Live and reading D1: ' + origin);

@@ -29,12 +29,14 @@ const ASSET_CACHE = new Map([
   ['.jpg', DAY],
   ['.png', DAY],
 ]);
+const JAVASCRIPT = 'text/javascript; charset=utf-8';
 const TEXT_TYPES = new Map([
   ['.css', 'text/css; charset=utf-8'],
   ['.html', 'text/html; charset=utf-8'],
-  ['.js', 'text/javascript; charset=utf-8'],
+  ['.js', JAVASCRIPT],
   ['.txt', 'text/plain; charset=utf-8'],
 ]);
+/** The style sheets that carry a release mark, without ".css". */
 const STYLES = ['style', 'mandate', 'guide'];
 
 const isAsset = (name: string): boolean => ASSET_CACHE.has(extname(name));
@@ -140,19 +142,16 @@ function readTexts(paths: string[], addVersions: (text: string) => string): Text
   return texts;
 }
 
-function textOf(texts: Texts, name: string): string {
+function getFile(texts: Texts, name: string): SiteFile {
   const file = texts.get(name);
   if (!file) {
     throw new Error('Missing ' + name);
   }
-  return file.body;
+  return file;
 }
 
 function changeText(texts: Texts, name: string, change: (body: string) => string): void {
-  const file = texts.get(name);
-  if (!file) {
-    throw new Error('Missing ' + name);
-  }
+  const file = getFile(texts, name);
   texts.set(name, { ...file, body: change(file.body) });
 }
 
@@ -173,8 +172,9 @@ function stampRelease(texts: Texts): void {
  */
 function inlineEverything(texts: Texts): string {
   const inline = (name: string): string =>
-    textOf(texts, '/' + name).replaceAll('</script', '<\\/script');
-  return textOf(texts, '/index.html')
+    getFile(texts, '/' + name).body.replaceAll('</script', '<\\/script');
+  const page = getFile(texts, '/index.html').body;
+  return page
     .replace(
       /<link rel="stylesheet" href="([a-z]+\.css)" \/>/g,
       (_, name: string) => `<style data-from="${name}">${inline(name)}</style>`,
@@ -213,7 +213,7 @@ const texts = readTexts(
 );
 
 export const engineScript = await buildEngineScript();
-texts.set('/engine.js', { type: 'text/javascript; charset=utf-8', body: engineScript });
+texts.set('/engine.js', { type: JAVASCRIPT, body: engineScript });
 stampRelease(texts);
 
 const pageCss = readFileSync(join(ROOT, 'src/pages/page.css'), 'utf8');
