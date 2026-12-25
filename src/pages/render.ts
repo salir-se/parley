@@ -4,6 +4,14 @@ import type { Language, Talk } from './content';
 import { LANGUAGE_IDS, ORIGIN, renderHead, shareImage } from './head';
 import type { PageInfo, PathIn } from './head';
 import { escapeHtml, summarize } from './html';
+import {
+  PRIVACY_CONTACT,
+  PRIVACY_UPDATED,
+  privacyController,
+  privacySections,
+  privacyText,
+} from './privacy';
+import type { PrivacySection } from './privacy';
 
 export interface Page {
   type: string;
@@ -37,6 +45,7 @@ const XML = 'application/xml; charset=utf-8';
 
 const homePath: PathIn = (language) => '/' + LANGUAGES[language];
 const learnPath: PathIn = (language) => homePath(language) + '/learn';
+const privacyPath: PathIn = (language) => homePath(language) + '/privacy';
 const talkPath =
   (talk: Talk): PathIn =>
   (language) =>
@@ -288,8 +297,61 @@ ${talkList(language, talk)}`,
   );
 }
 
+/** Shows the visitor's own ID, which is read in the browser and sent nowhere. */
+const SHOW_PLAYER_ID = `<script>
+{
+  const linked = localStorage.getItem('parley-device');
+  const own = JSON.parse(localStorage.getItem('parley-owner') ?? 'null');
+  const id = linked ?? own;
+  if (id) {
+    document.querySelector('#playerId').textContent = id;
+  }
+}
+</script>`;
+
+const linkContact = (html: string): string =>
+  html.replaceAll(PRIVACY_CONTACT, `<a href="mailto:${PRIVACY_CONTACT}">${PRIVACY_CONTACT}</a>`);
+
+function renderPrivacySection(section: PrivacySection, language: Language): string {
+  const paragraphs = section.text?.[language].map((text) => `<p>${escapeHtml(text)}</p>`) ?? [];
+  const points = section.points?.[language].map((point) => `<li>${escapeHtml(point)}</li>`) ?? [];
+  const list = points.length > 0 ? `<ul class="points">${points.join('')}</ul>` : '';
+  return linkContact(
+    `<h2>${escapeHtml(section.heading[language])}</h2>${paragraphs.join('')}${list}`,
+  );
+}
+
+function renderPrivacy(language: Language, css: string): string {
+  const title = privacyText.title[language];
+  const page: PageInfo = {
+    title: title + ' · Parley',
+    description: privacyText.description[language],
+    path: privacyPath,
+    data: [PUBLISHER, breadcrumbs(language, [[title, privacyPath(language)]])],
+  };
+  const sections = privacySections.map((section) => renderPrivacySection(section, language));
+
+  return renderShell(
+    language,
+    css,
+    page,
+    `<h1>${escapeHtml(title)}</h1>
+<p class="answer">${escapeHtml(privacyText.summary[language])}</p>
+${sections.join('\n')}
+<div class="playerId">
+<h3>${escapeHtml(privacyText.yourId[language])}</h3>
+<code id="playerId">${escapeHtml(privacyText.noId[language])}</code>
+<p>${escapeHtml(privacyText.idWarning[language])}</p>
+</div>
+<h2>${escapeHtml(privacyController.heading[language])}</h2>
+<p>${linkContact(escapeHtml(privacyController.text[language]))}</p>
+<p class="updated">${privacyText.updated[language]}: <time>${PRIVACY_UPDATED}</time></p>
+${SHOW_PLAYER_ID}`,
+  );
+}
+
 function renderSitemap(): string {
-  const paths = [homePath, learnPath, ...talks.map(talkPath)];
+  const paths = [homePath, learnPath, privacyPath, ...talks.map(talkPath)];
   const entries = paths.flatMap((path) => {
     const translations = LANGUAGE_IDS.map(
       (id) =>
@@ -356,6 +418,7 @@ export function renderPages(template: string, css: string): Map<string, Page> {
     // The game fetches this part alone when a player changes language on the start screen.
     addHtml('/about' + homePath(language), renderAbout(language));
     addHtml(learnPath(language), renderTalkIndex(language, css));
+    addHtml(privacyPath(language), renderPrivacy(language, css));
     for (const talk of talks) {
       addHtml(talkPath(talk)(language), renderTalk(talk, language, css));
     }

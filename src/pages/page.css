@@ -177,3 +177,32 @@ blockquote {
     font-size: 0.95rem;
   }
 }
+h3 {
+  margin: 0 0 8px;
+  font-size: 1.0625rem;
+}
+.points {
+  margin: 0;
+  padding-left: 22px;
+}
+.points li {
+  margin-bottom: 8px;
+}
+.playerId {
+  margin: 22px 0;
+  padding: 16px 18px;
+  background: #ffffff0d;
+  border-radius: 12px;
+}
+.playerId code {
+  color: var(--gold);
+  overflow-wrap: anywhere;
+}
+.playerId p {
+  margin: 8px 0 0;
+  font-size: 0.95rem;
+}
+.updated {
+  margin-top: 32px;
+  color: var(--muted);
+}

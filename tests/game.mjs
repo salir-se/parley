@@ -1075,7 +1075,7 @@ new Function(
   const locs = [...(await (await get('/sitemap.xml')).text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(
     (m) => m[1],
   );
-  assert.equal(locs.length, 3 * (talks.length + 2));
+  assert.equal(locs.length, 3 * (talks.length + 3));
   const titles = new Set();
   for (const loc of locs) {
     const res = await get(loc.slice(origin.length));
