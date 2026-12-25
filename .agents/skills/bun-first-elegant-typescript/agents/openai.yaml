@@ -1,0 +1,14 @@
+interface:
+  display_name: Bun-first Elegant TypeScript
+  short_description: Write, review and verify readable TypeScript with Bun
+  default_prompt: Use $bun-first-elegant-typescript to simplify this TypeScript code,
+    preserve its behavior and verify the changes with Bun.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

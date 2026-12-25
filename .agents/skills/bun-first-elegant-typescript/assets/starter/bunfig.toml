@@ -1,0 +1,25 @@
+[fmt]
+printWidth = 100
+tabWidth = 2
+useTabs = false
+semi = true
+singleQuote = true
+jsxSingleQuote = false
+trailingComma = "all"
+bracketSpacing = true
+arrowParens = "always"
+endOfLine = "lf"
+
+[lint]
+typeAware = true
+
+[lint.rules]
+"curly" = ["error", "all"]
+"eqeqeq" = ["error", "always"]
+"no-var" = "error"
+"prefer-const" = "error"
+"@typescript-eslint/no-explicit-any" = "error"
+"@typescript-eslint/no-floating-promises" = ["error", { ignoreVoid = false }]
+"@typescript-eslint/no-misused-promises" = "error"
+"@typescript-eslint/only-throw-error" = "error"
+"@typescript-eslint/switch-exhaustiveness-check" = "error"

@@ -1,7 +1,7 @@
 export const meta = {
   name: 'elegant-code',
-  description: 'Apply the elegant-code skill to every code file, one owner per area, then review for changed behaviour',
-  whenToUse: 'When code quality has drifted and the project should be brought back to the elegant-code skill',
+  description: 'Apply the bun-first-elegant-typescript skill to every code file, one owner per area, then review for changed behaviour',
+  whenToUse: 'When code quality has drifted and the project should be brought back to the bun-first-elegant-typescript skill',
   phases: [
     { title: 'Refactor', detail: 'one agent per area, each in its own worktree' },
     { title: 'Review', detail: 'reviewers try to prove that behaviour changed or code got worse' },
@@ -19,7 +19,7 @@ const COMMON = `You improve the code of Parley, a sales-negotiation card game (B
 You work in your OWN git worktree. If \`git rev-parse --show-toplevel\` is the main checkout (the first line of \`git worktree list\`), stop and report that.
 Run \`git checkout -B elegant/<area> ${base}\`. If node_modules is missing, link the one in the main checkout, and never commit that link.
 
-READ FIRST: .agents/skills/elegant-code/SKILL.md with its references, docs/Code.md and bunfig.toml.
+READ FIRST: .agents/skills/bun-first-elegant-typescript/SKILL.md with its references, docs/Code.md and bunfig.toml.
 
 RULES
 - Refactor only. Behaviour, texts, numbers, addresses, storage keys, HTML, appearance and stored data stay the same. Report real bugs in "bugs" instead of fixing them silently.
@@ -31,7 +31,7 @@ RULES
 
 CHECKS: \`bun run verify\`, \`test\`, \`test:hosting\`, \`test:cloudflare\`, and \`SMOKE_WORKERS=3 bun run test:smoke\`. Run the ones that fit before you start and after you finish. Also compare the old and new code directly with a temporary script.
 
-WHEN DONE: commit on elegant/<area>. List only checks you really ran, with their real result. Scores follow the skill's scorecard (0-45).`
+WHEN DONE: commit on elegant/<area>. List only checks you really ran, with their real result. Scores follow the scorecard in the skill's references/review.md (0-60).`
 
 const texts = { type: 'array', items: { type: 'string' } }
 const RESULT = {
@@ -130,7 +130,7 @@ const reviews = await parallel(LENSES.map((lens, n) => () => agent(
   `Try to REFUTE that this refactoring changed nothing for players and made the code better. Focus on ${lens}.
 Branches from ${base}: ${committed.map((result) => `${result.branch} (${result.commit})`).join('; ')}.
 Claims: ${JSON.stringify(committed)}
-Read .agents/skills/elegant-code/SKILL.md and every diff. Merge the branches in your own temporary worktree, run all checks from package.json there, and remove it afterwards. Do not edit the main checkout, push, deploy, or open .env* or .secrets.
+Read .agents/skills/bun-first-elegant-typescript/SKILL.md and every diff. Merge the branches in your own temporary worktree, run all checks from package.json there, and remove it afterwards. Do not edit the main checkout, push, deploy, or open .env* or .secrets.
 Report only what you proved, most serious first. An empty list is a fine answer if you really tried.`,
   { label: `review ${n + 1}`, phase: 'Review', schema: REVIEW },
 )))
