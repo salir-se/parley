@@ -156,6 +156,7 @@ async function buildAnalytics(): Promise<string> {
   const path = join(ASSETS, ANALYTICS_FILE);
   if (!POSTHOG.token || !POSTHOG.host) {
     rmSync(path, { force: true });
+    console.log('No PostHog project is set, so this build counts nothing. See docs/Analytics.md.');
     return '';
   }
   const outputs = await bundle({
