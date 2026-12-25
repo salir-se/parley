@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 
 import { cx } from '#css';
+import { actionRow, buttonLook, layoutRow } from '#recipes';
 import { cap, cash } from '#engine';
 import type { MatchView, Side } from '#engine';
 import { BUYER } from '#engine/codes';
@@ -32,11 +33,11 @@ function MatchTitle({ state }: { state: AppState }): ReactElement {
   const match = game.s;
   const round = Math.min(cap(match), 1 + Math.floor(match.log.length / 2));
   return (
-    <div data-part="title" className={cx('flex line', titleRow.row)}>
-      <div className={cx('flex', titleRow.names)}>
+    <div data-part="title" className={cx(layoutRow({ isSpread: true }), titleRow.row)}>
+      <div className={cx(layoutRow(), titleRow.names)}>
         <button
           data-act="brief"
-          className={cx('title', styles.storyButton)}
+          className={cx(buttonLook({ look: 'title' }), styles.storyButton)}
           aria-haspopup="dialog"
           onClick={() => openDialog({ kind: hidesLimits ? 'story' : 'limits' })}
         >
@@ -49,7 +50,11 @@ function MatchTitle({ state }: { state: AppState }): ReactElement {
       <b className={titleRow.middle}>
         {t(common.round)} {round} / {cap(match)}
       </b>
-      <button data-act="setup" className={cx('gold', titleRow.button)} onClick={openSetup}>
+      <button
+        data-act="setup"
+        className={cx(buttonLook({ look: 'text' }), titleRow.button)}
+        onClick={openSetup}
+      >
         <Icon name="slider" size={16} />
         {t(at(modeNames, game.mode))}
         <Icon name="down" size={14} />
@@ -81,18 +86,32 @@ function Lobby({ game }: { game: Game }): ReactElement {
       <div className={styles.roomCode}>
         {code.slice(0, 5)} {code.slice(5)}
       </div>
-      <div className="actions flex">
-        <button data-act="copycode" className="secondary" onClick={() => void copy(code)}>
+      <div className={actionRow()}>
+        <button
+          data-act="copycode"
+          className={buttonLook({ look: 'secondary' })}
+          onClick={() => void copy(code)}
+        >
           {t(text.copyCode)}
         </button>
-        <button data-act="copylink" className="primary" onClick={() => void copy(link)}>
+        <button
+          data-act="copylink"
+          className={buttonLook({ look: 'primary' })}
+          onClick={() => void copy(link)}
+        >
           {t(text.copyLink)}
         </button>
       </div>
       <p id="copymsg" className={styles.lobbyText} role="status">
         {message}
       </p>
-      <input readOnly aria-label="URL" className={styles.link} value={link} />
+      <input
+        data-part="invite-link"
+        readOnly
+        aria-label="URL"
+        className={styles.link}
+        value={link}
+      />
       <p className={styles.lobbyText}>{t(text.sendLink)}</p>
     </div>
   );
@@ -108,7 +127,11 @@ function HandOver({ side }: { side: Side }): ReactElement {
         {t(sideNames[side])} · {fullNames[side]}
       </h1>
       <p>{t(text.passScreen)}</p>
-      <button data-act="uncover" className={cx('primary', styles.showCards)} onClick={showHand}>
+      <button
+        data-act="uncover"
+        className={cx(buttonLook({ look: 'primary' }), styles.showCards)}
+        onClick={showHand}
+      >
         {t(text.showCards)}
       </button>
     </div>

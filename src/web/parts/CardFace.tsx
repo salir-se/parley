@@ -2,6 +2,7 @@
 import type { ReactElement } from 'react';
 
 import { cx } from '#css';
+import { cardPaper, cardStack } from '#recipes';
 import { intentEffect, isTrick, luckChance, otherSide, ruleOf, TRICK_COST, which } from '#engine';
 import type { MatchView, Reaction, Side } from '#engine';
 import { FIRST_LUCK_CARD } from '#engine/codes';
@@ -115,8 +116,8 @@ export function CardFace({ look, match, side, card, reply, offer }: CardFaceProp
         fallback={colourOf(card)}
         className={styles.picture({ look })}
       />
-      <div className={cx('paper', styles.paper)}>
-        <div className={cx('suit', styles.stack)}>
+      <div className={cx(cardPaper(), styles.paper)}>
+        <div className={cx(cardStack(), styles.stack)}>
           {isLuckCard(card) ? t(common.luckCard) : stackName(t, side, which(card))}
         </div>
         <strong className={styles.name({ look })}>{cardName(t, side, card)}</strong>

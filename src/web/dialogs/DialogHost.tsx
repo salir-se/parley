@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { MouseEvent, ReactElement, SyntheticEvent } from 'react';
 
+import { optionButton } from '#recipes';
 import { SELLER } from '#engine/codes';
 import { changeLanguage } from '@/game/address';
 import { closeDialog, isAtMenu, isWatching, openDialog, viewerOf } from '@/game/app';
@@ -36,7 +37,7 @@ function LanguageDialog(): ReactElement {
           key={language}
           data-act="lang"
           data-n={k}
-          className="option"
+          className={optionButton()}
           onClick={() => changeLanguage(language)}
         >
           {languageNames[language]}

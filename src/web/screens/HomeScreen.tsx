@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactElement } from 'react';
 
 import { cx } from '#css';
+import { buttonLook, cardFrame, cardPaper, cardStack, kickerText } from '#recipes';
 import { stories } from '#engine';
 import { Kind, SELLER } from '#engine/codes';
 import { useT } from '#i18n';
@@ -9,6 +10,7 @@ import { openDialog } from '@/game/app';
 import { openSetup, quickGame, resumeMatch } from '@/game/match';
 import { closed } from '@/game/progress';
 import { StackArt } from '@/parts/Art';
+import { stackColour } from '@/parts/suit.styles';
 import { Icon } from '@/parts/Icon';
 import { common, stackName } from '@/texts/common';
 import { storyTitle } from '@/texts/stories';
@@ -32,12 +34,12 @@ function ShowCard({ stack, place }: { stack: number; place: number }): ReactElem
     zIndex: 5 - Math.abs(place),
   };
   return (
-    <div className={cx(`card suit${stack}`, styles.card)} style={style}>
+    <div className={cx(cardFrame(), stackColour(stack), styles.card)} style={style}>
       <StackArt side={SELLER} stack={stack} className={styles.picture({ row: rowOf(stack) })} />
-      <div className={cx('paper', styles.paper)}>
+      <div className={cx(cardPaper(), styles.paper)}>
         {place === 0 ? (
           <>
-            <div className={cx('suit', styles.stack)}>{stackName(t, SELLER, stack)}</div>
+            <div className={cx(cardStack(), styles.stack)}>{stackName(t, SELLER, stack)}</div>
             <strong className={styles.cardName}>{t(text.cardName)}</strong>
             <span className={styles.cardLine}>“{t(text.cardLine)}”</span>
           </>
@@ -57,7 +59,7 @@ export function HomeScreen({ resumable }: { resumable: number | null }): ReactEl
   return (
     <section data-part="start" className={styles.start}>
       <div className={styles.copy}>
-        <div className={cx('kicker', styles.kicker)}>
+        <div className={cx(kickerText(), styles.kicker)}>
           <Icon name="star" size={15} />
           {t(text.kicker)}
         </div>
@@ -67,14 +69,18 @@ export function HomeScreen({ resumable }: { resumable: number | null }): ReactEl
         </h1>
         <p className={styles.text}>{t(text.lead)}</p>
         <div className={styles.choices}>
-          <button data-act="quick" className={cx('primary', styles.playButton)} onClick={quickGame}>
+          <button
+            data-act="quick"
+            className={cx(buttonLook({ look: 'primary' }), styles.playButton)}
+            onClick={quickGame}
+          >
             <Icon name="play" size={18} />
             {t(common.playNow)}
           </button>
           {resumable !== null && (
             <button
               data-act="resumeGame"
-              className={cx('secondary', styles.resumeButton)}
+              className={cx(buttonLook({ look: 'secondary' }), styles.resumeButton)}
               onClick={resumeMatch}
             >
               <Icon name="history" size={18} />
@@ -83,7 +89,7 @@ export function HomeScreen({ resumable }: { resumable: number | null }): ReactEl
           )}
           <button
             data-act="setup"
-            className={cx('secondary', styles.choiceButton)}
+            className={cx(buttonLook({ look: 'secondary' }), styles.choiceButton)}
             onClick={openSetup}
           >
             <Icon name="slider" size={18} />
@@ -91,7 +97,7 @@ export function HomeScreen({ resumable }: { resumable: number | null }): ReactEl
           </button>
           <button
             data-act="guide"
-            className={cx('secondary', styles.choiceButton)}
+            className={cx(buttonLook({ look: 'secondary' }), styles.choiceButton)}
             onClick={() => openDialog({ kind: 'guide' })}
           >
             <Icon name="help" />

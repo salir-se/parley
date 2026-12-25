@@ -48,9 +48,12 @@ export async function tryPlans(tab: Tab, maxOptions = Infinity): Promise<void> {
 
   const optionCount = unscored.length;
   await tab.press('node', Math.min(3, optionCount - 1));
-  await tab.page.waitForSelector('[data-part=tree][data-ready=true] .score:is(.good,.fair,.poor)', {
-    timeout: SCORING_PATIENCE,
-  });
+  await tab.page.waitForSelector(
+    '[data-part=tree][data-ready=true] [data-grade]:not([data-grade=hidden])',
+    {
+      timeout: SCORING_PATIENCE,
+    },
+  );
   await tab.inspect('decision tree');
   for (let option = 0; option < Math.min(optionCount, maxOptions); option += 1) {
     await tryOption(tab, option, optionCount);

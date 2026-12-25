@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
 
 import { cx } from '#css';
+import { actionRow, buttonLook, optionButton } from '#recipes';
 import { achievements, at, scoreDeal } from '#engine';
 import { BUYER, SELLER } from '#engine/codes';
 import { useT } from '#i18n';
@@ -56,7 +57,11 @@ function MyStats({ wins }: { wins: readonly GameSummary[] }): ReactElement {
       <span>
         {t(text.wins)} · {wins.length}
       </span>
-      <button data-act="medals" className="gold" onClick={() => openDialog({ kind: 'medals' })}>
+      <button
+        data-act="medals"
+        className={buttonLook({ look: 'text' })}
+        onClick={() => openDialog({ kind: 'medals' })}
+      >
         <Icon name="star" size={15} />
         {earned}/{awardNames.length}
       </button>
@@ -93,7 +98,7 @@ function StandingRow({ row, rank, onRemove, onHide }: StandingRowProps): ReactEl
           <div className={styles.replayActions}>
             <button
               data-act="viewPublic"
-              className={cx('gold', styles.watchButton)}
+              className={cx(buttonLook({ look: 'text' }), styles.watchButton)}
               onClick={() => void watchShared(watchid)}
             >
               <Icon name="play" size={14} />
@@ -102,7 +107,7 @@ function StandingRow({ row, rank, onRemove, onHide }: StandingRowProps): ReactEl
             {mine && (
               <button
                 data-act="hideFilm"
-                className={cx('gold', styles.withdrawButton)}
+                className={cx(buttonLook({ look: 'text' }), styles.withdrawButton)}
                 onClick={() => onHide(mine)}
               >
                 {t(text.withdraw)}
@@ -117,7 +122,7 @@ function StandingRow({ row, rank, onRemove, onHide }: StandingRowProps): ReactEl
         {mine && (
           <button
             data-act="unpost"
-            className={cx('gold', styles.removeButton)}
+            className={cx(buttonLook({ look: 'text' }), styles.removeButton)}
             onClick={() => onRemove(mine)}
           >
             {t(text.remove)}
@@ -197,7 +202,7 @@ function StandingsList({ board, onlyWithReplay }: BoardChoice): ReactElement {
             <button
               key={matchId}
               data-act="unpost"
-              className="option"
+              className={optionButton()}
               onClick={() => remove(matchId)}
             >
               {t(text.remove)} · {matchId.slice(0, 7)}
@@ -261,11 +266,11 @@ export function ScoresDialog({ board: firstBoard }: { board: number }): ReactEle
           onlyWithReplay={onlyWithReplay}
         />
       </div>
-      <div className="actions flex">
+      <div className={actionRow()}>
         {best && (
           <button
             data-act="bestRun"
-            className="secondary"
+            className={buttonLook({ look: 'secondary' })}
             onClick={() => void openRecording(best.id, true)}
           >
             {t(text.reviewBest)}
@@ -273,14 +278,14 @@ export function ScoresDialog({ board: firstBoard }: { board: number }): ReactEle
         )}
         <button
           data-act="medals"
-          className="secondary"
+          className={buttonLook({ look: 'secondary' })}
           onClick={() => openDialog({ kind: 'medals' })}
         >
           {t(common.achievements)}
         </button>
         <button
           data-act="challenge"
-          className="gold"
+          className={buttonLook({ look: 'text' })}
           onClick={() => openDialog({ kind: 'puzzle' })}
         >
           {t(common.puzzle)}
@@ -299,7 +304,7 @@ export function MedalsDialog(): ReactElement {
         const isEarned = hasAward(badges, award);
         return (
           <article key={award}>
-            <b className={isEarned ? 'gold' : ''}>
+            <b className={isEarned ? styles.earned : ''}>
               <Icon name={isEarned ? 'star' : 'target'} size={15} /> {t(name)}
             </b>
             <p>{t(at(awardTexts, award))}</p>
@@ -308,7 +313,7 @@ export function MedalsDialog(): ReactElement {
       })}
       <button
         data-act="leader"
-        className="primary"
+        className={buttonLook({ look: 'primary' })}
         onClick={() => openDialog({ kind: 'scores', board: ALL_BOARDS })}
       >
         {t(common.leaderboard)}
@@ -379,7 +384,7 @@ export function ShareDialog({ state }: { state: AppState }): ReactElement | null
       </p>
       <button
         data-act="publishScore"
-        className="primary"
+        className={buttonLook({ look: 'primary' })}
         disabled={isSending}
         onClick={() => void send()}
       >

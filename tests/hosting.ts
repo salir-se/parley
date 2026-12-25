@@ -34,7 +34,7 @@ async function checkFiles(): Promise<void> {
   const html = await (await fetch(base)).text();
   assert.match(html, /Parley/);
   const inlined = [...html.matchAll(/data-from="([a-z]+\.(?:js|css))"/g)].map(([, name]) => name);
-  assert.deepEqual(inlined, ['panda.css', 'style.css', 'mandate.css', 'app.js']);
+  assert.deepEqual(inlined, ['panda.css', 'app.js']);
   for (const name of [
     ...inlined,
     ...['buyer.webp', 'atlas.webp', 'card-s0-0.webp', 'card-s0-0.avif', 'card-b5-5.webp'],

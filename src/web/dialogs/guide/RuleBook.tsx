@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import type { ReactElement } from 'react';
 
+import { buttonLook } from '#recipes';
 import { useT } from '#i18n';
 import type { Text } from '#i18n';
 import { Rich } from '@/parts/Rich';
@@ -27,7 +28,12 @@ export function RuleBook({ onReturn }: { onReturn: () => void }): ReactElement {
   return (
     <div className={styles.book}>
       {/* The button that opened this page is gone, so the focus moves here. */}
-      <button autoFocus data-act="lessonReturn" className="gold" onClick={onReturn}>
+      <button
+        autoFocus
+        data-act="lessonReturn"
+        className={buttonLook({ look: 'text' })}
+        onClick={onReturn}
+      >
         {returnLabel}
       </button>
       {ruleSections.map(({ heading, text, steps, points }, k) => (
@@ -50,7 +56,11 @@ export function RuleBook({ onReturn }: { onReturn: () => void }): ReactElement {
           )}
         </Fragment>
       ))}
-      <button data-act="lessonReturn" className="secondary" onClick={onReturn}>
+      <button
+        data-act="lessonReturn"
+        className={buttonLook({ look: 'secondary' })}
+        onClick={onReturn}
+      >
         {returnLabel}
       </button>
     </div>

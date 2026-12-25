@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import type { ReactElement } from 'react';
 
 import { cx } from '#css';
+import { buttonLook, layoutRow, optionButton } from '#recipes';
 import { at, canAgree, ownSecret, SIGN, visible, which } from '#engine';
 import type { MatchView, PlanNode, Reaction, Side } from '#engine';
 import { BUYER, Clue, Kind, Light, Reply } from '#engine/codes';
@@ -148,11 +149,11 @@ export function Planner({ state }: { state: AppState }): ReactElement {
   const canSign = Boolean(match.canAccept);
   return (
     <section className={styles.pane}>
-      <div className={cx('flex line', styles.head)}>
+      <div className={cx(layoutRow({ isSpread: true }), styles.head)}>
         <h2 className={styles.heading}>{t(text.heading)}</h2>
         <button
           data-act="forecastHelp"
-          className={cx('gold', styles.helpButton)}
+          className={cx(buttonLook({ look: 'text' }), styles.helpButton)}
           onClick={() => openDialog({ kind: 'planHelp' })}
         >
           <Icon name="help" size={16} />
@@ -175,7 +176,7 @@ export function Planner({ state }: { state: AppState }): ReactElement {
               key={reply}
               data-act="planRx"
               data-n={reply}
-              className={cx('option', styles.reply)}
+              className={cx(optionButton(), styles.reply)}
               aria-pressed={draft.reply === reply}
               onClick={() => chooseReply(reply)}
             >
@@ -189,7 +190,7 @@ export function Planner({ state }: { state: AppState }): ReactElement {
         <Verdict match={match} side={side} draft={draft} plan={plan} />
       </div>
       {opening?.stack === Kind.price && (
-        <div className={cx('flex', styles.terms)}>
+        <div className={cx(layoutRow(), styles.terms)}>
           <PricePicker match={match} draft={draft} label={t(common.pricePerYear)} />
           <TermsPicker draft={draft} />
         </div>
@@ -202,7 +203,7 @@ export function Planner({ state }: { state: AppState }): ReactElement {
           {opening && plan.tree && (
             <button
               data-act="bestLine"
-              className={cx('secondary', styles.action)}
+              className={cx(buttonLook({ look: 'secondary' }), styles.action)}
               onClick={showBestLine}
             >
               <Icon name="star" size={15} />
@@ -211,7 +212,7 @@ export function Planner({ state }: { state: AppState }): ReactElement {
           )}
           <button
             data-act="newPlan"
-            className={cx('primary', styles.action)}
+            className={cx(buttonLook({ look: 'primary' }), styles.action)}
             disabled={!opening}
             onClick={takePlannedCard}
           >

@@ -28,15 +28,16 @@ Code follows the skills in `.agents/skills/`: `elegant-code` everywhere, and `th
 ## Styles
 
 - Styles are written with [Panda CSS](https://panda-css.com) and follow its skills in `.agents/skills/`. Panda reads them at build time, so a value it can't see in the code produces no CSS.
-- Colours and fonts are in `src/web/theme/tokens.ts`, screen widths and states in `src/web/theme/conditions.ts`. After changing them, run `bunx panda codegen`.
+- A component's styles are in `Name.styles.ts` next to it. Looks that many screens share are recipes in `src/web/theme/recipes/`, imported from `#recipes`. A screen's own styles always win over a recipe.
+- The rest of `src/web/theme/` holds colours and fonts (`tokens.ts`), screen widths and states (`conditions.ts`), movement (`keyframes.ts`), and plain elements and the footer (`global.ts`). After changing any of it, run `bunx panda codegen`.
 - `src/styled-system/` is generated. Never edit it, and don't commit it.
-- `style.css` and `mandate.css` still hold the parts that haven't moved. They are in the `legacy` layer, so any Panda style wins over them.
+- `src/pages/page.css` styles the "what to say" pages, which are built without React or Panda.
 
 ## Imports
 
 | Alias | Means |
 | --- | --- |
-| `#engine`, `#engine/…`, `#i18n`, `#css` | The modules used almost everywhere. `#css` is Panda's `css`, `cva` and `cx` |
+| `#engine`, `#engine/…`, `#i18n`, `#css`, `#recipes` | The modules used almost everywhere. `#css` is Panda's `css`, `cva` and `cx` |
 | `@/…` | `src/web/…` |
 | `~/…` | The project folder |
 

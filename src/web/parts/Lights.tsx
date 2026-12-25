@@ -1,16 +1,18 @@
 import type { ReactElement } from 'react';
 
 import { cx } from '#css';
+import { lampLight, lampRow } from '#recipes';
 import { at, lights, visible } from '#engine';
 import type { MatchView, Side } from '#engine';
 import { useT } from '#i18n';
 import type { Translate } from '#i18n';
 import { lightNames, lightRules, lightStates } from '@/texts/common';
-import { SHAPES } from './Lights.config';
+import { SHAPES, STATES } from './Lights.config';
+import * as styles from './Lights.styles';
 
 function Lamp({ value, light }: { value: number; light: number }): ReactElement {
   return (
-    <i className={`lamp l${value}`}>
+    <i data-light={value} className={lampLight({ state: at(STATES, value) })}>
       <svg
         viewBox="0 0 24 24"
         fill="none"
@@ -36,11 +38,11 @@ interface LampsProps {
 export function Lamps({ values, className }: LampsProps): ReactElement {
   const { t } = useT();
   return (
-    <span className={cx('lamps', className)}>
+    <span className={cx(lampRow(), className)}>
       {values.map((value, light) => (
         <Lamp key={light} value={value} light={light} />
       ))}
-      <span className="sr">
+      <span data-spoken className={styles.spoken}>
         {values.map((value, light) => describe(t, value, light)).join(', ')}
       </span>
     </span>
@@ -50,12 +52,14 @@ export function Lamps({ values, className }: LampsProps): ReactElement {
 export function LightRow({ match, side }: { match: MatchView; side: Side }): ReactElement {
   const { t } = useT();
   return (
-    <div className="lightRow">
+    <div data-part="lights" className={styles.row}>
       {lights(visible(match, side)).map((value, light) => (
-        <span key={light} className="lightItem" title={describe(t, value, light)}>
+        <span key={light} className={styles.light} title={describe(t, value, light)}>
           <Lamp value={value} light={light} />
           {t(at(lightNames, light))}
-          <span className="sr">: {t(at(lightStates, value))}</span>
+          <span data-spoken className={styles.spoken}>
+            : {t(at(lightStates, value))}
+          </span>
         </span>
       ))}
     </div>

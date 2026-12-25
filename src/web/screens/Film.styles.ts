@@ -214,7 +214,8 @@ export const step = cva({
       true: {
         borderTopWidth: '3px',
         borderTopColor: '#ceaa67',
-        _chosen: { borderTopColor: '#ffe4b2' },
+        _hover: { borderTopColor: '#ceaa67' },
+        _chosen: { borderTopColor: '#ffe4b2', _hover: { borderTopColor: '#ffe4b2' } },
       },
       false: {},
     },

@@ -5,3 +5,5 @@ export const SHAPES = [
   'M12 20C3 13 4 5 8.500 5 11 5 12 8 12 8s1-3 3.500-3C20 5 21 13 12 20Z',
   'M12 3l8 3v6q0 6-8 9-8-3-8-9V6Z',
 ];
+/** By the engine's number for a light. */
+export const STATES = ['missing', 'fine', 'trouble', 'close'] as const;

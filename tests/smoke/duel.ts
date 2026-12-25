@@ -21,11 +21,11 @@ async function meet(host: Tab, openGuest: (invitation: string) => Promise<Tab>):
   await setUp(host, { mode: ONLINE, limit: ROUNDS });
   await host.inspect('online setup');
   await host.press('create');
-  await host.page.waitForSelector('input.url');
+  await host.page.waitForSelector('[data-part=invite-link]');
   await host.inspect('lobby');
   await host.snap('lobby');
 
-  const guest = await openGuest(await host.page.inputValue('input.url'));
+  const guest = await openGuest(await host.page.inputValue('[data-part=invite-link]'));
   await guest.inspect('invitation');
   await guest.snap('invitation');
   await guest.press('join');

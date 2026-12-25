@@ -6,3 +6,11 @@ export const main = css({
   _onStart: { width: 'min(88%, 1510px)' },
   _onBoard: { width: 'min(93%, 1610px)' },
 });
+/** For screen readers only. */
+export const spoken = css({
+  position: 'absolute',
+  width: '1px',
+  height: '1px',
+  overflow: 'hidden',
+  clipPath: 'inset(50%)',
+});

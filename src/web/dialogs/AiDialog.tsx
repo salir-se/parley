@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { ReactElement } from 'react';
 
+import { buttonLook } from '#recipes';
 import { cap } from '#engine';
 import { useT } from '#i18n';
 import { connectWithKey, signInForFreeAi } from '@/game/ai-match';
@@ -41,7 +42,7 @@ function OwnKeyForm({ isResuming, turns }: { isResuming: boolean; turns: number 
       <button
         data-act="activate"
         data-n={Number(isResuming)}
-        className="secondary"
+        className={buttonLook({ look: 'secondary' })}
         onClick={connect}
       >
         {t(isResuming ? text.resume : text.start)}
@@ -63,7 +64,11 @@ export function AiDialog({ state, isResuming }: AiDialogProps): ReactElement {
       {!isResuming && (
         <>
           <p>{t(text.whoGivesIn)}</p>
-          <button data-act="demo" className="primary" onClick={watchComputers}>
+          <button
+            data-act="demo"
+            className={buttonLook({ look: 'primary' })}
+            onClick={watchComputers}
+          >
             <Icon name="play" size={16} />
             {t(text.watchNow)}
           </button>
@@ -72,7 +77,7 @@ export function AiDialog({ state, isResuming }: AiDialogProps): ReactElement {
       <button
         data-act="freeAI"
         data-n={Number(isResuming)}
-        className={isResuming ? 'primary' : 'secondary'}
+        className={buttonLook({ look: isResuming ? 'primary' : 'secondary' })}
         onClick={() => void signInForFreeAi(isResuming)}
       >
         <Icon name="star" size={16} />

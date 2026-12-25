@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
 
 import { cx } from '#css';
+import { actionRow, buttonLook, layoutRow } from '#recipes';
 import { SELLER } from '#engine/codes';
 import { languageOf, useT } from '#i18n';
 import type { Text, Translate } from '#i18n';
@@ -108,28 +109,36 @@ export function ArchiveDialog(): ReactElement {
   useEffect(refresh, []);
   return (
     <Frame title={t(common.pastGames)}>
-      <div className={cx('flex line', styles.top)}>
+      <div className={cx(layoutRow({ isSpread: true }), styles.top)}>
         <b className={styles.topName}>
           <Icon name="history" size={17} />
           {t(text.archive)}
         </b>
-        <button data-act="devices" className="gold" onClick={() => openDialog({ kind: 'devices' })}>
+        <button
+          data-act="devices"
+          className={buttonLook({ look: 'text' })}
+          onClick={() => openDialog({ kind: 'devices' })}
+        >
           <Icon name="slider" size={16} />
           {t(text.linkDevices)}
         </button>
       </div>
       <p>{t(text.explain)}</p>
-      <div className={cx('flex line', styles.tools)}>
+      <div className={cx(layoutRow({ isSpread: true }), styles.tools)}>
         <button
           data-act="history"
-          className={cx('gold', styles.tool)}
+          className={cx(buttonLook({ look: 'text' }), styles.tool)}
           onClick={() => openDialog({ kind: 'chat' })}
         >
           <Icon name="chat" size={16} />
           {t(text.currentMoves)}
         </button>
         <SyncStatus />
-        <button data-act="archive" className={cx('gold', styles.tool)} onClick={refresh}>
+        <button
+          data-act="archive"
+          className={cx(buttonLook({ look: 'text' }), styles.tool)}
+          onClick={refresh}
+        >
           <Icon name="restart" size={16} />
           {t(text.refresh)}
         </button>
@@ -160,7 +169,7 @@ export function LostReplayDialog({ onLeave }: { onLeave: () => void }): ReactEle
   return (
     <Frame title={t(common.watchReplay)}>
       <p>{t(text.lostReplay)}</p>
-      <button data-act="leader" className="primary" onClick={onLeave}>
+      <button data-act="leader" className={buttonLook({ look: 'primary' })} onClick={onLeave}>
         {t(text.backToLeaderboard)}
       </button>
     </Frame>
@@ -214,7 +223,7 @@ export function DevicesDialog(): ReactElement {
           <h3>{t(deviceText.original)}</h3>
           <button
             data-act="makePin"
-            className="secondary"
+            className={buttonLook({ look: 'secondary' })}
             onClick={() => void change(makeCode, archiveOffline)}
           >
             {t(deviceText.createCode)}
@@ -243,7 +252,7 @@ export function DevicesDialog(): ReactElement {
             />
             <button
               data-act="connectLink"
-              className="secondary"
+              className={buttonLook({ look: 'secondary' })}
               onClick={() => void change(connect, deviceText.freshCode)}
             >
               {t(common.connect)}
@@ -255,15 +264,19 @@ export function DevicesDialog(): ReactElement {
       <div id="linkMsg" className={styles.message} role="status">
         {isBusy ? '…' : message && t(message)}
       </div>
-      <div className="actions flex">
-        <button data-act="archive" className="gold" onClick={() => openDialog({ kind: 'archive' })}>
+      <div className={actionRow()}>
+        <button
+          data-act="archive"
+          className={buttonLook({ look: 'text' })}
+          onClick={() => openDialog({ kind: 'archive' })}
+        >
           <Icon name="history" size={16} />
           {t(common.pastGames)}
         </button>
         {deviceToken ? (
           <button
             data-act="disconnectLink"
-            className="gold"
+            className={buttonLook({ look: 'text' })}
             onClick={() => void change(disconnect, archiveOffline)}
           >
             {t(deviceText.disconnect)}
@@ -271,7 +284,7 @@ export function DevicesDialog(): ReactElement {
         ) : (
           <button
             data-act="revokeLinks"
-            className="gold"
+            className={buttonLook({ look: 'text' })}
             onClick={() => void change(revoke, archiveOffline)}
           >
             {t(deviceText.revoke)}

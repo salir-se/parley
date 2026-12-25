@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 
 import { cx } from '#css';
+import { buttonLook } from '#recipes';
 import { at } from '#engine';
 import type { Side } from '#engine';
 import { useT } from '#i18n';
@@ -31,12 +32,20 @@ function Footer({ page, isAtMenu, onTurn, onOpenRules }: FooterProps): ReactElem
   const { t } = useT();
   const next = pageNames[page + 1];
   const lastButton = isAtMenu ? (
-    <button data-act="quick" className={cx('primary', styles.nextButton)} onClick={quickGame}>
+    <button
+      data-act="quick"
+      className={cx(buttonLook({ look: 'primary' }), styles.nextButton)}
+      onClick={quickGame}
+    >
       <Icon name="play" size={16} />
       {t(common.playNow)}
     </button>
   ) : (
-    <button data-act="dismiss" className={cx('primary', styles.nextButton)} onClick={closeDialog}>
+    <button
+      data-act="dismiss"
+      className={cx(buttonLook({ look: 'primary' }), styles.nextButton)}
+      onClick={closeDialog}
+    >
       {t(common.backToGame)}
     </button>
   );
@@ -44,7 +53,7 @@ function Footer({ page, isAtMenu, onTurn, onOpenRules }: FooterProps): ReactElem
     <div className={styles.footer}>
       <button
         data-act="lessonBook"
-        className={cx('gold', styles.rulesButton)}
+        className={cx(buttonLook({ look: 'text' }), styles.rulesButton)}
         onClick={onOpenRules}
       >
         <Icon name="cards" size={17} />
@@ -55,7 +64,7 @@ function Footer({ page, isAtMenu, onTurn, onOpenRules }: FooterProps): ReactElem
           <button
             data-act="lessonPage"
             data-n={page - 1}
-            className={cx('secondary', styles.backButton)}
+            className={cx(buttonLook({ look: 'secondary' }), styles.backButton)}
             onClick={() => onTurn(page - 1)}
           >
             {t(text.back)}
@@ -65,7 +74,7 @@ function Footer({ page, isAtMenu, onTurn, onOpenRules }: FooterProps): ReactElem
           <button
             data-act="lessonPage"
             data-n={page + 1}
-            className={cx('primary', styles.nextButton)}
+            className={cx(buttonLook({ look: 'primary' }), styles.nextButton)}
             onClick={() => onTurn(page + 1)}
           >
             {t(next)} →

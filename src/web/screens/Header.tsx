@@ -1,6 +1,7 @@
 import type { MouseEvent, ReactElement } from 'react';
 
 import { cx } from '#css';
+import { buttonLook, layoutRow } from '#recipes';
 import { SELLER } from '#engine/codes';
 import { useT } from '#i18n';
 import {
@@ -89,10 +90,13 @@ function Tools({ isOnMenu, hasTabs }: ToolsProps): ReactElement {
   const nameOf = (name: string): { 'aria-label': string; title?: string } =>
     isOnMenu ? { 'aria-label': name } : { 'aria-label': name, title: name };
   return (
-    <div className={cx('flex', styles.tools({ hasTabs }))}>
+    <div className={cx(layoutRow(), styles.tools({ hasTabs }))}>
       <button
         data-act="leader"
-        className={cx(isOnMenu && 'gold', styles.scoresButton({ hasTabs, isOnMenu }))}
+        className={cx(
+          isOnMenu && buttonLook({ look: 'text' }),
+          styles.scoresButton({ hasTabs, isOnMenu }),
+        )}
         {...nameOf(t(common.leaderboard))}
         onClick={() => openDialog({ kind: 'scores', board: ALL_BOARDS })}
       >
@@ -191,7 +195,7 @@ export function Header({ state }: { state: AppState }): ReactElement {
   const hasTabs = !isOnMenu && !mustReadStory(state);
   return (
     <header className={styles.header}>
-      <div className={cx('wrap flex', styles.bar({ hasTabs }))}>
+      <div className={cx('wrap', layoutRow(), styles.bar({ hasTabs }))}>
         <Brand hasTabs={hasTabs} />
         <nav className={styles.tabs}>{hasTabs && <Tabs state={state} />}</nav>
         <Tools isOnMenu={isOnMenu} hasTabs={hasTabs} />

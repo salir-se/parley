@@ -104,6 +104,7 @@ export const reply = cva({
       background: '#e2c47d1e',
       boxShadow: 'inset 0 0 0 1px {colors.accent}',
       color: 'accent',
+      _hover: { background: '#e2c47d1e' },
     },
     _after: {
       content: '""',

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { ReactElement } from 'react';
 
 import { cx } from '#css';
+import { buttonLook } from '#recipes';
 import { at, intentEffect, mission, which } from '#engine';
 import type { IntentEffect, LogEntry, MatchView, Reaction } from '#engine';
 import { BUYER, Kind, Reply, SELLER } from '#engine/codes';
@@ -140,7 +141,7 @@ export function PracticePage(): ReactElement {
         {isPlayed ? (
           <button
             data-act="lessonAgain"
-            className={cx('secondary', actionButton)}
+            className={cx(buttonLook({ look: 'secondary' }), actionButton)}
             onClick={startAgain}
           >
             <Icon name="restart" size={16} />
@@ -149,7 +150,7 @@ export function PracticePage(): ReactElement {
         ) : (
           <button
             data-act="lessonPlay"
-            className={cx('primary', actionButton)}
+            className={cx(buttonLook({ look: 'primary' }), actionButton)}
             disabled={!isReady}
             onClick={() => setIsPlayed(true)}
           >

@@ -3,12 +3,14 @@ import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactElement } from 'react';
 
 import { cx } from '#css';
+import { cardFrame } from '#recipes';
 import type { MatchView, Side } from '#engine';
 import { useT } from '#i18n';
 import { isPriceCard } from '@/game/app';
 import type { Choice } from '@/game/app';
 import type { Draft } from '@/game/types';
 import { CardFace, colourOf, isLuckCard } from '@/parts/CardFace';
+import { stackColour } from '@/parts/suit.styles';
 import { face } from '@/parts/CardFace.styles';
 import { Icon } from '@/parts/Icon';
 import { lift } from '@/parts/motion';
@@ -53,7 +55,8 @@ function HandCard(props: HandCardProps): ReactElement {
       data-n={card}
       aria-pressed={isChosen}
       className={cx(
-        `card suit${colourOf(card)}`,
+        cardFrame(),
+        stackColour(colourOf(card)),
         face({ isLucky: isLuck }),
         styles.card({ isChosen, arrives }),
       )}

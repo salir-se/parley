@@ -38,10 +38,8 @@ const TEXT_TYPES = new Map([
   ['.js', JAVASCRIPT],
   ['.txt', 'text/plain; charset=utf-8'],
 ]);
-/** Plain style sheets that still have to move to Panda. Its styles win over these. */
-const LEGACY_STYLES = ['style', 'mandate'];
 /** The style sheets that carry a release mark, without ".css". */
-const STYLES = ['panda', ...LEGACY_STYLES];
+const STYLES = ['panda'];
 
 const isAsset = (name: string): boolean => ASSET_CACHE.has(extname(name));
 const hash = (data: string | Buffer, length = 8): string =>
@@ -137,6 +135,8 @@ async function buildGame(): Promise<{ script: string; styles: string }> {
     minify: true,
     define: { 'process.env.NODE_ENV': '"production"' },
     plugins: [pandacss({ cwd: ROOT })],
+    // The styles name pictures and fonts by their address on the site.
+    external: ['/*'],
   });
   return { script: await readOutput(outputs, '.js'), styles: await readOutput(outputs, '.css') };
 }
@@ -243,9 +243,6 @@ const texts = readTexts(
 const game = await buildGame();
 texts.set('/app.js', { type: JAVASCRIPT, body: addVersions(game.script) });
 changeText(texts, '/panda.css', () => addVersions(game.styles));
-for (const name of LEGACY_STYLES) {
-  changeText(texts, `/${name}.css`, (body) => `@layer legacy{${body}}`);
-}
 changeText(texts, '/index.html', (body) => body.replace('__BUILD_LABEL__', buildLabel()));
 stampRelease(texts);
 

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { ReactElement } from 'react';
 
 import { cx } from '#css';
+import { buttonLook, optionButton } from '#recipes';
 import { limits, SIDES } from '#engine';
 import { BUYER } from '#engine/codes';
 import { useT } from '#i18n';
@@ -35,7 +36,11 @@ function RoomForm({ canCreate, code }: { canCreate: boolean; code: string }): Re
   return (
     <>
       {canCreate && (
-        <button data-act="create" className="primary" onClick={() => void open()}>
+        <button
+          data-act="create"
+          className={buttonLook({ look: 'primary' })}
+          onClick={() => void open()}
+        >
           {t(text.createRoom)}
         </button>
       )}
@@ -48,7 +53,11 @@ function RoomForm({ canCreate, code }: { canCreate: boolean; code: string }): Re
           value={typed}
           onChange={(event) => setTyped(event.target.value)}
         />
-        <button data-act="join" className="secondary" onClick={() => void open(tidyCode(typed))}>
+        <button
+          data-act="join"
+          className={buttonLook({ look: 'secondary' })}
+          onClick={() => void open(tidyCode(typed))}
+        >
           {t(text.join)}
         </button>
       </div>
@@ -85,7 +94,7 @@ function Choices<T extends number | null>(props: ChoiceProps<T>): ReactElement {
           key={value}
           data-act={act}
           data-n={value ?? -1}
-          className={cx('option', styles.choice({ look }))}
+          className={cx(optionButton(), styles.choice({ look }))}
           aria-pressed={value === chosen}
           onClick={() => onChoose(value)}
         >
@@ -195,7 +204,7 @@ export function SetupDialog(): ReactElement {
       {mode === Mode.online ? (
         <RoomForm canCreate code="" />
       ) : (
-        <button data-act="start" className="primary" onClick={startChosen}>
+        <button data-act="start" className={buttonLook({ look: 'primary' })} onClick={startChosen}>
           {t(text.startGame)}
         </button>
       )}
@@ -203,7 +212,7 @@ export function SetupDialog(): ReactElement {
         <summary>{t(text.more)}</summary>
         <button
           data-act="challenge"
-          className="gold"
+          className={buttonLook({ look: 'text' })}
           onClick={() => openDialog({ kind: 'puzzle' })}
         >
           <Icon name="star" size={17} />

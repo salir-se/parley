@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ReactElement, RefObject } from 'react';
 
 import { cx } from '#css';
+import { scoreBadge } from '#recipes';
 import { at, LISTEN, planPiles, SIGN, visible, WALK_AWAY } from '#engine';
 import type { MatchView, PlanNode, Side } from '#engine';
 import { BUYER, Kind, SELLER } from '#engine/codes';
@@ -73,6 +74,7 @@ function TreeCard(props: TreeCardProps): ReactElement {
   const { level, index, option, side, isOpen, isScored, isPhone, place } = props;
   const { k, v = 0, share = 0, lights = [] } = option;
   const look = { isTall: isPhone };
+  const grade = isScored ? gradeOf({ v }) : 'hidden';
   return (
     <button
       data-act="node"
@@ -93,7 +95,11 @@ function TreeCard(props: TreeCardProps): ReactElement {
         )}
         {isScored && <Lamps values={lights} className={styles.lights(look)} />}
       </span>
-      <em className={cx('score', isScored && gradeOf({ v }), styles.score(look))}>
+      <em
+        data-part="score"
+        data-grade={grade}
+        className={cx(scoreBadge({ grade }), styles.score(look))}
+      >
         {isScored ? v : '?'}
       </em>
     </button>

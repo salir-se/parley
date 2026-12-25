@@ -81,10 +81,14 @@ export function findScreenProblems({ isRussian }: { isRussian: boolean }): strin
 
   const hidesOverflow = (value: string): boolean => value === 'hidden' || value === 'clip';
   for (const element of root.querySelectorAll(
-    'button,p,b,h1,h2,h3,strong,small,span,.paper,.script,blockquote',
+    'button,p,b,h1,h2,h3,strong,small,span,.paper,[data-part=script],blockquote',
   )) {
     const content = element.textContent.trim();
-    if (!element.checkVisibility() || !content || element.closest('.sr,[aria-hidden=true]')) {
+    if (
+      !element.checkVisibility() ||
+      !content ||
+      element.closest('[data-spoken],[aria-hidden=true]')
+    ) {
       continue;
     }
     const css = getComputedStyle(element);
@@ -163,10 +167,10 @@ export function findBoardProblems(): string[] {
     compare(`meter ${n} danger`, isMarked, String(meter.isInDanger));
   }
 
-  const lamps = [...document.querySelectorAll('.lightRow .lamp')];
+  const lamps = [...document.querySelectorAll('[data-part=lights] [data-light]')];
   compare(
     'four lights',
-    lamps.map((lamp) => lamp.className.slice(-1)).join(''),
+    lamps.map((lamp) => lamp.getAttribute('data-light')).join(''),
     parley.lights(parley.visible(match, side)).join(''),
   );
   const canSign =
@@ -260,8 +264,8 @@ export const readPlanCards = (): PlanCard[] =>
   [...document.querySelectorAll<HTMLElement>('[data-act=node]')].map((card) => ({
     n: Number(card.dataset['n']),
     isChosen: card.getAttribute('aria-pressed') === 'true',
-    score: card.querySelector<HTMLElement>('.score')?.innerText ?? '',
-    lamps: card.querySelectorAll('.lamp').length,
+    score: card.querySelector<HTMLElement>('[data-part=score]')?.innerText ?? '',
+    lamps: card.querySelectorAll('[data-light]').length,
   }));
 
 /** The text of every What if? card that sticks out of the map or cuts off its own title. */
@@ -447,7 +451,7 @@ export async function findGuideProblems(
 
   if (page === 'plan') {
     const scores = (): string[] =>
-      [...guide().querySelectorAll<HTMLElement>('[data-act=lessonPlan] .score')].map(
+      [...guide().querySelectorAll<HTMLElement>('[data-act=lessonPlan] [data-part=score]')].map(
         (e) => e.innerText,
       );
     check(scores().join('') === '?????', 'scores are shown before the player picks');

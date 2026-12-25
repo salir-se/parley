@@ -2,6 +2,7 @@
 import type { ReactElement, ReactNode } from 'react';
 
 import { cx } from '#css';
+import { buttonLook, layoutRow, warningBox } from '#recipes';
 import { ACCEPT, canSignNow, cash, gates, otherSide, ruleOf, SIDES, visible } from '#engine';
 import { at } from '#engine';
 import type { LogEntry, MatchView, Side } from '#engine';
@@ -32,7 +33,7 @@ import {
 import * as styles from './Board.styles';
 
 export function Warning({ children }: { children: ReactNode }): ReactElement {
-  return <div className="warning">{children}</div>;
+  return <div className={warningBox()}>{children}</div>;
 }
 
 function Party({ match, side, tag }: { match: MatchView; side: Side; tag: string }): ReactElement {
@@ -47,7 +48,7 @@ function Party({ match, side, tag }: { match: MatchView; side: Side; tag: string
       : t(worksForEveryone);
   };
   return (
-    <div className={cx('flex', styles.party({ place }))}>
+    <div className={cx(layoutRow(), styles.party({ place }))}>
       <Portrait side={side} className={styles.portrait({ place })} />
       <div>
         <div className={styles.seatTag}>
@@ -211,11 +212,11 @@ function SigningCall({ match, side, canSign }: SigningCallProps): ReactElement {
   const { t } = useT();
   if (canSign) {
     return (
-      <div className={cx('flex line', styles.signingCall)}>
+      <div className={cx(layoutRow({ isSpread: true }), styles.signingCall)}>
         <b>
           {money(t, cash(match))} · {t(at(paymentNames, match.term))}
         </b>
-        <button data-act="sign" className="primary" onClick={sign}>
+        <button data-act="sign" className={buttonLook({ look: 'primary' })} onClick={sign}>
           <Icon name="check" />
           {cardName(t, side, ACCEPT)}
         </button>

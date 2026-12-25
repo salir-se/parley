@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 
 import { cx } from '#css';
+import { layoutRow } from '#recipes';
 import { cash } from '#engine';
 import type { MatchView, Secret, Side } from '#engine';
 import { BUYER } from '#engine/codes';
@@ -69,7 +70,7 @@ export function LimitsPanel(props: LimitsPanelProps): ReactElement | null {
   }
   return (
     <div className={styles.panel({ isCompact })}>
-      <div className={cx('flex line', styles.title)}>
+      <div className={cx(layoutRow({ isSpread: true }), styles.title)}>
         <b>{isOwn ? t(common.secretLimits) : `${t(text.theirLimits)} · ${firstNames[side]}`}</b>
         <Icon name="target" size={18} />
       </div>

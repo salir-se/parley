@@ -35,3 +35,15 @@ export const bothLimits = css({
   margin: '20px 0',
   _max760: { gridTemplateColumns: '1fr' },
 });
+export const progress = css({ color: 'fg.muted', fontSize: '0.95rem' });
+export const lesson = css({
+  display: 'block',
+  width: '100%',
+  maxWidth: '38em',
+  padding: '20px 20px 20px 14px',
+  border: '1px solid {colors.line}',
+  borderLeft: '3px solid {colors.accent}',
+  borderRadius: '10px',
+  background: '#ffffff08',
+  '& b': { color: 'accent' },
+});

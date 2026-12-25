@@ -3,6 +3,7 @@ import { Fragment, useState } from 'react';
 import type { ReactElement } from 'react';
 
 import { cx } from '#css';
+import { scoreBadge } from '#recipes';
 import { at } from '#engine';
 import { SELLER } from '#engine/codes';
 import { useT } from '#i18n';
@@ -86,7 +87,13 @@ export function PlanPage(): ReactElement {
             >
               <StackArt side={SELLER} stack={stack} className={styles.optionPicture} />
               <b className={styles.optionName}>{stackName(t, SELLER, stack)}</b>
-              <em className={cx('score', isScored && gradeOf({ v: score }), styles.optionScore)}>
+              <em
+                data-part="score"
+                className={cx(
+                  scoreBadge({ grade: isScored ? gradeOf({ v: score }) : 'hidden' }),
+                  styles.optionScore,
+                )}
+              >
                 {isScored ? score : '?'}
               </em>
             </button>

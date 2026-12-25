@@ -1,2 +1,2 @@
-/** The sheets hold the five stacks and, in this place, a person. */
-export const PERSON = 5;
+/** The sheets hold the five stacks, in this order, and then a person. */
+export const PARTS = ['ask', 'benefit', 'proof', 'price', 'sign'] as const;

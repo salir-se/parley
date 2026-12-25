@@ -21,7 +21,8 @@
       "#engine": ["./src/engine/index.ts"],
       "#engine/*": ["./src/engine/*"],
       "#i18n": ["./src/i18n/index.ts"],
-      "#css": ["./src/styled-system/css"]
+      "#css": ["./src/styled-system/css"],
+      "#recipes": ["./src/styled-system/recipes"]
     },
     "skipLibCheck": true
   },

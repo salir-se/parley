@@ -178,3 +178,4 @@ export const replayHint = css({
   fontSize: '0.86rem',
   lineHeight: '1.35',
 });
+export const earned = css({ color: 'accent' });

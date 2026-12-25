@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 
 import { cx } from '#css';
+import { buttonLook } from '#recipes';
 import type { Side } from '#engine';
 import { SELLER } from '#engine/codes';
 import { useT } from '#i18n';
@@ -40,7 +41,7 @@ export function StoryScreen({ game }: { game: Game }): ReactElement {
         </p>
         <button
           data-act="takeSeat"
-          className={cx('primary', styles.startButton)}
+          className={cx(buttonLook({ look: 'primary' }), styles.startButton)}
           onClick={takeSeat}
         >
           <Icon name="play" size={16} />

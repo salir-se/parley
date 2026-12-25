@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 
 import { cx } from '#css';
+import { buttonLook } from '#recipes';
 import { at, otherSide, SIDES } from '#engine';
 import type { Side } from '#engine';
 import { BUYER, SELLER } from '#engine/codes';
@@ -223,7 +224,7 @@ export function TourPage({ side }: { side: Side }): ReactElement {
             <button
               data-act="lessonSpot"
               data-n={previous}
-              className={cx('secondary', styles.infoButton)}
+              className={cx(buttonLook({ look: 'secondary' }), styles.infoButton)}
               aria-label={t(text.previous)}
               onClick={() => setSpot(previous)}
             >
@@ -232,7 +233,7 @@ export function TourPage({ side }: { side: Side }): ReactElement {
             <button
               data-act="lessonSpot"
               data-n={next}
-              className={cx('secondary', styles.infoButton)}
+              className={cx(buttonLook({ look: 'secondary' }), styles.infoButton)}
               onClick={() => setSpot(next)}
             >
               {t(text.next)} →

@@ -3,6 +3,15 @@ import { useEffect, useRef } from 'react';
 import type { ReactElement } from 'react';
 
 import { cx } from '#css';
+import {
+  actionRow,
+  buttonLook,
+  cardFrame,
+  cardPaper,
+  kickerText,
+  layoutRow,
+  optionButton,
+} from '#recipes';
 import { ACCEPT, at, cash, otherSide, SIDES } from '#engine';
 import type { LogEntry, MatchView } from '#engine';
 import { BUYER, Kind, SELLER } from '#engine/codes';
@@ -76,7 +85,7 @@ function Transport({ state }: { state: AppState }): ReactElement {
       return (
         <button
           data-act="exitWatch"
-          className={cx('gold', styles.exitButton)}
+          className={cx(buttonLook({ look: 'text' }), styles.exitButton)}
           onClick={leaveReplay}
         >
           {t(text.exit)}
@@ -84,19 +93,27 @@ function Transport({ state }: { state: AppState }): ReactElement {
       );
     }
     return model ? (
-      <button data-act="disconnect" className={cx('gold', styles.exitButton)} onClick={pauseAi}>
+      <button
+        data-act="disconnect"
+        className={cx(buttonLook({ look: 'text' }), styles.exitButton)}
+        onClick={pauseAi}
+      >
         {t(text.disconnect)}
       </button>
     ) : (
-      <button data-act="setup" className={cx('gold', styles.exitButton)} onClick={openSetup}>
+      <button
+        data-act="setup"
+        className={cx(buttonLook({ look: 'text' }), styles.exitButton)}
+        onClick={openSetup}
+      >
         {t(common.newGame)}
       </button>
     );
   };
   return (
-    <div className={cx('flex line', styles.transport)}>
+    <div className={cx(layoutRow({ isSpread: true }), styles.transport)}>
       <b className={styles.transportTitle}>{t(title())}</b>
-      <div className={cx('flex', styles.transportButtons)}>
+      <div className={cx(layoutRow(), styles.transportButtons)}>
         {playback && (
           <button
             data-act="prev"
@@ -110,7 +127,7 @@ function Transport({ state }: { state: AppState }): ReactElement {
         )}
         <button
           data-act="pause"
-          className={cx('secondary', styles.pauseButton)}
+          className={cx(buttonLook({ look: 'secondary' }), styles.pauseButton)}
           onClick={togglePause}
         >
           {t(isPaused ? text.play : text.pause)}
@@ -171,15 +188,15 @@ function Frame({ match, turn, isReplay }: TurnProps & { isReplay: boolean }): Re
         {t(sideNames[side])}
       </div>
       <div className={styles.focus({ isReplay })}>
-        <div className={cx('kicker', styles.played)}>
+        <div className={cx(kickerText(), styles.played)}>
           {turn + 1} · {playedCards(t, entry)}
         </div>
         <blockquote className={styles.words}>“{messageAt(t, match, turn)}”</blockquote>
         <Explanation match={match} turn={turn} />
       </div>
-      <div className={cx('card', styles.card({ isReplay }))}>
+      <div className={cx(cardFrame(), styles.card({ isReplay }))}>
         <CardArt side={side} card={id} fallback={Math.min(kind, Kind.sign)} />
-        <div className={cx('paper', styles.paper)}>
+        <div className={cx(cardPaper(), styles.paper)}>
           <strong>{cardName(t, side, id)}</strong>
           <span>{money(t, cash(match, after.rate))}</span>
         </div>
@@ -194,7 +211,7 @@ export function LatestWords({ match }: { match: MatchView }): ReactElement {
   const latest = match.log.at(-1);
   const side = latest?.i ?? BUYER;
   return (
-    <div className={cx('flex', styles.talk)}>
+    <div className={cx(layoutRow(), styles.talk)}>
       <Portrait side={side} className={styles.talkPicture} />
       <div>
         <div className={styles.identity}>
@@ -254,7 +271,7 @@ function StudyStrip({ match, turn }: TurnProps): ReactElement {
   const entry = at(match.log, turn);
   return (
     <section className={styles.strip}>
-      <div className={cx('flex line', styles.stripTop)}>
+      <div className={cx(layoutRow({ isSpread: true }), styles.stripTop)}>
         <b className={styles.stripTurn}>
           {t(common.turn)} {turn + 1} / {match.log.length}
         </b>
@@ -279,7 +296,7 @@ function StudyStrip({ match, turn }: TurnProps): ReactElement {
       </div>
       <div className={styles.insight}>
         <div>
-          <div className="kicker">
+          <div className={kickerText()}>
             <Icon name="coach" size={17} />
             {t(text.strategyNote)}
           </div>
@@ -295,11 +312,19 @@ function ReplayEnd({ state }: { state: AppState }): ReactElement {
   const { t } = useT();
   return (
     <>
-      <div className="actions flex">
-        <button data-act="exitWatch" className="secondary" onClick={leaveReplay}>
+      <div className={actionRow()}>
+        <button
+          data-act="exitWatch"
+          className={buttonLook({ look: 'secondary' })}
+          onClick={leaveReplay}
+        >
           {t(common.backToGame)}
         </button>
-        <button data-act="fromStart" className="primary" onClick={watchAgain}>
+        <button
+          data-act="fromStart"
+          className={buttonLook({ look: 'primary' })}
+          onClick={watchAgain}
+        >
           {t(text.replay)}
         </button>
       </div>
@@ -312,13 +337,13 @@ function PublicEnd({ record }: { record: PublicRecording }): ReactElement {
   const { s: match, split, points, badges, sample } = record;
   return (
     <div data-part="summary" className={resultStyles.summary}>
-      <div className="kicker">
+      <div className={kickerText()}>
         <ReplayOwner record={record} />
       </div>
       <h1 className={resultStyles.title}>
         {t(endingOf('signed'))} · {points}/100
       </h1>
-      <div className={cx('flex line', resultStyles.shares)}>
+      <div className={cx(layoutRow({ isSpread: true }), resultStyles.shares)}>
         <b>
           {t(sideNames[SELLER])} {split}%
         </b>
@@ -331,18 +356,26 @@ function PublicEnd({ record }: { record: PublicRecording }): ReactElement {
       <p>
         {perYear(t, cash(match))} · {t(at(paymentNames, match.term))}
       </p>
-      <div className="actions flex">
-        <button data-act="exitWatch" className="primary" onClick={leaveReplay}>
+      <div className={actionRow()}>
+        <button
+          data-act="exitWatch"
+          className={buttonLook({ look: 'primary' })}
+          onClick={leaveReplay}
+        >
           {t(text.backToLeaderboard)}
         </button>
-        <button data-act="fromStart" className="secondary" onClick={watchAgain}>
+        <button
+          data-act="fromStart"
+          className={buttonLook({ look: 'secondary' })}
+          onClick={watchAgain}
+        >
           <Icon name="restart" size={16} />
           {t(common.watchReplay)}
         </button>
         {sample && (
           <button
             data-act="challenge"
-            className="gold"
+            className={buttonLook({ look: 'text' })}
             onClick={() => openDialog({ kind: 'puzzle' })}
           >
             {t(common.puzzle)}
@@ -357,7 +390,7 @@ function PublicEnd({ record }: { record: PublicRecording }): ReactElement {
               key={k}
               data-act="filmJump"
               data-n={k}
-              className="option"
+              className={optionButton()}
               onClick={() => jumpTo(k)}
             >
               <span>
@@ -381,7 +414,7 @@ function ReconnectNote({ error }: { error: Text | null }): ReactElement {
       {t(error ?? text.reconnect)}{' '}
       <button
         data-act="resumeKey"
-        className="gold"
+        className={buttonLook({ look: 'text' })}
         onClick={() => openDialog({ kind: 'ai', isResuming: true })}
       >
         {t(common.connect)}
@@ -399,8 +432,8 @@ export function FilmTitle({ playback }: { playback: Playback }): ReactElement {
   // The last screen of a public replay has its own way out.
   const hasOwnExit = isShared && pos >= match.log.length;
   return (
-    <div data-part="title" className={cx('flex line', titleRow.row)}>
-      <div className={cx('flex', titleRow.names)}>
+    <div data-part="title" className={cx(layoutRow({ isSpread: true }), titleRow.row)}>
+      <div className={cx(layoutRow(), titleRow.names)}>
         <b>{isShared ? <ReplayOwner record={record} /> : t(text.matchFilm)}</b>
         <span className={titleRow.detail}>{storyTitle(t, match.c)}</span>
       </div>
@@ -408,7 +441,11 @@ export function FilmTitle({ playback }: { playback: Playback }): ReactElement {
         {perYear(t, cash(match, match.log[pos]?.after.rate ?? match.rate))}
       </b>
       {!hasOwnExit && (
-        <button data-act="exitWatch" className={cx('gold', titleRow.button)} onClick={leaveReplay}>
+        <button
+          data-act="exitWatch"
+          className={cx(buttonLook({ look: 'text' }), titleRow.button)}
+          onClick={leaveReplay}
+        >
           {t(isShared ? text.backToLeaderboard : wayOut)}
         </button>
       )}
@@ -438,11 +475,11 @@ export function Film({ state }: { state: AppState }): ReactElement {
       )}
       {playback && <StudyStrip match={match} turn={turn} />}
       {playback && match.over && match.openingHands && (
-        <div className="actions flex">
+        <div className={actionRow()}>
           <button
             data-act="retryMove"
             data-n={turn}
-            className="secondary"
+            className={buttonLook({ look: 'secondary' })}
             onClick={() => replayFrom(turn)}
           >
             <Icon name="restart" size={16} />

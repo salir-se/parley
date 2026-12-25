@@ -132,7 +132,7 @@ function Announcement({ state }: { state: AppState }): ReactElement {
     return isOnBoard ? lastMessage(t, state.game.s) : '';
   };
   return (
-    <div className="sr" id="announce" role="status">
+    <div data-spoken className={styles.spoken} id="announce" role="status">
       {words()}
     </div>
   );

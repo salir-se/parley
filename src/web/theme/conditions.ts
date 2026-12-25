@@ -3,6 +3,7 @@ export const conditions = {
   /** Wide but low screens, such as small laptops. */
   low: '@media (min-width: 1001px) and (max-height: 900px)',
   lowWide: '@media (min-width: 1251px) and (max-height: 900px)',
+  lowCard: '@media (min-width: 1000px) and (max-height: 850px)',
   /** Not quite wide enough for the start screen's cards next to its words. */
   square: '@media (min-width: 881px) and (max-aspect-ratio: 3/2)',
   sharp: '@media (min-width: 881px) and (min-resolution: 1.5dppx)',
@@ -15,6 +16,7 @@ export const conditions = {
   max1000: '@media (max-width: 1000px)',
   below1000: '@media (max-width: 999px)',
   max980: '@media (max-width: 980px)',
+  max960: '@media (max-width: 960px)',
   max940: '@media (max-width: 940px)',
   max880: '@media (max-width: 880px)',
   max850: '@media (max-width: 850px)',
@@ -30,6 +32,7 @@ export const conditions = {
   max510: '@media (max-width: 510px)',
   max480: '@media (max-width: 480px)',
   max400: '@media (max-width: 400px)',
+  still: '@media (prefers-reduced-motion: reduce)',
   moving: '@media (prefers-reduced-motion: no-preference)',
   chosen: '&[aria-pressed="true"]',
   inChosen: '[aria-pressed="true"] > &',

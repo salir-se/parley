@@ -1,10 +1,12 @@
 import type { ReactElement } from 'react';
 
 import { cx } from '#css';
+import { artSheet, portraitFrame } from '#recipes';
+import { at } from '#engine';
 import type { Side } from '#engine';
 import { SELLER } from '#engine/codes';
 import { cardPicture, focusOf, pictureAddress } from './card-art';
-import { PERSON } from './Art.config';
+import { PARTS } from './Art.config';
 
 interface StackArtProps {
   side: Side;
@@ -13,8 +15,13 @@ interface StackArtProps {
 }
 /** A picture from the sheet of one side: one of its stacks. */
 export function StackArt({ side, stack, className }: StackArtProps): ReactElement {
-  const sheet = side === SELLER ? '' : 'buyArt';
-  return <div aria-hidden="true" className={cx('art', sheet, `a${stack}`, className)} />;
+  const sheet = side === SELLER ? 'seller' : 'buyer';
+  return (
+    <div
+      aria-hidden="true"
+      className={cx(artSheet({ sheet, part: at(PARTS, stack) }), className)}
+    />
+  );
 }
 interface PersonArtProps {
   side: Side;
@@ -22,12 +29,12 @@ interface PersonArtProps {
 }
 /** Alex or Maya. Their portraits sit on each other's sheet. */
 export function PersonArt({ side, className }: PersonArtProps): ReactElement {
-  const sheet = side === SELLER ? 'buyArt' : '';
-  return <div aria-hidden="true" className={cx('art', sheet, `a${PERSON}`, className)} />;
+  const sheet = side === SELLER ? 'buyer' : 'seller';
+  return <div aria-hidden="true" className={cx(artSheet({ sheet, part: 'person' }), className)} />;
 }
 export function Portrait({ side, className }: PersonArtProps): ReactElement {
   return (
-    <div className={cx('portrait', className)}>
+    <div className={cx(portraitFrame(), className)}>
       <PersonArt side={side} />
     </div>
   );
@@ -48,7 +55,7 @@ export function CardArt({ side, card, fallback, className }: CardArtProps): Reac
   return (
     <div
       aria-hidden="true"
-      className={cx('art own', className)}
+      className={cx(artSheet({ sheet: 'own' }), className)}
       style={{
         backgroundImage: `url(${pictureAddress(picture)})`,
         backgroundPositionY: `${focusOf(side, card)}%`,

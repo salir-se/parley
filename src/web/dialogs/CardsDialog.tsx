@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 
 import { cx } from '#css';
+import { cardFrame, layoutRow } from '#recipes';
 import { DECK, mission, SIDES, suits } from '#engine';
 import type { MatchView, Side } from '#engine';
 import { BUYER, FIRST_LUCK_CARD, Kind, Reply } from '#engine/codes';
@@ -8,6 +9,7 @@ import { useT } from '#i18n';
 import { openDialog } from '@/game/app';
 import { DEFAULT_ROUNDS } from '@/game/modes';
 import { CardFace, colourOf } from '@/parts/CardFace';
+import { stackColour } from '@/parts/suit.styles';
 import { face } from '@/parts/CardFace.styles';
 import { common, firstNames, sideNames, stackName } from '@/texts/common';
 import { Frame } from './Frame';
@@ -45,7 +47,7 @@ export function CardsDialog({ story, side, stack }: CardsDialogProps): ReactElem
     10 * (nextSide === BUYER ? 1 : 0) + nextStack;
   return (
     <Frame title={t(common.allCards)}>
-      <div className={cx('flex', styles.tabs)}>
+      <div className={cx(layoutRow(), styles.tabs)}>
         {SIDES.map((k) => (
           <button
             key={k}
@@ -59,7 +61,7 @@ export function CardsDialog({ story, side, stack }: CardsDialogProps): ReactElem
           </button>
         ))}
       </div>
-      <div className={cx('flex', styles.tabs)}>
+      <div className={cx(layoutRow(), styles.tabs)}>
         {[...suits, Kind.luck].map((k) => (
           <button
             key={k}
@@ -73,7 +75,7 @@ export function CardsDialog({ story, side, stack }: CardsDialogProps): ReactElem
           </button>
         ))}
       </div>
-      <div className={cx('flex', styles.intro)}>
+      <div className={cx(layoutRow(), styles.intro)}>
         <div>
           <b className={styles.stackTitle}>{nameOf(stack)}</b> ·{' '}
           {t(stackHints[side][stack] ?? text.luckHint)}
@@ -86,7 +88,7 @@ export function CardsDialog({ story, side, stack }: CardsDialogProps): ReactElem
           <article
             key={card}
             data-part="card"
-            className={cx(`card suit${colourOf(card)}`, face(), styles.card)}
+            className={cx(cardFrame(), stackColour(colourOf(card)), face(), styles.card)}
           >
             <CardFace
               look="list"

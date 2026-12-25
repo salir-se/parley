@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 
 import { cx } from '#css';
+import { actionRow, buttonLook, layoutRow } from '#recipes';
 import { achievements, at, cash, goodWalk, scoreDeal, SIDES, TRICK_COST, tricks } from '#engine';
 import type { LogEntry, MatchView } from '#engine';
 import { BUYER, SELLER } from '#engine/codes';
@@ -28,7 +29,7 @@ function SignedResult({ match }: { match: MatchView }): ReactElement {
   const { share, gain, total } = scoreDeal(match);
   return (
     <>
-      <div className={cx('flex line', styles.shares)}>
+      <div className={cx(layoutRow({ isSpread: true }), styles.shares)}>
         {SIDES.map((side) => (
           <b key={side}>
             {t(sideNames[side])} {share[side]}% · {money(t, gain[side])}
@@ -57,13 +58,13 @@ function BigMoments({ match }: { match: MatchView }): ReactElement {
   return (
     <>
       {moments.length > 0 && <p>{t(text.bigMoment)}</p>}
-      <div className="actions flex">
+      <div className={actionRow()}>
         {moments.slice(-SHOWN_MOMENTS).map(({ entry, turn }) => (
           <button
             key={turn}
             data-act="seek"
             data-n={turn}
-            className="secondary"
+            className={buttonLook({ look: 'secondary' })}
             onClick={() => watchFrom(turn)}
           >
             <Icon name="play" size={12} />
@@ -93,7 +94,7 @@ export function Result({ state }: { state: AppState }): ReactElement {
   return (
     <div data-part="summary" className={styles.summary}>
       {match.challenge && (
-        <button data-act="challenge" className="gold" onClick={openPuzzle}>
+        <button data-act="challenge" className={buttonLook({ look: 'text' })} onClick={openPuzzle}>
           <Icon name="restart" size={16} />
           {t(common.puzzle)}
         </button>
@@ -106,7 +107,7 @@ export function Result({ state }: { state: AppState }): ReactElement {
         {t(takeaway(match, isOwnMatch ? game.seat : SELLER))}
       </p>
       {trickCount > 0 && (
-        <p className="lesson">
+        <p className={styles.lesson}>
           <b>
             {t(text.tricksUsed)}: {trickCount} · −{TRICK_COST * trickCount}.
           </b>{' '}
@@ -114,19 +115,19 @@ export function Result({ state }: { state: AppState }): ReactElement {
         </p>
       )}
       {match.story && !match.challenge && (
-        <p className="lesson">
+        <p className={styles.lesson}>
           <b>{asSentence(t(situation.name))}</b> {t(lessonOf(match.c))}
         </p>
       )}
-      {isWin && isOwnMatch && <p className="progress">{progressText(t)}</p>}
+      {isWin && isOwnMatch && <p className={styles.progress}>{progressText(t)}</p>}
       {match.signed && <SignedResult match={match} />}
       {!isWin && <p>{t(text.noDeal)}</p>}
       <Ribbons badges={achievements(match)} />
-      <div className="actions flex">
+      <div className={actionRow()}>
         {canShare(state, record) && (
           <button
             data-act="postScore"
-            className="secondary"
+            className={buttonLook({ look: 'secondary' })}
             onClick={() => openDialog({ kind: 'share' })}
           >
             <Trophy />
@@ -135,18 +136,18 @@ export function Result({ state }: { state: AppState }): ReactElement {
         )}
         <button
           data-act="leader"
-          className="gold"
+          className={buttonLook({ look: 'text' })}
           onClick={() => openDialog({ kind: 'scores', board: ALL_BOARDS })}
         >
           {t(common.leaderboard)}
         </button>
       </div>
-      <div className="actions flex">
-        <button data-act="quick" className="primary" onClick={quickGame}>
+      <div className={actionRow()}>
+        <button data-act="quick" className={buttonLook({ look: 'primary' })} onClick={quickGame}>
           <Icon name="play" size={16} />
           {t(text.playAgain)}
         </button>
-        <button data-act="watch" className="secondary" onClick={watchAgain}>
+        <button data-act="watch" className={buttonLook({ look: 'secondary' })} onClick={watchAgain}>
           <Icon name="history" />
           {t(text.watchAgain)}
         </button>
@@ -164,8 +165,8 @@ export function Result({ state }: { state: AppState }): ReactElement {
         </p>
       </details>
       <BigMoments match={match} />
-      <div className="actions flex">
-        <button data-act="setup" className="gold" onClick={openSetup}>
+      <div className={actionRow()}>
+        <button data-act="setup" className={buttonLook({ look: 'text' })} onClick={openSetup}>
           {t(text.changeGame)}
         </button>
       </div>

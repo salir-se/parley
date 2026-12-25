@@ -2,6 +2,7 @@
 import type { ReactElement } from 'react';
 
 import { cx } from '#css';
+import { buttonLook, warningBox } from '#recipes';
 import { at, cash, LEAVE, otherSide, ownSecret, WALK_AWAY } from '#engine';
 import type { LogEntry, MatchView, Side } from '#engine';
 import { Kind, SELLER } from '#engine/codes';
@@ -55,7 +56,11 @@ export function LimitsDialog({ state }: { state: AppState }): ReactElement {
         <summary>{t(common.story)}</summary>
         <OpeningScene match={match} side={side} />
       </details>
-      <button data-act="help" className="secondary" onClick={() => openDialog({ kind: 'guide' })}>
+      <button
+        data-act="help"
+        className={buttonLook({ look: 'secondary' })}
+        onClick={() => openDialog({ kind: 'guide' })}
+      >
         {t(common.howToPlay)}
       </button>
     </Frame>
@@ -140,7 +145,7 @@ function ChatLine({ match, entry, turn }: ChatLineProps): ReactElement {
             <button
               data-act="seek"
               data-n={turn}
-              className={cx('gold', styles.watchButton)}
+              className={cx(buttonLook({ look: 'text' }), styles.watchButton)}
               onClick={() => watchFrom(turn)}
             >
               <Icon name="play" size={13} />
@@ -188,7 +193,7 @@ export function LeaveDialog({ state }: { state: AppState }): ReactElement {
   return (
     <Frame title={leave}>
       <p>{t(canBeRight ? text.leaveAsFriends : text.endGame)}</p>
-      <button data-act="quit" className="primary" onClick={walkAway}>
+      <button data-act="quit" className={buttonLook({ look: 'primary' })} onClick={walkAway}>
         {leave}
       </button>
     </Frame>
@@ -213,7 +218,11 @@ export function PlanHelpDialog({ state }: { state: AppState }): ReactElement {
           <h3 key={`heading ${k}`}>{heading}</h3>,
           <p key={`words ${k}`}>{words}</p>,
         ])}
-        <button data-act="dismiss" className="primary" onClick={closeDialog}>
+        <button
+          data-act="dismiss"
+          className={buttonLook({ look: 'primary' })}
+          onClick={closeDialog}
+        >
           {t(text.tryIt)}
         </button>
       </div>
@@ -229,11 +238,11 @@ export function PuzzleDialog(): ReactElement {
         <StackArt side={SELLER} stack={Kind.proof} />
       </div>
       <p>{t(text.puzzleStory)}</p>
-      <div className="warning">
+      <div className={warningBox()}>
         {t(riskNames[SELLER])} <b>{PUZZLE_RISK}</b> · {t(text.max)} {PUZZLE_LIMIT}
       </div>
       <p>{t(text.puzzleHint)}</p>
-      <button data-act="rescue" className="primary" onClick={startPuzzle}>
+      <button data-act="rescue" className={buttonLook({ look: 'primary' })} onClick={startPuzzle}>
         <Icon name="play" size={16} />
         {t(text.playAsSeller)}
       </button>

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 
 import { cx } from '#css';
+import { buttonLook, layoutRow } from '#recipes';
 import { at, catalog, LISTEN, ownSecret, suits, WALK_AWAY, which } from '#engine';
 import type { LogEntry, MatchView, Reaction, Secret, Side } from '#engine';
 import { Kind, Reply } from '#engine/codes';
@@ -14,6 +15,7 @@ import { openPlannerFromTop } from '@/game/planning';
 import { hasPlanned } from '@/game/storage';
 import type { AppState, Draft } from '@/game/types';
 import { StackArt } from '@/parts/Art';
+import { stackColour } from '@/parts/suit.styles';
 import { fetchPictures } from '@/parts/card-art';
 import { Icon } from '@/parts/Icon';
 import { LightRow } from '@/parts/Lights';
@@ -112,7 +114,7 @@ function Stacks({ side, secret, open, onOpen }: StacksProps): ReactElement {
           key={stack}
           data-act="suit"
           data-n={stack}
-          className={cx(`suit${stack}`, styles.stack)}
+          className={cx(stackColour(stack), styles.stack)}
           aria-pressed={stack === open}
           onClick={() => onOpen(stack)}
         >
@@ -169,7 +171,7 @@ function PlayBox({ side, heard, reply, isBusy }: PlayBoxProps): ReactElement {
         <button
           ref={playButton}
           data-act="commit"
-          className={cx('primary', styles.playButton)}
+          className={cx(buttonLook({ look: 'primary' }), styles.playButton)}
           disabled={isBusy}
           onClick={play}
         >
@@ -179,7 +181,7 @@ function PlayBox({ side, heard, reply, isBusy }: PlayBoxProps): ReactElement {
       ) : (
         <button
           data-act="needReply"
-          className={cx('primary', styles.playButton)}
+          className={cx(buttonLook({ look: 'primary' }), styles.playButton)}
           aria-controls="responses"
           onClick={pointToReplies}
         >
@@ -187,10 +189,10 @@ function PlayBox({ side, heard, reply, isBusy }: PlayBoxProps): ReactElement {
           {t(text.chooseReply)}
         </button>
       )}
-      <div className={cx('flex line', styles.otherMoves)}>
+      <div className={cx(layoutRow({ isSpread: true }), styles.otherMoves)}>
         <button
           data-act="walk"
-          className={cx('gold', styles.leaveButton)}
+          className={cx(buttonLook({ look: 'text' }), styles.leaveButton)}
           onClick={() => openDialog({ kind: 'leave' })}
         >
           {cardName(t, side, WALK_AWAY)}
@@ -198,7 +200,7 @@ function PlayBox({ side, heard, reply, isBusy }: PlayBoxProps): ReactElement {
         {heard && heard.id !== LISTEN && (
           <button
             data-act="listen"
-            className={cx('gold', styles.listenButton)}
+            className={cx(buttonLook({ look: 'text' }), styles.listenButton)}
             disabled={!hasReplied}
             onClick={listen}
           >
@@ -224,10 +226,10 @@ function ControlRail({ match, side, draft, choice, children }: ControlRailProps)
   return (
     <div data-part="controls" className={styles.controls}>
       <LimitsPanel match={match} side={side} isOwn isCompact />
-      <div className={cx('flex line', styles.helpButtons)}>
+      <div className={cx(layoutRow({ isSpread: true }), styles.helpButtons)}>
         <button
           data-act="intel"
-          className={cx('gold', styles.helpButton)}
+          className={cx(buttonLook({ look: 'text' }), styles.helpButton)}
           onClick={() => openDialog({ kind: 'clues' })}
         >
           <Icon name="chat" size={16} />
@@ -235,7 +237,7 @@ function ControlRail({ match, side, draft, choice, children }: ControlRailProps)
         </button>
         <button
           data-act="brief"
-          className={cx('gold', styles.helpButton)}
+          className={cx(buttonLook({ look: 'text' }), styles.helpButton)}
           onClick={() => openDialog({ kind: 'limits' })}
         >
           <Icon name="target" size={16} />
@@ -266,7 +268,7 @@ function HandTools({ state }: { state: AppState }): ReactElement {
     <>
       <button
         data-act="testMove"
-        className={cx('gold', styles.planButton)}
+        className={cx(buttonLook({ look: 'text' }), styles.planButton)}
         onClick={openPlannerFromTop}
       >
         <Icon name="map" size={17} />
@@ -274,7 +276,7 @@ function HandTools({ state }: { state: AppState }): ReactElement {
       </button>
       <button
         data-act="academy"
-        className={cx('gold', styles.handToolButton)}
+        className={cx(buttonLook({ look: 'text' }), styles.handToolButton)}
         onClick={() => openAllCards(state)}
       >
         <Icon name="cards" size={17} />
@@ -282,7 +284,7 @@ function HandTools({ state }: { state: AppState }): ReactElement {
       </button>
       <button
         data-act="history"
-        className={cx('gold', styles.handToolButton)}
+        className={cx(buttonLook({ look: 'text' }), styles.handToolButton)}
         onClick={() => openDialog({ kind: 'chat' })}
       >
         <Icon name="history" size={16} />
@@ -315,7 +317,7 @@ export function TurnChoices({ state, side }: { state: AppState; side: Side }): R
       {!hasPlanned() && match.log.length < NUDGED_TURNS && <PlanNudge side={side} />}
       {heard && <ReplyRow match={match} heard={heard} draft={draft} card={choice.card} />}
       <section data-part="hand-area" className={styles.handArea}>
-        <div className={cx('flex line', styles.handTop)}>
+        <div className={cx(layoutRow({ isSpread: true }), styles.handTop)}>
           <h2 className={styles.handHeading}>
             <i className={styles.handNumber}>{heard ? 2 : 1}</i>
             {t(handNames[side])} · {cards.length}

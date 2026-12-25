@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 
 import { cx } from '#css';
+import { buttonLook, layoutRow } from '#recipes';
 import { useT } from '#i18n';
 import { closeDialog } from '@/game/app';
 import { Icon } from '@/parts/Icon';
@@ -17,13 +18,13 @@ export function Frame({ title, look = 'plain', children }: FrameProps): ReactEle
   const { t } = useT();
   return (
     <>
-      <div className={cx('flex line', styles.titleRow({ look }))}>
+      <div className={cx(layoutRow({ isSpread: true }), styles.titleRow({ look }))}>
         <h2 id="modalHeading" className={styles.heading({ look })}>
           {title}
         </h2>
         <button
           data-act="dismiss"
-          className={cx('mini', styles.closeButton({ look }))}
+          className={cx(buttonLook({ look: 'icon' }), styles.closeButton({ look }))}
           aria-label={t(closeLabel)}
           onClick={closeDialog}
         >
