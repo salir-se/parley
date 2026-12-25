@@ -13,7 +13,7 @@ import {
   optionButton,
 } from '#recipes';
 import { ACCEPT, at, cash, otherSide, SIDES } from '#engine';
-import type { LogEntry, MatchView } from '#engine';
+import type { LogEntry, MatchView, Reaction } from '#engine';
 import { BUYER, Kind, SELLER } from '#engine/codes';
 import { useT } from '#i18n';
 import type { Text } from '#i18n';
@@ -227,34 +227,66 @@ export function LatestWords({ match }: { match: MatchView }): ReactElement {
   );
 }
 
+interface AlternativeProps {
+  match: MatchView;
+  turn: number;
+  reply: Reaction;
+}
+function Alternative({ match, turn, reply }: AlternativeProps): ReactElement {
+  const { t } = useT();
+  const { i: side, rx: chosen } = at(match.log, turn);
+  const effect = effectAt(match, turn, reply);
+  const isChosen = reply === chosen;
+  return (
+    <div className={styles.alternative({ isChosen })}>
+      <b className={styles.alternativeName}>
+        {isChosen && '✓ '}
+        {t(at(replyNames, reply))}
+      </b>
+      <small className={styles.alternativeEffect}>
+        {t(riskNames[side])} {plus(effect?.mine ?? 0)}
+      </small>
+      <small className={styles.alternativeEffect}>
+        {t(sideNames[otherSide(side)])} · {t(common.trust)} {plus(effect?.trust ?? 0)}
+      </small>
+    </div>
+  );
+}
+
 /** What the same card would have done after each of the three replies. */
 function Alternatives({ match, turn }: TurnProps): ReactElement {
   const { t } = useT();
-  const { i: side, rx: chosen } = at(match.log, turn);
   return (
     <div>
       <div className={styles.alternatives}>
-        {REPLIES.map((reply, k) => {
-          const effect = effectAt(match, turn, reply);
-          const isChosen = reply === chosen;
-          return (
-            <div key={reply} className={styles.alternative({ isChosen })}>
-              <b className={styles.alternativeName}>
-                {isChosen && '✓ '}
-                {t(at(replyNames, k))}
-              </b>
-              <small className={styles.alternativeEffect}>
-                {t(riskNames[side])} {plus(effect?.mine ?? 0)}
-              </small>
-              <small className={styles.alternativeEffect}>
-                {t(sideNames[otherSide(side)])} · {t(common.trust)} {plus(effect?.trust ?? 0)}
-              </small>
-            </div>
-          );
-        })}
+        {REPLIES.map((reply) => (
+          <Alternative key={reply} match={match} turn={turn} reply={reply} />
+        ))}
       </div>
       <small className={styles.alternativesNote}>{t(text.sameCard)}</small>
     </div>
+  );
+}
+interface FilmStepProps {
+  entry: LogEntry;
+  turn: number;
+  isOpen: boolean;
+}
+function FilmStep({ entry, turn, isOpen }: FilmStepProps): ReactElement {
+  const { t } = useT();
+  return (
+    <button
+      data-act="filmJump"
+      data-n={turn}
+      className={styles.step({ isTurningPoint: isTurningPoint(entry) })}
+      aria-pressed={isOpen}
+      onClick={() => jumpTo(turn)}
+    >
+      <small className={styles.stepNumber}>
+        {String(turn + 1).padStart(2, '0')} · {t(sideNames[entry.i])}
+      </small>
+      <b>{cardName(t, entry.i, entry.id)}</b>
+    </button>
   );
 }
 function StudyStrip({ match, turn }: TurnProps): ReactElement {
@@ -279,19 +311,7 @@ function StudyStrip({ match, turn }: TurnProps): ReactElement {
       </div>
       <div ref={rail} className={styles.rail}>
         {match.log.map((step, k) => (
-          <button
-            key={k}
-            data-act="filmJump"
-            data-n={k}
-            className={styles.step({ isTurningPoint: isTurningPoint(step) })}
-            aria-pressed={k === turn}
-            onClick={() => jumpTo(k)}
-          >
-            <small className={styles.stepNumber}>
-              {String(k + 1).padStart(2, '0')} · {t(sideNames[step.i])}
-            </small>
-            <b>{cardName(t, step.i, step.id)}</b>
-          </button>
+          <FilmStep key={k} entry={step} turn={k} isOpen={k === turn} />
         ))}
       </div>
       <div className={styles.insight}>
@@ -330,6 +350,30 @@ function ReplayEnd({ state }: { state: AppState }): ReactElement {
       </div>
       {shownRecord(state).s.over && <Result state={state} />}
     </>
+  );
+}
+interface TurningPointProps {
+  match: MatchView;
+  entry: LogEntry;
+  turn: number;
+}
+function TurningPoint({ match, entry, turn }: TurningPointProps): ReactElement {
+  const { t } = useT();
+  return (
+    <button
+      data-act="filmJump"
+      data-n={turn}
+      className={optionButton()}
+      onClick={() => jumpTo(turn)}
+    >
+      <span>
+        <b>
+          {turn + 1} · {cardName(t, entry.i, entry.id)}
+        </b>
+        <small>{studyNote(t, match, entry)}</small>
+      </span>
+      <Icon name="play" size={16} />
+    </button>
   );
 }
 function PublicEnd({ record }: { record: PublicRecording }): ReactElement {
@@ -384,24 +428,8 @@ function PublicEnd({ record }: { record: PublicRecording }): ReactElement {
       </div>
       <h2>{t(text.turningPoints)}</h2>
       {match.log.map(
-        (entry: LogEntry, k) =>
-          isTurningPoint(entry) && (
-            <button
-              key={k}
-              data-act="filmJump"
-              data-n={k}
-              className={optionButton()}
-              onClick={() => jumpTo(k)}
-            >
-              <span>
-                <b>
-                  {k + 1} · {cardName(t, entry.i, entry.id)}
-                </b>
-                <small>{studyNote(t, match, entry)}</small>
-              </span>
-              <Icon name="play" size={16} />
-            </button>
-          ),
+        (entry, k) =>
+          isTurningPoint(entry) && <TurningPoint key={k} match={match} entry={entry} turn={k} />,
       )}
     </div>
   );

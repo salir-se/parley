@@ -27,6 +27,8 @@ function toneOf(change: number, moreIsBetter: boolean): Tone {
   return change > 0 === moreIsBetter ? 'better' : 'worse';
 }
 
+/** In the player's hand, or in the list of all cards. */
+type Look = 'hand' | 'list';
 interface CardProps {
   match: MatchView;
   side: Side;
@@ -90,8 +92,6 @@ function CardRuleNote({
   );
 }
 
-/** In the player's hand, or in the list of all cards. */
-type Look = 'hand' | 'list';
 export interface CardFaceProps extends CardProps {
   look: Look;
   reply: Reaction;

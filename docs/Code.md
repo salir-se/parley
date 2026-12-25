@@ -23,6 +23,8 @@ Code follows the skills in `.agents/skills/`: `elegant-code` everywhere, and `th
 - Effects connect to something outside React: timers, the online room, the size of the window. They never start work that a click should start.
 - `persistence.ts` saves the match whenever it changes, so no command has to remember to.
 - A `.tsx` file only shows things. What it needs sits next to it: texts, data and constants in `Name.config.ts`, styles in `Name.styles.ts`. `tests/structure.test.ts` checks this.
+- The type of a component's props stays in its file, right above it. Types that several files need go into a `types.ts`.
+- A loop shows one element or one component. If the item has parts of its own, it gets a name. Use a stable key when items can come and go, and an index only for lists that never change.
 - `data-act` marks what a control does, and `data-part` names a part the tests look inside. The browser tests and the demo recorder find controls by it, so keep the names.
 
 ## Styles

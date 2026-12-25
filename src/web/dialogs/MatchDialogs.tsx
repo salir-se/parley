@@ -126,6 +126,11 @@ export function CluesDialog({ state }: { state: AppState }): ReactElement {
   );
 }
 
+interface ChatLineProps {
+  match: MatchView;
+  entry: LogEntry;
+  turn: number;
+}
 function ChatLine({ match, entry, turn }: ChatLineProps): ReactElement {
   const { t } = useT();
   const { i: side, id, kind, event, after } = entry;
@@ -163,11 +168,6 @@ function ChatLine({ match, entry, turn }: ChatLineProps): ReactElement {
       {event > 0 && <div className={styles.surprise}>{t(at(surpriseTexts, event))}</div>}
     </>
   );
-}
-interface ChatLineProps {
-  match: MatchView;
-  entry: LogEntry;
-  turn: number;
 }
 export function ChatDialog({ state }: { state: AppState }): ReactElement {
   const { t } = useT();

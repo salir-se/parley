@@ -175,6 +175,10 @@ function NoScores({ onlyWithReplay }: { onlyWithReplay: boolean }): ReactElement
     </div>
   );
 }
+interface BoardChoice {
+  board: number;
+  onlyWithReplay: boolean;
+}
 function StandingsList({ board, onlyWithReplay }: BoardChoice): ReactElement {
   const { t } = useT();
   const { standings, hasFailed, change } = useStandings(board, onlyWithReplay);
@@ -192,7 +196,14 @@ function StandingsList({ board, onlyWithReplay }: BoardChoice): ReactElement {
   return (
     <>
       {rows.map((row, k) => (
-        <StandingRow key={k} row={row} rank={k + 1} onRemove={remove} onHide={hide} />
+        <StandingRow
+          // Only the player's own rows can go away, and those have an ID.
+          key={row.mine ?? `rank ${k + 1}`}
+          row={row}
+          rank={k + 1}
+          onRemove={remove}
+          onHide={hide}
+        />
       ))}
       {rows.length === 0 && <NoScores onlyWithReplay={onlyWithReplay} />}
       {unlisted.length > 0 && (
@@ -212,10 +223,6 @@ function StandingsList({ board, onlyWithReplay }: BoardChoice): ReactElement {
       )}
     </>
   );
-}
-interface BoardChoice {
-  board: number;
-  onlyWithReplay: boolean;
 }
 
 export function ScoresDialog({ board: firstBoard }: { board: number }): ReactElement {

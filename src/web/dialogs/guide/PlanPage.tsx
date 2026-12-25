@@ -63,6 +63,38 @@ function Verdict({ plan }: { plan: number | null }): ReactElement {
   );
 }
 
+interface PlanOptionProps {
+  stack: number;
+  score: number;
+  isScored: boolean;
+  isChosen: boolean;
+  onChoose: (stack: number) => void;
+}
+function PlanOption({ stack, score, isScored, isChosen, onChoose }: PlanOptionProps): ReactElement {
+  const { t } = useT();
+  return (
+    <button
+      data-act="lessonPlan"
+      data-n={stack}
+      className={styles.option}
+      aria-pressed={isChosen}
+      onClick={() => onChoose(stack)}
+    >
+      <StackArt side={SELLER} stack={stack} className={styles.optionPicture} />
+      <b className={styles.optionName}>{stackName(t, SELLER, stack)}</b>
+      <em
+        data-part="score"
+        className={cx(
+          scoreBadge({ grade: isScored ? gradeOf({ v: score }) : 'hidden' }),
+          styles.optionScore,
+        )}
+      >
+        {isScored ? score : '?'}
+      </em>
+    </button>
+  );
+}
+
 export function PlanPage(): ReactElement {
   const { t } = useT();
   // The first pick is the player's own guess, so the scores stay hidden until then.
@@ -77,26 +109,14 @@ export function PlanPage(): ReactElement {
         </p>
         <div className={styles.options}>
           {choices.map(({ score }, stack) => (
-            <button
+            <PlanOption
               key={stack}
-              data-act="lessonPlan"
-              data-n={stack}
-              className={styles.option}
-              aria-pressed={stack === plan}
-              onClick={() => setPlan(stack)}
-            >
-              <StackArt side={SELLER} stack={stack} className={styles.optionPicture} />
-              <b className={styles.optionName}>{stackName(t, SELLER, stack)}</b>
-              <em
-                data-part="score"
-                className={cx(
-                  scoreBadge({ grade: isScored ? gradeOf({ v: score }) : 'hidden' }),
-                  styles.optionScore,
-                )}
-              >
-                {isScored ? score : '?'}
-              </em>
-            </button>
+              stack={stack}
+              score={score}
+              isScored={isScored}
+              isChosen={stack === plan}
+              onChoose={setPlan}
+            />
           ))}
         </div>
         <div className={styles.verdict} role="status">

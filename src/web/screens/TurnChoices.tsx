@@ -48,6 +48,43 @@ function PlanNudge({ side }: { side: Side }): ReactElement {
   );
 }
 
+interface ReplyOptionProps {
+  reply: Reaction;
+  /** What the player would say. */
+  line: string;
+  isChosen: boolean;
+  /** Whether any reply has been chosen yet. */
+  isAnswered: boolean;
+  onChoose: (reply: Reaction) => void;
+}
+function ReplyOption({
+  reply,
+  line,
+  isChosen,
+  isAnswered,
+  onChoose,
+}: ReplyOptionProps): ReactElement {
+  const { t } = useT();
+  return (
+    <button
+      data-act="rx"
+      data-n={reply}
+      className={styles.reply({ isAnswered })}
+      aria-pressed={isChosen}
+      onClick={(event) => {
+        onChoose(reply);
+        lift(event.currentTarget);
+      }}
+    >
+      <b className={styles.replyName}>
+        <Icon name={at(REPLY_ICONS, reply)} size={16} />
+        {t(at(replyNames, reply))}
+      </b>
+      <span className={styles.replyWords}>{line}</span>
+    </button>
+  );
+}
+
 interface ReplyRowProps {
   match: MatchView;
   heard: LogEntry;
@@ -70,29 +107,54 @@ function ReplyRow({ match, heard, draft, card }: ReplyRowProps): ReactElement {
         </small>
       </h2>
       <div className={styles.replies}>
-        {REPLIES.map((reply, k) => (
-          <button
+        {REPLIES.map((reply) => (
+          <ReplyOption
             key={reply}
-            data-act="rx"
-            data-n={reply}
-            className={styles.reply({ isAnswered })}
-            aria-pressed={chosen === reply}
-            onClick={(event) => {
-              chooseReply(reply);
-              lift(event.currentTarget);
-            }}
-          >
-            <b className={styles.replyName}>
-              <Icon name={at(REPLY_ICONS, k)} size={16} />
-              {t(at(replyNames, k))}
-            </b>
-            <span className={styles.replyWords}>
-              {replyLine(t, match, heard, reply, { id: card, rate, term })}
-            </span>
-          </button>
+            reply={reply}
+            line={replyLine(t, match, heard, reply, { id: card, rate, term })}
+            isChosen={reply === chosen}
+            isAnswered={isAnswered}
+            onChoose={chooseReply}
+          />
         ))}
       </div>
     </div>
+  );
+}
+
+interface StackProps {
+  side: Side;
+  stack: number;
+  /** How many cards it holds. */
+  count: number;
+  isOpen: boolean;
+  hasNewCard: boolean;
+  onOpen: (stack: number) => void;
+}
+function Stack({ side, stack, count, isOpen, hasNewCard, onOpen }: StackProps): ReactElement {
+  const { t } = useT();
+  const isLuck = stack === Kind.luck;
+  return (
+    <button
+      data-act="suit"
+      data-n={stack}
+      className={cx(stackColour(stack), styles.stack)}
+      aria-pressed={isOpen}
+      onClick={() => onOpen(stack)}
+    >
+      {isLuck ? (
+        <Icon name="star" size={24} />
+      ) : (
+        <StackArt
+          side={side}
+          stack={stack}
+          className={styles.stackPicture({ column: stack % 2 === 0 ? 'left' : 'right' })}
+        />
+      )}
+      <b className={styles.stackName}>{isLuck ? t(common.luckCards) : stackName(t, side, stack)}</b>
+      <small className={styles.stackCount}>{count}</small>
+      {hasNewCard && <span className={styles.newCardDot} title={t(text.newCard)} />}
+    </button>
   );
 }
 
@@ -103,38 +165,21 @@ interface StacksProps {
   onOpen: (stack: number) => void;
 }
 function Stacks({ side, secret, open, onOpen }: StacksProps): ReactElement {
-  const { t } = useT();
   const { hand, bonus, fresh } = secret;
   const newStack = fresh === null || fresh === undefined ? null : which(fresh);
   const stacks = bonus.length > 0 ? [...suits, Kind.luck] : suits;
   return (
     <div className={styles.stacks}>
       {stacks.map((stack) => (
-        <button
+        <Stack
           key={stack}
-          data-act="suit"
-          data-n={stack}
-          className={cx(stackColour(stack), styles.stack)}
-          aria-pressed={stack === open}
-          onClick={() => onOpen(stack)}
-        >
-          {stack === Kind.luck ? (
-            <Icon name="star" size={24} />
-          ) : (
-            <StackArt
-              side={side}
-              stack={stack}
-              className={styles.stackPicture({ column: stack % 2 === 0 ? 'left' : 'right' })}
-            />
-          )}
-          <b className={styles.stackName}>
-            {stack === Kind.luck ? t(common.luckCards) : stackName(t, side, stack)}
-          </b>
-          <small className={styles.stackCount}>
-            {stack === Kind.luck ? bonus.length : at(hand, stack).length}
-          </small>
-          {stack === newStack && <span className={styles.newCardDot} title={t(text.newCard)} />}
-        </button>
+          side={side}
+          stack={stack}
+          count={stack === Kind.luck ? bonus.length : at(hand, stack).length}
+          isOpen={stack === open}
+          hasNewCard={stack === newStack}
+          onOpen={onOpen}
+        />
       ))}
     </div>
   );

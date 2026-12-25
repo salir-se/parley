@@ -26,3 +26,13 @@ test('imports from other folders use an alias: "~", "@" or "#"', () => {
     .filter((path) => /(?:from |import |import\()'\.\.\//.test(readFileSync(path, 'utf8')));
   assert.deepEqual(climbing, []);
 });
+
+test.each(components)('%s declares its types before it uses them', (path) => {
+  const code = readFileSync(path, 'utf8');
+  for (const { 0: declaration, 1: name, index } of code.matchAll(
+    /^(?:export )?(?:interface|type) (\w+)/gm,
+  )) {
+    const firstUse = code.search(new RegExp(`\\b${name}\\b`));
+    assert(firstUse >= index && firstUse < index + declaration.length, `${name} comes too late`);
+  }
+});

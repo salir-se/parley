@@ -153,6 +153,11 @@ export function LuckNotes({ match, entry }: { match: MatchView; entry: LogEntry 
   );
 }
 
+interface SideInTrouble {
+  match: MatchView;
+  side: Side;
+  inTrouble: Side;
+}
 /** Only the player in trouble may see the exact limit. */
 function CrisisWarning({ match, side, inTrouble }: SideInTrouble): ReactElement {
   const { t } = useT();
@@ -166,11 +171,6 @@ function CrisisWarning({ match, side, inTrouble }: SideInTrouble): ReactElement 
   };
   return <Warning>{words()}</Warning>;
 }
-interface SideInTrouble {
-  match: MatchView;
-  side: Side;
-  inTrouble: Side;
-}
 
 function News({ match, side }: { match: MatchView; side: Side }): ReactElement {
   const { t } = useT();
@@ -183,12 +183,14 @@ function News({ match, side }: { match: MatchView; side: Side }): ReactElement {
     );
   }
   const event = log.at(-1)?.event ?? 0;
+  const latest = log.slice(-2);
   const newCard = match.secret[side]?.fresh ?? null;
   return (
     <>
       {event > 0 && <Warning>{t(at(surpriseTexts, event))}</Warning>}
-      {log.slice(-2).map((entry, k) => (
-        <LuckNotes key={k} match={match} entry={entry} />
+      {latest.map((entry, k) => (
+        // The turn's number. A note keeps its place when a new one arrives.
+        <LuckNotes key={log.length - latest.length + k} match={match} entry={entry} />
       ))}
       {newCard !== null && turn === side && log.length > 1 && (
         <div className={styles.newCard}>

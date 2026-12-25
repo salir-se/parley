@@ -66,12 +66,68 @@ function rowOf(stack: number): 'top' | 'middle' | 'bottom' {
   return stack === Kind.sign ? 'bottom' : 'middle';
 }
 
+interface ReplyChoiceProps {
+  reply: Reaction;
+  line: Text;
+  isChosen: boolean;
+  onChoose: (reply: Reaction) => void;
+}
+function ReplyChoice({ reply, line, isChosen, onChoose }: ReplyChoiceProps): ReactElement {
+  const { t } = useT();
+  return (
+    <button
+      data-act="lessonReply"
+      data-n={reply}
+      className={styles.reply}
+      aria-pressed={isChosen}
+      onClick={() => onChoose(reply)}
+    >
+      <b className={styles.replyName}>{t(at(replyNames, reply))}</b>
+      {t(line)}
+    </button>
+  );
+}
+
+interface CardChoiceProps {
+  card: PracticeCard;
+  /** Its place in the row. */
+  place: number;
+  isChosen: boolean;
+  onChoose: (place: number) => void;
+}
+function CardChoice({ card, place, isChosen, onChoose }: CardChoiceProps): ReactElement {
+  const { t } = useT();
+  const stack = which(card.id);
+  return (
+    <button
+      data-act="lessonCard"
+      data-n={place}
+      className={styles.card}
+      aria-pressed={isChosen}
+      onClick={() => onChoose(place)}
+    >
+      <StackArt side={SELLER} stack={stack} className={styles.cardPicture({ row: rowOf(stack) })} />
+      <span className={styles.cardWords}>
+        <b className={styles.cardName}>{stackName(t, SELLER, stack)}</b>“{t(card.line)}”
+      </span>
+    </button>
+  );
+}
+
 export function PracticePage(): ReactElement {
   const { t } = useT();
   const [reply, setReply] = useState<Reaction>(Reply.none);
   const [pick, setPick] = useState<number | null>(null);
   const [isPlayed, setIsPlayed] = useState(false);
   const isReady = reply !== Reply.none && pick !== null;
+  const chooseReply = (chosen: Reaction): void => {
+    setReply(chosen);
+    setIsPlayed(false);
+  };
+  const chooseCard = (place: number): void => {
+    setPick(place);
+    setIsPlayed(false);
+  };
   const startAgain = (): void => {
     setReply(Reply.none);
     setPick(null);
@@ -88,46 +144,26 @@ export function PracticePage(): ReactElement {
       </div>
       <h5 className={labelText}>1 · {t(text.howAnswer)}</h5>
       <div className={styles.options}>
-        {replies.map(({ reply: option, line }, k) => (
-          <button
+        {replies.map(({ reply: option, line }) => (
+          <ReplyChoice
             key={option}
-            data-act="lessonReply"
-            data-n={option}
-            className={styles.reply}
-            aria-pressed={option === reply}
-            onClick={() => {
-              setReply(option);
-              setIsPlayed(false);
-            }}
-          >
-            <b className={styles.replyName}>{t(at(replyNames, k))}</b>
-            {t(line)}
-          </button>
+            reply={option}
+            line={line}
+            isChosen={option === reply}
+            onChoose={chooseReply}
+          />
         ))}
       </div>
       <h5 className={labelText}>2 · {t(text.whichCard)}</h5>
       <div className={styles.options}>
-        {cards.map(({ id, line }, k) => (
-          <button
-            key={id}
-            data-act="lessonCard"
-            data-n={k}
-            className={styles.card}
-            aria-pressed={k === pick}
-            onClick={() => {
-              setPick(k);
-              setIsPlayed(false);
-            }}
-          >
-            <StackArt
-              side={SELLER}
-              stack={which(id)}
-              className={styles.cardPicture({ row: rowOf(which(id)) })}
-            />
-            <span className={styles.cardWords}>
-              <b className={styles.cardName}>{stackName(t, SELLER, which(id))}</b>“{t(line)}”
-            </span>
-          </button>
+        {cards.map((card, k) => (
+          <CardChoice
+            key={card.id}
+            card={card}
+            place={k}
+            isChosen={k === pick}
+            onChoose={chooseCard}
+          />
         ))}
       </div>
       <div data-part="result" className={styles.result} role="status">
