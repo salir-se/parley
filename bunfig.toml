@@ -5,12 +5,11 @@ bun = true # Package tools such as Wrangler run on Bun too, so Node.js isn't nee
 [fmt]
 printWidth = 100
 singleQuote = true
-# Plain scripts join as they are converted. See docs/TypeScript.md.
-ignorePatterns = ["*.md", "*.js", "*.mjs", "*.css", "*.html", "*.yml", "*.yaml", "*.toml", "promo/"]
+ignorePatterns = ["*.md", "*.yml", "*.yaml", "*.toml", "promo/"]
 
 [lint]
 typeAware = true
-ignorePatterns = ["*.js", "*.mjs", "promo/"]
+ignorePatterns = ["promo/"]
 
 [lint.rules]
 "curly" = ["error", "all"]

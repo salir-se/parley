@@ -1,37 +1,53 @@
-import {engineScript} from '../scripts/build.mjs'
-import assert from 'node:assert/strict'
-import {localDB} from './memory-db.mjs'
-import fs from 'node:fs'
+import { engineScript } from '../scripts/build.mjs';
+import assert from 'node:assert/strict';
+import { localDB } from './memory-db.mjs';
+import fs from 'node:fs';
 // The game preloads card pictures. Node has no Image, and loading them is checked in the browser.
-globalThis.Image=class{}
+globalThis.Image = class {};
 // Dynamic, so this loads the bundle build.mjs just wrote and works in a fresh clone.
-const worker=(await import('../dist/server/index.js')).default
-const env={DB:localDB()}
-const call=async(body,status=200)=>{
- const r=await worker.fetch(new Request('https://localhost/api/room',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),env)
- assert.equal(r.status,status)
- return r.json()
+const worker = (await import('../dist/server/index.js')).default;
+const env = { DB: localDB() };
+const call = async (body, status = 200) => {
+  const r = await worker.fetch(
+    new Request('https://localhost/api/room', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
+    env,
+  );
+  assert.equal(r.status, status);
+  return r.json();
+};
+for (let seat = 0; seat <= 1; seat++) {
+  const host = await call({ a: 'create', seat, c: 0 });
+  const { code } = host;
+  const guest = await call({ a: 'join', code });
+  assert.equal(guest.seat, 1 - seat);
+  assert.notEqual(host.key, guest.key);
+  await call({ a: 'join', code }, 409);
+  await call({ a: 'sync', code, key: 'x' }, 403);
+  const keys = seat ? [guest.key, host.key] : [host.key, guest.key];
+  const move = (role, rev, i, fail = 200) =>
+    call({ a: 'move', code, key: keys[role], rev, i, d: 5 }, fail);
+  await move(1, 1, 1, 409);
+  const p = await move(0, 1, 3);
+  await move(0, 1, 2, 409);
+  assert.equal(p.s.pending.d, 5);
+  const q = await move(1, 2, 4);
+  const res = await call({ a: 'sync', code, key: keys[0] });
+  assert.deepEqual(res.s, q.s);
+  assert.equal(q.s.log.length, 1);
 }
-for(let seat=0;seat<=1;seat++){
- const host=await call({a:'create',seat,c:0})
- const {code}=host,guest=await call({a:'join',code})
- assert.equal(guest.seat,1-seat)
- assert.notEqual(host.key,guest.key)
- await call({a:'join',code},409)
- await call({a:'sync',code,key:'x'},403)
- let keys=seat?[guest.key,host.key]:[host.key,guest.key]
- const move=(role,rev,i,fail=200)=>call({a:'move',code,key:keys[role],rev,i,d:5},fail)
- await move(1,1,1,409)
- let p=await move(0,1,3)
- await move(0,1,2,409)
- assert.equal(p.s.pending.d,5)
- const q=await move(1,2,4)
- let res=await call({a:'sync',code,key:keys[0]})
- assert.deepEqual(res.s,q.s)
- assert.equal(q.s.log.length,1)
-}
-const source=(engineScript+'\n'+['words'].map(k=>fs.readFileSync('src/web/'+k+'.js','utf8')).join('\n'))
-new Function('assert','localStorage',source+`
+const source =
+  engineScript +
+  '\n' +
+  ['words'].map((k) => fs.readFileSync('src/web/' + k + '.js', 'utf8')).join('\n');
+new Function(
+  'assert',
+  'localStorage',
+  source +
+    `
 for(lang=0;lang<3;lang++)for(let c=0;c<30;c++){
  for(let x=0;x<5;x++)for(let y=0;y<5;y++){
  let s=initial(c),p=play(s,x,5)
@@ -55,9 +71,18 @@ for(let i=0;i<2000;i++){
  tally[end(s)]++
 }
 console.log('2000 games (signed, exit, timeout)',tally.slice(1))
-`)(assert,{getItem(){return '0'}})
-console.log('Passed both host roles, stale and invalid moves, all pairings and locales')
-new Function('assert','localStorage',source+`
+`,
+)(assert, {
+  getItem() {
+    return '0';
+  },
+});
+console.log('Passed both host roles, stale and invalid moves, all pairings and locales');
+new Function(
+  'assert',
+  'localStorage',
+  source +
+    `
 for(let c=0;c<30;c++){
  for(let z=0;z<80;z++)assert.notEqual(randomCase(c),c)
  for(let limit of limits){
@@ -76,9 +101,17 @@ for(let c=0;c<30;c++){
   assert.deepEqual(rewind(x,0),s)
  }
 }
-`.replace("Number(localStorage.getItem('parley-language'))","0"))(assert,{getItem(){return '0'}})
-console.log('Passed random selection, 120 deadline cases and 900 offer configurations')
-new Function('assert',engineScript+`
+`.replace("Number(localStorage.getItem('parley-language'))", '0'),
+)(assert, {
+  getItem() {
+    return '0';
+  },
+});
+console.log('Passed random selection, 120 deadline cases and 900 offer configurations');
+new Function(
+  'assert',
+  engineScript +
+    `
 for(let answer=0;answer<4;answer++){
  const s={...initial(1),meeting:3,log:[{m:0,b:0,d:0,o:1,hints:[Math.floor(answer/2)]},{m:2,b:2,d:0,o:1,hints:[2+answer%2]}]}
  const odds=[]
@@ -90,25 +123,43 @@ for(let answer=0;answer<4;answer++){
  }
  assert.equal(odds.indexOf(Math.max(...odds)),answer)
 }
-`)(assert)
-const h=await call({a:'create',seat:0,c:29,limit:20})
-const code=h.code,g=await call({a:'join',code})
-let s=h.s,rev=1
-for(let round=1;round<=h.s.meeting;round++){
- const msg={a:'move',code,key:h.key,rev,i:round===1?3:2,d:10,pack:4}
- if(round===h.s.meeting){await call(msg,400);msg.pitch=0}
- const v=await call(msg);rev=v.rev
- const res=await call({a:'move',code,key:g.key,rev,i:0});s=res.s;rev=res.rev
+`,
+)(assert);
+const h = await call({ a: 'create', seat: 0, c: 29, limit: 20 });
+const code = h.code;
+const g = await call({ a: 'join', code });
+let s = h.s;
+let rev = 1;
+for (let round = 1; round <= h.s.meeting; round++) {
+  const msg = { a: 'move', code, key: h.key, rev, i: round === 1 ? 3 : 2, d: 10, pack: 4 };
+  if (round === h.s.meeting) {
+    await call(msg, 400);
+    msg.pitch = 0;
+  }
+  const v = await call(msg);
+  rev = v.rev;
+  const res = await call({ a: 'move', code, key: g.key, rev, i: 0 });
+  s = res.s;
+  rev = res.rev;
 }
-assert.equal(s.log.at(-1).pitch,0)
-assert.equal(s.log.at(-1).pack,4)
-assert.equal(s.log.flatMap(x=>x.hints).length,2)
-assert.deepEqual((await call({a:'sync',code,key:h.key})).s,s)
-console.log('Passed decision tests and synchronized a long room through the pivotal meeting')
+assert.equal(s.log.at(-1).pitch, 0);
+assert.equal(s.log.at(-1).pack, 4);
+assert.equal(s.log.flatMap((x) => x.hints).length, 2);
+assert.deepEqual((await call({ a: 'sync', code, key: h.key })).s, s);
+console.log('Passed decision tests and synchronized a long room through the pivotal meeting');
 
 // Mandates. No model requests or paid keys are used in these checks.
-const mandateSource=(engineScript+'\n'+['dialogue','cardwords'].map(k=>fs.readFileSync('src/web/'+k+'.js','utf8')).join('\n'))
-new Function('assert','localStorage',source+'\n'+mandateSource+`
+const mandateSource =
+  engineScript +
+  '\n' +
+  ['dialogue', 'cardwords'].map((k) => fs.readFileSync('src/web/' + k + '.js', 'utf8')).join('\n');
+new Function(
+  'assert',
+  'localStorage',
+  source +
+    '\n' +
+    mandateSource +
+    `
 let seed=7899
 const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
 for(lang=0;lang<3;lang++)for(let c=0;c<30;c++){
@@ -170,57 +221,110 @@ s=mission(4,5,rand,true);s.surprise=null;go(0,-1)
 s.risk[1]=s.secret[1].risk+5;s.crisis[1]=true;go(2,2);assert(!s.over&&!s.crisis[1])
 s=mission(1,5,rand,true);s.surprise=null;s.trust[1]=s.secret[1].trust;go(4,-1);assert.equal(s.over,'trust')
 s=mission(2,5,rand,true);s.surprise=null;for(let j=0;j<10;j++)go(1,j?1:-1);assert.equal(s.over,'time')
-`)(assert,{getItem(){return '0'}})
-const room=await call({a:'create',edition:3,c:5,seat:0,limit:10})
-const other=await call({a:'join',code:room.code})
-assert(!room.s.secret[1]&&!other.s.secret[0])
-assert.equal(room.s.openingHands,null);assert.equal(other.s.rollTape,null)
-const sent={a:'move',rev:1,code:room.code,key:room.key}
-await call({...sent,action:{id:70}},400)
+`,
+)(assert, {
+  getItem() {
+    return '0';
+  },
+});
+const room = await call({ a: 'create', edition: 3, c: 5, seat: 0, limit: 10 });
+const other = await call({ a: 'join', code: room.code });
+assert(!room.s.secret[1] && !other.s.secret[0]);
+assert.equal(room.s.openingHands, null);
+assert.equal(other.s.rollTape, null);
+const sent = { a: 'move', rev: 1, code: room.code, key: room.key };
+await call({ ...sent, action: { id: 70 } }, 400);
 // Cards 7 and 8 find extra clues or give one away, so use a plain question here.
-const moved=await call({...sent,action:{id:room.s.secret[0].hand[0].find(id=>![7,8].includes(id)),rx:-1}})
-const sync=await call({a:'sync',code:room.code,key:other.key})
-assert(!sync.s.secret[0]&&!moved.s.secret[1]);assert.deepEqual(sync.s.log,moved.s.log)
-assert.equal(sync.s.secret[1].intel.length,0);assert.equal(moved.s.secret[0].intel.length,1)
-await call({...sent,action:{id:0,rx:0}},409)
-const match=crypto.randomUUID()
-const model=(payload,cookie='')=>worker.fetch(new Request('https://localhost/api/ai',{method:'POST',headers:{origin:'https://localhost',cookie,'content-type':'application/json'},body:JSON.stringify({match,...payload})}),env)
-const fake='sk-'+'test'.repeat(10),resp=await model({a:'open',token:fake})
-assert.equal(resp.status,200)
-const grant=(await resp.json()).grant,cookie=resp.headers.get('set-cookie').split(';')[0]
-assert(!JSON.stringify(grant).includes(fake)&&!cookie.includes(fake))
-const action={a:'move',grant,ids:[0,1,2],info:[0,0],c:0}
-assert.equal((await model(action)).status,401)
-const oldFetch=globalThis.fetch
-try{
-globalThis.fetch=async (url,options)=>{
- assert.equal(url,'https://api.openai.com/v1/responses')
- assert.equal(options.headers.Authorization,'Bearer '+fake)
- assert(!options.body.includes(fake))
- return Response.json({output:[{content:[{type:'output_text',text:JSON.stringify({id:1,rx:-1,rate:90,term:1})}]}]})
+const moved = await call({
+  ...sent,
+  action: { id: room.s.secret[0].hand[0].find((id) => ![7, 8].includes(id)), rx: -1 },
+});
+const sync = await call({ a: 'sync', code: room.code, key: other.key });
+assert(!sync.s.secret[0] && !moved.s.secret[1]);
+assert.deepEqual(sync.s.log, moved.s.log);
+assert.equal(sync.s.secret[1].intel.length, 0);
+assert.equal(moved.s.secret[0].intel.length, 1);
+await call({ ...sent, action: { id: 0, rx: 0 } }, 409);
+const match = crypto.randomUUID();
+const model = (payload, cookie = '') =>
+  worker.fetch(
+    new Request('https://localhost/api/ai', {
+      method: 'POST',
+      headers: { origin: 'https://localhost', cookie, 'content-type': 'application/json' },
+      body: JSON.stringify({ match, ...payload }),
+    }),
+    env,
+  );
+const fake = 'sk-' + 'test'.repeat(10);
+const resp = await model({ a: 'open', token: fake });
+assert.equal(resp.status, 200);
+const grant = (await resp.json()).grant;
+const cookie = resp.headers.get('set-cookie').split(';')[0];
+assert(!JSON.stringify(grant).includes(fake) && !cookie.includes(fake));
+const action = { a: 'move', grant, ids: [0, 1, 2], info: [0, 0], c: 0 };
+assert.equal((await model(action)).status, 401);
+const oldFetch = globalThis.fetch;
+try {
+  globalThis.fetch = async (url, options) => {
+    assert.equal(url, 'https://api.openai.com/v1/responses');
+    assert.equal(options.headers.Authorization, 'Bearer ' + fake);
+    assert(!options.body.includes(fake));
+    return Response.json({
+      output: [
+        {
+          content: [
+            { type: 'output_text', text: JSON.stringify({ id: 1, rx: -1, rate: 90, term: 1 }) },
+          ],
+        },
+      ],
+    });
+  };
+  assert.equal((await (await model(action, cookie)).json()).id, 1);
+  // OpenRouter: only free models, and every reply is checked however the model words it.
+  const routerKey = 'sk-or-v1-' + 'a1'.repeat(32);
+  const opened = await model({ a: 'open', token: routerKey });
+  const routerMove = { ...action, grant: (await opened.json()).grant };
+  const routerCookie = opened.headers.get('set-cookie').split(';')[0];
+  let answer;
+  globalThis.fetch = async (url, options) => {
+    assert.equal(url, 'https://openrouter.ai/api/v1/chat/completions');
+    assert.equal(options.headers.Authorization, 'Bearer ' + routerKey);
+    const sent = JSON.parse(options.body);
+    assert(
+      sent.models.length &&
+        sent.models.every((m) => m.endsWith(':free') || m === 'openrouter/free'),
+    );
+    assert(!options.body.includes(routerKey));
+    return typeof answer === 'number'
+      ? new Response('', { status: answer })
+      : Response.json({ choices: [{ message: { content: answer } }] });
+  };
+  for (const [reply, status] of [
+    ['{"id":2,"rx":-1,"rate":95,"term":0}', 200],
+    ['Sure! ```json\n{"id":2,"rx":-1,"rate":95,"term":0}\n```', 200],
+    ['{"id":44,"rx":-1,"rate":95,"term":0}', 502],
+    ['I would rather not.', 502],
+    [429, 429],
+    [401, 401],
+    [500, 502],
+  ]) {
+    answer = reply;
+    const res = await model(routerMove, routerCookie);
+    assert.equal(res.status, status, String(reply));
+    if (status === 200) {
+      assert.equal((await res.json()).id, 2);
+    }
+  }
+} finally {
+  globalThis.fetch = oldFetch;
 }
-assert.equal((await (await model(action,cookie)).json()).id,1)
-// OpenRouter: only free models, and every reply is checked however the model words it.
-const routerKey='sk-or-v1-'+'a1'.repeat(32),opened=await model({a:'open',token:routerKey})
-const routerMove={...action,grant:(await opened.json()).grant},routerCookie=opened.headers.get('set-cookie').split(';')[0]
-let answer
-globalThis.fetch=async(url,options)=>{
- assert.equal(url,'https://openrouter.ai/api/v1/chat/completions')
- assert.equal(options.headers.Authorization,'Bearer '+routerKey)
- const sent=JSON.parse(options.body)
- assert(sent.models.length&&sent.models.every(m=>m.endsWith(':free')||m==='openrouter/free'))
- assert(!options.body.includes(routerKey))
- return typeof answer==='number'?new Response('',{status:answer}):Response.json({choices:[{message:{content:answer}}]})
-}
-for(const [reply,status] of [['{"id":2,"rx":-1,"rate":95,"term":0}',200],['Sure! ```json\n{"id":2,"rx":-1,"rate":95,"term":0}\n```',200],['{"id":44,"rx":-1,"rate":95,"term":0}',502],['I would rather not.',502],[429,429],[401,401],[500,502]]){
- answer=reply
- const res=await model(routerMove,routerCookie)
- assert.equal(res.status,status,String(reply))
- if(status===200)assert.equal((await res.json()).id,2)
-}
-}finally{globalThis.fetch=oldFetch}
-console.log('Passed all languages, legal signatures, crises, expiry, two-seat redaction and simulated Responses calls.')
-new Function('assert', engineScript+`
+console.log(
+  'Passed all languages, legal signatures, crises, expiry, two-seat redaction and simulated Responses calls.',
+);
+new Function(
+  'assert',
+  engineScript +
+    `
 let a=rescueDeal()
 assert.equal(a.secret[0].risk,62);assert.equal(a.risk[0],76)
 assert.equal(moveDeal(a,{rx:1,id:50}).over,'risk')
@@ -233,16 +337,27 @@ a=moveDeal(a,aiMove(a))
 assert(a.signed)
 assert.deepEqual(practiceAt(a,4).secret,rescueDeal().secret)
 console.log('Verified Luma rescue, loss and re-entry.')
-`)(assert)
+`,
+)(assert);
 
 // In-memory leaderboard. No test players or scores are added to the hosted site.
-const ticketA=crypto.randomUUID(),ticketB=crypto.randomUUID()
-const resultTest=async(data,status=200,owner=ticketA)=>{
- const resp=await worker.fetch(new Request('https://localhost/api/results',{method:'POST',headers:{origin:'https://localhost','content-type':'application/json'},body:JSON.stringify({owner,...data})}),env)
- assert.equal(resp.status,status)
- return resp.json()
-}
-const runs=new Function(engineScript+`
+const ticketA = crypto.randomUUID();
+const ticketB = crypto.randomUUID();
+const resultTest = async (data, status = 200, owner = ticketA) => {
+  const resp = await worker.fetch(
+    new Request('https://localhost/api/results', {
+      method: 'POST',
+      headers: { origin: 'https://localhost', 'content-type': 'application/json' },
+      body: JSON.stringify({ owner, ...data }),
+    }),
+    env,
+  );
+  assert.equal(resp.status, status);
+  return resp.json();
+};
+const runs = new Function(
+  engineScript +
+    `
  const all=[]
  for(let k=0;k<60;k++){
   let s=k===0?rescueDeal():mission(k%30,10)
@@ -251,151 +366,318 @@ const runs=new Function(engineScript+`
   if(s.signed)all.push({s,score:scoreDeal(s).points})
  }
  return all
-`)()
-assert(runs.length>10)
-const createScore=({s})=>({a:'post',alias:'Лиса 8',c:s.c,limit:s.limit,mode:s.challenge?4:2,seat:0,matchid:crypto.randomUUID(),challenge:!!s.challenge,cards:s.cards,opening:s.openingHands,event:s.surprise,moves:s.log.map((e,k)=>({id:e.id,rx:e.rx,rate:e.after.rate,term:e.after.term,rolls:s.rollTape?.[k]}))})
-for(const data of runs){
- const request=createScore(data)
- const resp=await resultTest({...request,points:999})
- assert.equal(resp.score,data.score)
+`,
+)();
+assert(runs.length > 10);
+const createScore = ({ s }) => ({
+  a: 'post',
+  alias: 'Лиса 8',
+  c: s.c,
+  limit: s.limit,
+  mode: s.challenge ? 4 : 2,
+  seat: 0,
+  matchid: crypto.randomUUID(),
+  challenge: !!s.challenge,
+  cards: s.cards,
+  opening: s.openingHands,
+  event: s.surprise,
+  moves: s.log.map((e, k) => ({
+    id: e.id,
+    rx: e.rx,
+    rate: e.after.rate,
+    term: e.after.term,
+    rolls: s.rollTape?.[k],
+  })),
+});
+for (const data of runs) {
+  const request = createScore(data);
+  const resp = await resultTest({ ...request, points: 999 });
+  assert.equal(resp.score, data.score);
 }
-const posting=createScore(runs[0]);await resultTest(posting);await resultTest(posting)
-await resultTest({...posting,alias:'<script>'},400)
-await resultTest({...posting,mode:1,code:'INVALID'},403)
-const aRanks=await resultTest({a:'board'})
-assert.equal(aRanks.mine.length,runs.length+1)
-assert(aRanks.rows.every((x,k)=>k===0||x.points<=aRanks.rows[k-1].points))
-const publicRanks=await resultTest({a:'board',mode:4},200,ticketB)
-assert(publicRanks.rows.every(x=>x.mode===4&&!x.mine&&!x.owner&&!x.matchid&&!x.opening&&!x.secret))
-await resultTest({a:'remove',matchid:posting.matchid},200,ticketB)
-assert.equal((await resultTest({a:'board'})).mine.length,runs.length+1)
-await resultTest({a:'remove',matchid:posting.matchid})
-assert.equal((await resultTest({a:'board'})).mine.length,runs.length)
-console.log('Passed score verification, sorting, filters, duplicate prevention, privacy and withdrawal tests.')
-let verified=false
-for(let attempt=0;attempt<15&&!verified;attempt++){
- const archId=crypto.randomUUID()
- const host=await call({a:'create',edition:3,c:3,limit:10,seat:0,archiveId:archId,device:ticketA})
- const guest=await call({a:'join',code:host.code})
- const seats=[host,guest],moves=[2,3,4]
- let rev=guest.rev,last
- for(const [k,kind] of moves.entries()){
-  const seat=seats[k%2],id=seat.s.secret[k%2].hand[kind][0]
-  last=await call({a:'move',code:host.code,key:seat.key,rev,action:{rx:k?1:-1,id,term:0,rate:90}})
-  rev=last.rev
- }
- if(!last.s.canAccept)continue
- const signed=await call({a:'move',code:host.code,key:guest.key,rev,action:{id:70}})
- // Neither seat may learn the ID that claims the other's leaderboard entry, even after signing.
- const hostView=await call({a:'sync',code:host.code,key:host.key})
- for(const [view,seat] of [[host,0],[guest,1],[last,0],[signed,1],[hostView,0]]){
-  assert.match(view.s.matchid[seat],/^[a-f0-9-]{36}$/)
-  assert.equal(view.s.matchid[1-seat],null)
- }
- const ticket={a:'post',alias:'Practice seat',mode:1,seat:1,code:host.code,key:guest.key,matchid:signed.s.matchid[1]}
- await resultTest({...ticket,key:host.key},403)
- await resultTest(ticket)
- const board=await resultTest({a:'board',mode:1})
- assert.equal(board.rows[0].confirmed,1)
- assert.equal(board.rows[0].scenario,3)
- await env.DB.prepare('DELETE FROM rooms WHERE code=?').bind(host.code).run()
- const expired={a:'post',alias:'Previous game',mode:1,seat:0,archiveId:archId,matchid:hostView.s.matchid[0],share:true}
- await resultTest(expired)
- const old=(await resultTest({a:'board',mode:1})).rows.find(v=>v.mine===expired.matchid)
- assert(old.confirmed&&old.watchid)
- await resultTest({a:'hide',matchid:expired.matchid})
- verified=true
+const posting = createScore(runs[0]);
+await resultTest(posting);
+await resultTest(posting);
+await resultTest({ ...posting, alias: '<script>' }, 400);
+await resultTest({ ...posting, mode: 1, code: 'INVALID' }, 403);
+const aRanks = await resultTest({ a: 'board' });
+assert.equal(aRanks.mine.length, runs.length + 1);
+assert(aRanks.rows.every((x, k) => k === 0 || x.points <= aRanks.rows[k - 1].points));
+const publicRanks = await resultTest({ a: 'board', mode: 4 }, 200, ticketB);
+assert(
+  publicRanks.rows.every(
+    (x) => x.mode === 4 && !x.mine && !x.owner && !x.matchid && !x.opening && !x.secret,
+  ),
+);
+await resultTest({ a: 'remove', matchid: posting.matchid }, 200, ticketB);
+assert.equal((await resultTest({ a: 'board' })).mine.length, runs.length + 1);
+await resultTest({ a: 'remove', matchid: posting.matchid });
+assert.equal((await resultTest({ a: 'board' })).mine.length, runs.length);
+console.log(
+  'Passed score verification, sorting, filters, duplicate prevention, privacy and withdrawal tests.',
+);
+let verified = false;
+for (let attempt = 0; attempt < 15 && !verified; attempt++) {
+  const archId = crypto.randomUUID();
+  const host = await call({
+    a: 'create',
+    edition: 3,
+    c: 3,
+    limit: 10,
+    seat: 0,
+    archiveId: archId,
+    device: ticketA,
+  });
+  const guest = await call({ a: 'join', code: host.code });
+  const seats = [host, guest];
+  const moves = [2, 3, 4];
+  let rev = guest.rev;
+  let last;
+  for (const [k, kind] of moves.entries()) {
+    const seat = seats[k % 2];
+    const id = seat.s.secret[k % 2].hand[kind][0];
+    last = await call({
+      a: 'move',
+      code: host.code,
+      key: seat.key,
+      rev,
+      action: { rx: k ? 1 : -1, id, term: 0, rate: 90 },
+    });
+    rev = last.rev;
+  }
+  if (!last.s.canAccept) {
+    continue;
+  }
+  const signed = await call({
+    a: 'move',
+    code: host.code,
+    key: guest.key,
+    rev,
+    action: { id: 70 },
+  });
+  // Neither seat may learn the ID that claims the other's leaderboard entry, even after signing.
+  const hostView = await call({ a: 'sync', code: host.code, key: host.key });
+  for (const [view, seat] of [
+    [host, 0],
+    [guest, 1],
+    [last, 0],
+    [signed, 1],
+    [hostView, 0],
+  ]) {
+    assert.match(view.s.matchid[seat], /^[a-f0-9-]{36}$/);
+    assert.equal(view.s.matchid[1 - seat], null);
+  }
+  const ticket = {
+    a: 'post',
+    alias: 'Practice seat',
+    mode: 1,
+    seat: 1,
+    code: host.code,
+    key: guest.key,
+    matchid: signed.s.matchid[1],
+  };
+  await resultTest({ ...ticket, key: host.key }, 403);
+  await resultTest(ticket);
+  const board = await resultTest({ a: 'board', mode: 1 });
+  assert.equal(board.rows[0].confirmed, 1);
+  assert.equal(board.rows[0].scenario, 3);
+  await env.DB.prepare('DELETE FROM rooms WHERE code=?').bind(host.code).run();
+  const expired = {
+    a: 'post',
+    alias: 'Previous game',
+    mode: 1,
+    seat: 0,
+    archiveId: archId,
+    matchid: hostView.s.matchid[0],
+    share: true,
+  };
+  await resultTest(expired);
+  const old = (await resultTest({ a: 'board', mode: 1 })).rows.find(
+    (v) => v.mine === expired.matchid,
+  );
+  assert(old.confirmed && old.watchid);
+  await resultTest({ a: 'hide', matchid: expired.matchid });
+  verified = true;
 }
-assert(verified)
-console.log('Verified online result from completed room and rejected incorrect seat.')
+assert(verified);
+console.log('Verified online result from completed room and rejected incorrect seat.');
 
 // Server library. Two independent profiles and a short-lived link between devices.
-const archiveTest=async(data,status=200,owner=ticketA)=>{
- const resp=await worker.fetch(new Request('https://localhost/api/library',{method:'POST',headers:{origin:'https://localhost','content-type':'application/json'},body:JSON.stringify({owner,...data})}),env)
- assert.equal(resp.status,status,JSON.stringify([data.a,resp.status,status]))
- return resp.json()
+const archiveTest = async (data, status = 200, owner = ticketA) => {
+  const resp = await worker.fetch(
+    new Request('https://localhost/api/library', {
+      method: 'POST',
+      headers: { origin: 'https://localhost', 'content-type': 'application/json' },
+      body: JSON.stringify({ owner, ...data }),
+    }),
+    env,
+  );
+  assert.equal(resp.status, status, JSON.stringify([data.a, resp.status, status]));
+  return resp.json();
+};
+const saveFixture = (s, mode = 0) => ({
+  s,
+  id: crypto.randomUUID(),
+  date: Date.now(),
+  mode,
+  seat: 0,
+  rolls: [1, 2],
+  aiRolls: [3, 4],
+  key: 'never record',
+  token: 'not saved',
+});
+const baselineSize = (await archiveTest({ a: 'list' })).items.length;
+const privateGame = saveFixture(runs[0].s, 2);
+const gameid = privateGame.id;
+await archiveTest({ a: 'save', record: privateGame });
+await archiveTest({ a: 'read', id: gameid }, 404, ticketB);
+const timeout = (await archiveTest({ a: 'code' })).pin;
+await env.DB.prepare('UPDATE replay_codes SET expires=? WHERE pin=?').bind(1, timeout).run();
+await archiveTest({ a: 'link', pin: timeout }, 410, ticketB);
+const pair = (await archiveTest({ a: 'code' })).pin;
+const linked = (await archiveTest({ a: 'link', pin: pair }, 200, ticketB)).credential;
+await archiveTest({ a: 'link', pin: pair }, 410, ticketB);
+const restored = (await archiveTest({ a: 'read', id: gameid }, 200, linked)).record;
+assert(!restored.token && !restored.key && !restored.verified);
+assert.deepEqual(restored.s, privateGame.s);
+const lostGame = new Function(engineScript + ';return moveDeal(rescueDeal(),{id:50,rx:1})')();
+assert.equal(lostGame.over, 'risk');
+const lostRecord = saveFixture(lostGame);
+await archiveTest({ a: 'save', record: lostRecord }, 200, linked);
+const oldGame = new Function(engineScript + ';return play(play(initial(5),1,0),2)')();
+const classic = saveFixture(oldGame);
+await archiveTest({ a: 'save', record: classic });
+assert.deepEqual((await archiveTest({ a: 'read', id: classic.id }, 200, linked)).record.s, oldGame);
+const short = structuredClone(privateGame);
+short.s.log.pop();
+short.s.over = '';
+await archiveTest({ a: 'save', record: short });
+assert.deepEqual((await archiveTest({ a: 'read', id: gameid })).record.s, privateGame.s);
+const again = await archiveTest({ a: 'list' });
+assert.equal(again.items.length, baselineSize + 3);
+assert(again.items.some((x) => x.result === 'risk'));
+const linkedBoard = await resultTest({ a: 'board' }, 200, linked);
+assert(linkedBoard.mine.length > 0);
+await archiveTest({ a: 'revoke' });
+await archiveTest({ a: 'list' }, 403, linked);
+for (let k = 0; k < 52; k++) {
+  await archiveTest({ a: 'save', record: { ...classic, id: crypto.randomUUID() } });
 }
-const saveFixture=(s,mode=0)=>({s,id:crypto.randomUUID(),date:Date.now(),mode,seat:0,rolls:[1,2],aiRolls:[3,4],key:'never record',token:'not saved'})
-const baselineSize=(await archiveTest({a:'list'})).items.length
-const privateGame=saveFixture(runs[0].s,2)
-const gameid=privateGame.id
-await archiveTest({a:'save',record:privateGame})
-await archiveTest({a:'read',id:gameid},404,ticketB)
-const timeout=(await archiveTest({a:'code'})).pin
-await env.DB.prepare('UPDATE replay_codes SET expires=? WHERE pin=?').bind(1,timeout).run()
-await archiveTest({a:'link',pin:timeout},410,ticketB)
-const pair=(await archiveTest({a:'code'})).pin
-const linked=(await archiveTest({a:'link',pin:pair},200,ticketB)).credential
-await archiveTest({a:'link',pin:pair},410,ticketB)
-const restored=(await archiveTest({a:'read',id:gameid},200,linked)).record
-assert(!restored.token&&!restored.key&&!restored.verified)
-assert.deepEqual(restored.s,privateGame.s)
-const lostGame=new Function(engineScript+';return moveDeal(rescueDeal(),{id:50,rx:1})')()
-assert.equal(lostGame.over,'risk')
-const lostRecord=saveFixture(lostGame)
-await archiveTest({a:'save',record:lostRecord},200,linked)
-const oldGame=new Function(engineScript+';return play(play(initial(5),1,0),2)')()
-const classic=saveFixture(oldGame)
-await archiveTest({a:'save',record:classic})
-assert.deepEqual((await archiveTest({a:'read',id:classic.id},200,linked)).record.s,oldGame)
-const short=structuredClone(privateGame);short.s.log.pop();short.s.over=''
-await archiveTest({a:'save',record:short})
-assert.deepEqual((await archiveTest({a:'read',id:gameid})).record.s,privateGame.s)
-const again=await archiveTest({a:'list'})
-assert.equal(again.items.length,baselineSize+3);assert(again.items.some(x=>x.result==='risk'))
-const linkedBoard=await resultTest({a:'board'},200,linked)
-assert(linkedBoard.mine.length>0)
-await archiveTest({a:'revoke'})
-await archiveTest({a:'list'},403,linked)
-for(let k=0;k<52;k++)await archiveTest({a:'save',record:{...classic,id:crypto.randomUUID()}})
-const page1=await archiveTest({a:'list'}),cursor=page1.items.at(-1),page2=await archiveTest({a:'list',before:cursor.date,id:cursor.id})
-assert(page1.more&&!page2.more);assert.equal(new Set([...page1.items,...page2.items].map(r=>r.id)).size,baselineSize+55)
-console.log('Verified private Mandates and Classic archive, losses, stale-write protection, paging, one-use links and revocation.')
-const unpublished=createScore(runs[0])
-await resultTest(unpublished)
-const findPublic=async()=> (await resultTest({a:'board',mode:unpublished.mode})).rows.find(row=>row.mine===unpublished.matchid)
-assert(!(await findPublic()).watchid)
-await resultTest({...unpublished,share:true})
-const publicId=(await findPublic()).watchid
-assert(publicId)
-const view=(await resultTest({a:'watch',id:publicId},200,ticketB)).record
-assert.equal(view.publicView,true)
-assert.equal(view.s.log.length,runs[0].s.log.length)
-assert.deepEqual(view.s.log.map(e=>e.id),runs[0].s.log.map(e=>e.id))
-assert.deepEqual(view.s.log.map(e=>e.after),runs[0].s.log.map(e=>e.after))
-assert(!/secret|openingHands|rollTape|surprise|owner|matchid|device|token|key|reveals|intel/.test(JSON.stringify(view)))
-await resultTest({a:'hide',matchid:unpublished.matchid},200,ticketB)
-assert((await findPublic()).watchid)
-await resultTest({a:'hide',matchid:unpublished.matchid})
-await resultTest({a:'watch',id:publicId},404,ticketB)
-assert(!(await findPublic()).watchid)
-assert.equal((await resultTest({a:'board',watchable:true})).rows.length,0)
-console.log('Verified public replay opt-in, exact moves, privacy, filtering, and withdrawal independent of score.')
-const seatGames=[crypto.randomUUID(),crypto.randomUUID()]
-const first=await call({a:'create',edition:3,limit:10,c:4,seat:0,device:ticketA,archiveId:seatGames[0]})
-const guest2=await call({a:'join',code:first.code,device:ticketB,archiveId:seatGames[1]})
-let serverTurn=await call({a:'move',code:first.code,key:first.key,rev:guest2.rev,action:{rx:-1,id:first.s.secret[0].hand[0][0]}})
-assert(!serverTurn.s.secret[1])
-const beforeEnd=(await archiveTest({a:'read',id:seatGames[1]},200,ticketB)).record
-assert(!beforeEnd.s.secret[0]&&!beforeEnd.s.openingHands)
-assert.equal(beforeEnd.s.log.length,1)
-await call({a:'move',code:first.code,key:guest2.key,rev:serverTurn.rev,action:{rx:-1,id:80}})
-await env.DB.prepare('DELETE FROM rooms WHERE code=?').bind(first.code).run()
-for(let i=0;i<2;i++){
- const stored=(await archiveTest({a:'read',id:seatGames[i]},200,i?ticketB:ticketA)).record
- assert(stored.verified&&stored.s.over==='walk'&&stored.s.log.length===2)
+const page1 = await archiveTest({ a: 'list' });
+const cursor = page1.items.at(-1);
+const page2 = await archiveTest({ a: 'list', before: cursor.date, id: cursor.id });
+assert(page1.more && !page2.more);
+assert.equal(new Set([...page1.items, ...page2.items].map((r) => r.id)).size, baselineSize + 55);
+console.log(
+  'Verified private Mandates and Classic archive, losses, stale-write protection, paging, one-use links and revocation.',
+);
+const unpublished = createScore(runs[0]);
+await resultTest(unpublished);
+const findPublic = async () =>
+  (await resultTest({ a: 'board', mode: unpublished.mode })).rows.find(
+    (row) => row.mine === unpublished.matchid,
+  );
+assert(!(await findPublic()).watchid);
+await resultTest({ ...unpublished, share: true });
+const publicId = (await findPublic()).watchid;
+assert(publicId);
+const view = (await resultTest({ a: 'watch', id: publicId }, 200, ticketB)).record;
+assert.equal(view.publicView, true);
+assert.equal(view.s.log.length, runs[0].s.log.length);
+assert.deepEqual(
+  view.s.log.map((e) => e.id),
+  runs[0].s.log.map((e) => e.id),
+);
+assert.deepEqual(
+  view.s.log.map((e) => e.after),
+  runs[0].s.log.map((e) => e.after),
+);
+assert(
+  !/secret|openingHands|rollTape|surprise|owner|matchid|device|token|key|reveals|intel/.test(
+    JSON.stringify(view),
+  ),
+);
+await resultTest({ a: 'hide', matchid: unpublished.matchid }, 200, ticketB);
+assert((await findPublic()).watchid);
+await resultTest({ a: 'hide', matchid: unpublished.matchid });
+await resultTest({ a: 'watch', id: publicId }, 404, ticketB);
+assert(!(await findPublic()).watchid);
+assert.equal((await resultTest({ a: 'board', watchable: true })).rows.length, 0);
+console.log(
+  'Verified public replay opt-in, exact moves, privacy, filtering, and withdrawal independent of score.',
+);
+const seatGames = [crypto.randomUUID(), crypto.randomUUID()];
+const first = await call({
+  a: 'create',
+  edition: 3,
+  limit: 10,
+  c: 4,
+  seat: 0,
+  device: ticketA,
+  archiveId: seatGames[0],
+});
+const guest2 = await call({
+  a: 'join',
+  code: first.code,
+  device: ticketB,
+  archiveId: seatGames[1],
+});
+const serverTurn = await call({
+  a: 'move',
+  code: first.code,
+  key: first.key,
+  rev: guest2.rev,
+  action: { rx: -1, id: first.s.secret[0].hand[0][0] },
+});
+assert(!serverTurn.s.secret[1]);
+const beforeEnd = (await archiveTest({ a: 'read', id: seatGames[1] }, 200, ticketB)).record;
+assert(!beforeEnd.s.secret[0] && !beforeEnd.s.openingHands);
+assert.equal(beforeEnd.s.log.length, 1);
+await call({
+  a: 'move',
+  code: first.code,
+  key: guest2.key,
+  rev: serverTurn.rev,
+  action: { rx: -1, id: 80 },
+});
+await env.DB.prepare('DELETE FROM rooms WHERE code=?').bind(first.code).run();
+for (let i = 0; i < 2; i++) {
+  const stored = (await archiveTest({ a: 'read', id: seatGames[i] }, 200, i ? ticketB : ticketA))
+    .record;
+  assert(stored.verified && stored.s.over === 'walk' && stored.s.log.length === 2);
 }
-console.log('Verified server-side storage of both seats beyond room expiry.')
+console.log('Verified server-side storage of both seats beyond room expiry.');
 
 // Exercise the actual #cards dispatch, including redacted replay records.
-const academyUI=['rules','guide'].map(k=>fs.readFileSync('src/web/'+k+'.js','utf8')).join('\n')+'\n'+fs.readFileSync('src/web/ui.js','utf8').split('save();draw();poll();syncOld()')[0]
-const storageStub={getItem:()=>null,setItem(){}}
-const stubNodes=new Map()
-const docStub={documentElement:{},addEventListener(){},querySelectorAll:()=>[],querySelector(q){
- if(!stubNodes.has(q))stubNodes.set(q,{addEventListener(){},classList:{remove(){}},showModal(){}})
- return stubNodes.get(q)
-}}
-new Function('assert','localStorage','sessionStorage','document','window','location',source+'\n'+mandateSource+'\n'+academyUI+`
+const academyUI =
+  ['rules', 'guide'].map((k) => fs.readFileSync('src/web/' + k + '.js', 'utf8')).join('\n') +
+  '\n' +
+  fs.readFileSync('src/web/ui.js', 'utf8').split(/^ {2}save\(\);\n {2}draw\(\);\n {2}poll\(\);\n {2}syncOld\(\);$/m)[0];
+const storageStub = { getItem: () => null, setItem() {} };
+const stubNodes = new Map();
+const docStub = {
+  documentElement: {},
+  addEventListener() {},
+  querySelectorAll: () => [],
+  querySelector(q) {
+    if (!stubNodes.has(q)) {
+      stubNodes.set(q, { addEventListener() {}, classList: { remove() {} }, showModal() {} });
+    }
+    return stubNodes.get(q);
+  },
+};
+new Function(
+  'assert',
+  'localStorage',
+  'sessionStorage',
+  'document',
+  'window',
+  'location',
+  source +
+    '\n' +
+    mandateSource +
+    '\n' +
+    academyUI +
+    `
 for(lang=0;lang<3;lang++){
  menu=true;academy=false;hasMatch=false
  draw()
@@ -563,103 +845,288 @@ for(lang=0;lang<3;lang++){
  assert.ok(html===app.innerHTML)
  playback=null
 }
-})();`)(assert,storageStub,storageStub,docStub,docStub,{hash:'#cards'})
-console.log('Verified identical illustrated Academy for Classic, Mandates and replay, 64 lessons and all pair trials in three languages.')
-console.log('Verified the price puzzle, nine board regions for both seats, nine practice pairs, game isolation and Classic help in all three languages.')
-console.log('Verified start menu, both human seats and all hand categories across 30 scenarios and three languages.')
-const shell=await worker.fetch(new Request('https://localhost/'),env)
-assert.equal(shell.headers.get('cache-control'),'no-cache')
+})();`,
+)(assert, storageStub, storageStub, docStub, docStub, { hash: '#cards' });
+console.log(
+  'Verified identical illustrated Academy for Classic, Mandates and replay, 64 lessons and all pair trials in three languages.',
+);
+console.log(
+  'Verified the price puzzle, nine board regions for both seats, nine practice pairs, game isolation and Classic help in all three languages.',
+);
+console.log(
+  'Verified start menu, both human seats and all hand categories across 30 scenarios and three languages.',
+);
+const shell = await worker.fetch(new Request('https://localhost/'), env);
+assert.equal(shell.headers.get('cache-control'), 'no-cache');
 // A reload downloads nothing when the page is unchanged, and the bare address speaks the visitor's language.
-assert.equal((await worker.fetch(new Request('https://localhost/en',{headers:{'if-none-match':shell.headers.get('etag')}}),env)).status,304)
-for(const [asked,lang] of [['sv-SE,sv;q=0.9,en;q=0.8','sv'],['de-DE,ru;q=0.5','ru'],['de','en'],['','en']])
- assert.ok((await (await worker.fetch(new Request('https://localhost/',{headers:{'accept-language':asked}}),env)).text()).includes('<html lang="'+lang+'"'),asked)
-const page=await shell.text(),revision=page.match(/data-build="(v[a-f0-9]{12})"/)[1]
-assert.ok(page.includes('class="brand" href="./" data-act="home"'))
+assert.equal(
+  (
+    await worker.fetch(
+      new Request('https://localhost/en', {
+        headers: { 'if-none-match': shell.headers.get('etag') },
+      }),
+      env,
+    )
+  ).status,
+  304,
+);
+for (const [asked, lang] of [
+  ['sv-SE,sv;q=0.9,en;q=0.8', 'sv'],
+  ['de-DE,ru;q=0.5', 'ru'],
+  ['de', 'en'],
+  ['', 'en'],
+]) {
+  assert.ok(
+    (
+      await (
+        await worker.fetch(
+          new Request('https://localhost/', { headers: { 'accept-language': asked } }),
+          env,
+        )
+      ).text()
+    ).includes('<html lang="' + lang + '"'),
+    asked,
+  );
+}
+const page = await shell.text();
+const revision = page.match(/data-build="(v[a-f0-9]{12})"/)[1];
+assert.ok(page.includes('class="brand" href="./" data-act="home"'));
 // Everything a page needs to run comes in one response, so a release can never mix versions.
-const assets=Array.from(page.matchAll(/data-from="([a-z]+\.(?:js|css))"/g),m=>m[1])
-assert.equal(assets.length,10)
-assert.ok(!/<script src=|<link rel="stylesheet"/.test(page))
-for(const name of assets)for(const path of [name,revision+'.'+name,'v000000000000.'+name]){
- const asset=await worker.fetch(new Request('https://localhost/'+path),env)
- assert.equal(asset.status,200)
- assert.equal(asset.headers.get('cache-control'),'no-store')
- const body=await asset.text()
- assert.ok(page.includes(body.replaceAll('</script','<\\/script')))
+const assets = Array.from(page.matchAll(/data-from="([a-z]+\.(?:js|css))"/g), (m) => m[1]);
+assert.equal(assets.length, 10);
+assert.ok(!/<script src=|<link rel="stylesheet"/.test(page));
+for (const name of assets) {
+  for (const path of [name, revision + '.' + name, 'v000000000000.' + name]) {
+    const asset = await worker.fetch(new Request('https://localhost/' + path), env);
+    assert.equal(asset.status, 200);
+    assert.equal(asset.headers.get('cache-control'), 'no-store');
+    const body = await asset.text();
+    assert.ok(page.includes(body.replaceAll('</script', '<\\/script')));
+  }
 }
-const legacy=await worker.fetch(new Request('https://localhost/ui.js?v=7'),env)
-const guard=(await legacy.text()).split('const paths=')[0]+'})();'
-const check=new Function('document','location','getComputedStyle','setTimeout','history',guard)
-const mixed={currentScript:true,documentElement:{dataset:{}}},current={currentScript:true,documentElement:{dataset:{build:revision}}}
-for(const path of ['#cards','#play','#scores']){
- let href='https://localhost/?state=x'+path,delays=[],cleaned=''
- const open=(page,style)=>{let next;check(page,{href,replace:u=>next=u},()=>({getPropertyValue:()=>style}),(run,ms)=>{delays.push(ms);run()},{replaceState:(a,b,u)=>cleaned=u});if(next)href=next;return !!next}
- while(open(mixed,'')&&delays.length<9);
- assert.deepEqual(delays,[0,1500,3000])
- assert.equal(cleaned,'/?state=x'+path)
- href='https://localhost/?parley-refresh=2'+path;cleaned=''
- assert.equal(open(current,revision),false)
- assert.equal(cleaned,'/'+path)
+const legacy = await worker.fetch(new Request('https://localhost/ui.js?v=7'), env);
+const guard = (await legacy.text()).split('const paths = ')[0] + '})();';
+const check = new Function(
+  'document',
+  'location',
+  'getComputedStyle',
+  'setTimeout',
+  'history',
+  guard,
+);
+const mixed = { currentScript: true, documentElement: { dataset: {} } };
+const current = { currentScript: true, documentElement: { dataset: { build: revision } } };
+for (const path of ['#cards', '#play', '#scores']) {
+  let href = 'https://localhost/?state=x' + path;
+  const delays = [];
+  let cleaned = '';
+  const open = (page, style) => {
+    let next;
+    check(
+      page,
+      { href, replace: (u) => (next = u) },
+      () => ({ getPropertyValue: () => style }),
+      (run, ms) => {
+        delays.push(ms);
+        run();
+      },
+      { replaceState: (a, b, u) => (cleaned = u) },
+    );
+    if (next) {
+      href = next;
+    }
+    return !!next;
+  };
+  while (open(mixed, '') && delays.length < 9) {}
+  assert.deepEqual(delays, [0, 1500, 3000]);
+  assert.equal(cleaned, '/?state=x' + path);
+  href = 'https://localhost/?parley-refresh=2' + path;
+  cleaned = '';
+  assert.equal(open(current, revision), false);
+  assert.equal(cleaned, '/' + path);
 }
-console.log('Verified versioned assets, caching and bounded recovery preserving Academy, game and leaderboard routes.')
+console.log(
+  'Verified versioned assets, caching and bounded recovery preserving Academy, game and leaderboard routes.',
+);
 
 {
- const g=new Function(engineScript+';return {askedFirst}')()
- const log=(...ids)=>({log:ids.map(id=>({i:0,id,kind:Math.floor(id/10)}))})
- for(const [ids,want] of [[[0,20,30],true],[[10,30],true],[[30,0],false],[[4,30],false],[[4,1,30],true],[[20,30,40],false],[[0],true],[[],false]])assert.equal(g.askedFirst(log(...ids),0),want,String(ids))
- console.log('Verified that only a real question before the price earns the asking points.')
+  const g = new Function(engineScript + ';return {askedFirst}')();
+  const log = (...ids) => ({ log: ids.map((id) => ({ i: 0, id, kind: Math.floor(id / 10) })) });
+  for (const [ids, want] of [
+    [[0, 20, 30], true],
+    [[10, 30], true],
+    [[30, 0], false],
+    [[4, 30], false],
+    [[4, 1, 30], true],
+    [[20, 30, 40], false],
+    [[0], true],
+    [[], false],
+  ]) {
+    assert.equal(g.askedFirst(log(...ids), 0), want, String(ids));
+  }
+  console.log('Verified that only a real question before the price earns the asking points.');
 }
 
 {
- const g=new Function(engineScript+';return {mission,moveDeal,intentEffect,storyRules,stories,deals,aiMove,scoreDeal,visible,goodWalk,canAgree}')()
- assert.equal(g.stories.length,g.deals.length)
- for(let kind=0;kind<14;kind++)assert.deepEqual([...new Set(g.stories.filter(x=>x[0]===kind).map(x=>x[1]))].sort(),kind?[0,1,2]:[0,1],'each situation needs its levels')
- for(let level=0;level<3;level++)assert.equal(g.stories.filter(x=>x[1]===level).length,18)
- // Every possible pair of secret prices must leave room for a deal on the price list.
- g.stories.forEach((_,c)=>{const x=g.storyRules(c);if(g.stories[c][0]===8){assert(x.money[1].some(b=>g.canAgree(88,b))&&x.money[1].some(b=>!g.canAgree(88,b)));return}
-  for(const a of x.money[0])for(const b of x.money[1])assert([80,85,90,95,100].some(v=>v>=a&&v<=b),'no price fits story '+c)
-  })
- g.stories.forEach((_,c)=>{const x=g.storyRules(c)
-  for(const i of [0,1]){assert(x.risk[i]<=Math.min(...x.riskMax[i]),'story '+c+' starts in a crisis');assert(x.trust[i]>=Math.max(...x.trustMin[i]),'story '+c+' starts without trust')}})
- // Each situation has one rule, and it disappears once the player does the right thing first.
- const find=kind=>g.stories.findIndex(x=>x[0]===kind),at=(c,ids)=>({...g.mission(c,5),log:ids.map((id,k)=>({i:k%2,id,kind:Math.floor(id/10)}))})
- for(const [kind,id,rx,bad,good] of [[1,30,1,[20,0],[0,0]],[2,30,1,[20,0],[0,0]],[2,40,1,[20,0],[1,0]],[3,30,1,[0,0],[20,0]],[4,0,1,[20,0,30,0],[20,0]],[5,20,0,null,null],[6,30,1,[0,0],[10,0]],[7,30,1,[0,60],[0,20]]]){
-  const c=find(kind)
-  if(bad){assert(g.intentEffect(at(c,bad),0,id,rx).twist);assert(!g.intentEffect(at(c,good),0,id,rx).twist)}
-  else{assert(g.intentEffect(at(c,[0,0]),0,id,0).twist);assert(!g.intentEffect(at(c,[0,0]),0,id,1).twist)}
-  assert(!g.intentEffect({...at(c,bad||[0,0]),story:undefined},0,id,rx).twist,'old recordings keep the old numbers')
- }
- // A discount is only a trap when nothing real comes back, or nothing was shown first.
- const priced=(kind,ids,term,rate,rx=1)=>!!g.intentEffect(at(find(kind),ids),0,30,rx,term,rate).twist
- assert(priced(9,[0,0],1,90)&&!priced(9,[0,0],0,90)&&!priced(9,[0,0],1,100))
- assert(priced(13,[0,0],0,90)&&!priced(13,[10,0],0,90)&&!priced(13,[0,0],0,100))
- assert(priced(11,[20,0],0,90)&&!priced(11,[0,0],0,90)&&priced(12,[0,0],0,90)&&!priced(12,[20,0],0,90))
- assert(priced(10,[0,0],0,90,0)&&priced(10,[0,0],0,90,2)&&!priced(10,[0,0],0,90,1))
- // Walking away scores only when no price fits, and most when the player found that out first.
- const leave=(money,intel)=>{const s=g.mission(36,5);s.secret[0].money=88;s.secret[1].money=money;s.log=[{i:0,id:0,kind:0},{i:1,id:0,kind:0}];s.secret[0].intel=intel;return g.moveDeal(s,{id:80})}
- assert(g.goodWalk(leave(80,[0]))&&!g.goodWalk(leave(95,[0])))
- assert.equal(g.scoreDeal(leave(95,[0])).points,0)
- assert(g.scoreDeal(leave(80,[0])).points>g.scoreDeal(leave(80,[])).points&&g.scoreDeal(leave(80,[0])).points<=100)
- // The average seller must find hard stories harder, and never hopeless.
- const wins=[0,0,0],games=[0,0,0]
- for(let t=0;t<6000;t++){let s=g.mission(t%54,5);const level=g.stories[t%54][1];while(!s.over)s=g.moveDeal(s,g.aiMove(s));games[level]++;wins[level]+=s.signed||g.goodWalk(s)}
- const odds=wins.map((w,k)=>w/games[k]);assert(odds[0]>odds[1]&&odds[1]>odds[2]&&odds[0]>.9&&odds[2]>.6&&odds[2]<.92,String(odds))
- console.log('Verified fourteen situations, three levels and one visible rule per story.',odds.map(x=>Math.round(100*x)+'%').join(' / '))
+  const g = new Function(
+    engineScript +
+      ';return {mission,moveDeal,intentEffect,storyRules,stories,deals,aiMove,scoreDeal,visible,goodWalk,canAgree}',
+  )();
+  assert.equal(g.stories.length, g.deals.length);
+  for (let kind = 0; kind < 14; kind++) {
+    assert.deepEqual(
+      [...new Set(g.stories.filter((x) => x[0] === kind).map((x) => x[1]))].sort(),
+      kind ? [0, 1, 2] : [0, 1],
+      'each situation needs its levels',
+    );
+  }
+  for (let level = 0; level < 3; level++) {
+    assert.equal(g.stories.filter((x) => x[1] === level).length, 18);
+  }
+  // Every possible pair of secret prices must leave room for a deal on the price list.
+  g.stories.forEach((_, c) => {
+    const x = g.storyRules(c);
+    if (g.stories[c][0] === 8) {
+      assert(
+        x.money[1].some((b) => g.canAgree(88, b)) && x.money[1].some((b) => !g.canAgree(88, b)),
+      );
+      return;
+    }
+    for (const a of x.money[0]) {
+      for (const b of x.money[1]) {
+        assert(
+          [80, 85, 90, 95, 100].some((v) => v >= a && v <= b),
+          'no price fits story ' + c,
+        );
+      }
+    }
+  });
+  g.stories.forEach((_, c) => {
+    const x = g.storyRules(c);
+    for (const i of [0, 1]) {
+      assert(x.risk[i] <= Math.min(...x.riskMax[i]), 'story ' + c + ' starts in a crisis');
+      assert(x.trust[i] >= Math.max(...x.trustMin[i]), 'story ' + c + ' starts without trust');
+    }
+  });
+  // Each situation has one rule, and it disappears once the player does the right thing first.
+  const find = (kind) => g.stories.findIndex((x) => x[0] === kind);
+  const at = (c, ids) => ({
+    ...g.mission(c, 5),
+    log: ids.map((id, k) => ({ i: k % 2, id, kind: Math.floor(id / 10) })),
+  });
+  for (const [kind, id, rx, bad, good] of [
+    [1, 30, 1, [20, 0], [0, 0]],
+    [2, 30, 1, [20, 0], [0, 0]],
+    [2, 40, 1, [20, 0], [1, 0]],
+    [3, 30, 1, [0, 0], [20, 0]],
+    [4, 0, 1, [20, 0, 30, 0], [20, 0]],
+    [5, 20, 0, null, null],
+    [6, 30, 1, [0, 0], [10, 0]],
+    [7, 30, 1, [0, 60], [0, 20]],
+  ]) {
+    const c = find(kind);
+    if (bad) {
+      assert(g.intentEffect(at(c, bad), 0, id, rx).twist);
+      assert(!g.intentEffect(at(c, good), 0, id, rx).twist);
+    } else {
+      assert(g.intentEffect(at(c, [0, 0]), 0, id, 0).twist);
+      assert(!g.intentEffect(at(c, [0, 0]), 0, id, 1).twist);
+    }
+    assert(
+      !g.intentEffect({ ...at(c, bad || [0, 0]), story: undefined }, 0, id, rx).twist,
+      'old recordings keep the old numbers',
+    );
+  }
+  // A discount is only a trap when nothing real comes back, or nothing was shown first.
+  const priced = (kind, ids, term, rate, rx = 1) =>
+    !!g.intentEffect(at(find(kind), ids), 0, 30, rx, term, rate).twist;
+  assert(priced(9, [0, 0], 1, 90) && !priced(9, [0, 0], 0, 90) && !priced(9, [0, 0], 1, 100));
+  assert(priced(13, [0, 0], 0, 90) && !priced(13, [10, 0], 0, 90) && !priced(13, [0, 0], 0, 100));
+  assert(
+    priced(11, [20, 0], 0, 90) &&
+      !priced(11, [0, 0], 0, 90) &&
+      priced(12, [0, 0], 0, 90) &&
+      !priced(12, [20, 0], 0, 90),
+  );
+  assert(
+    priced(10, [0, 0], 0, 90, 0) && priced(10, [0, 0], 0, 90, 2) && !priced(10, [0, 0], 0, 90, 1),
+  );
+  // Walking away scores only when no price fits, and most when the player found that out first.
+  const leave = (money, intel) => {
+    const s = g.mission(36, 5);
+    s.secret[0].money = 88;
+    s.secret[1].money = money;
+    s.log = [
+      { i: 0, id: 0, kind: 0 },
+      { i: 1, id: 0, kind: 0 },
+    ];
+    s.secret[0].intel = intel;
+    return g.moveDeal(s, { id: 80 });
+  };
+  assert(g.goodWalk(leave(80, [0])) && !g.goodWalk(leave(95, [0])));
+  assert.equal(g.scoreDeal(leave(95, [0])).points, 0);
+  assert(
+    g.scoreDeal(leave(80, [0])).points > g.scoreDeal(leave(80, [])).points &&
+      g.scoreDeal(leave(80, [0])).points <= 100,
+  );
+  // The average seller must find hard stories harder, and never hopeless.
+  const wins = [0, 0, 0];
+  const games = [0, 0, 0];
+  for (let t = 0; t < 6000; t++) {
+    let s = g.mission(t % 54, 5);
+    const level = g.stories[t % 54][1];
+    while (!s.over) {
+      s = g.moveDeal(s, g.aiMove(s));
+    }
+    games[level]++;
+    wins[level] += s.signed || g.goodWalk(s);
+  }
+  const odds = wins.map((w, k) => w / games[k]);
+  assert(
+    odds[0] > odds[1] && odds[1] > odds[2] && odds[0] > 0.9 && odds[2] > 0.6 && odds[2] < 0.92,
+    String(odds),
+  );
+  console.log(
+    'Verified fourteen situations, three levels and one visible rule per story.',
+    odds.map((x) => Math.round(100 * x) + '%').join(' / '),
+  );
 }
 
 // Every card in both hands has its own picture on disk, and no two cards share one.
 {
- const ui=fs.readFileSync('src/web/ui.js','utf8'),line=n=>ui.match(new RegExp('^const '+n+'=.*$','m'))[0]
- const file=new Function('which',line('specialArt')+'\n'+line('cardFile')+'\nreturn cardFile')(id=>Math.floor(id/10))
- const names=[0,1].flatMap(i=>[...Array(56).keys()].map(id=>file(i,id))).concat(file(0,60),file(0,80))
- assert.equal(names.length,114);assert.equal(new Set(names).size,114)
- const bytes=names.map(n=>fs.readFileSync('src/web/assets/'+n+'.webp').toString('base64'))
- assert.equal(new Set(bytes).size,114)
- for(const n of fs.readdirSync('src/web/assets').filter(x=>x.endsWith('.webp')))assert.ok(fs.statSync('src/web/assets/'+n.replace('.webp','.avif')).size<fs.statSync('src/web/assets/'+n).size,n+' needs a smaller AVIF twin: run scripts/art/avif.sh')
- console.log('Verified 114 cards, each with its own picture.')
+  const ui = fs.readFileSync('src/web/ui.js', 'utf8');
+  const line = (n) => ui.match(new RegExp('^ {2}const ' + n + ' = [^]*?;$', 'm'))[0];
+  const file = new Function(
+    'which',
+    line('specialArt') + '\n' + line('cardFile') + '\nreturn cardFile',
+  )((id) => Math.floor(id / 10));
+  const names = [0, 1]
+    .flatMap((i) => [...Array(56).keys()].map((id) => file(i, id)))
+    .concat(file(0, 60), file(0, 80));
+  assert.equal(names.length, 114);
+  assert.equal(new Set(names).size, 114);
+  const bytes = names.map((n) =>
+    fs.readFileSync('src/web/assets/' + n + '.webp').toString('base64'),
+  );
+  assert.equal(new Set(bytes).size, 114);
+  for (const n of fs.readdirSync('src/web/assets').filter((x) => x.endsWith('.webp'))) {
+    assert.ok(
+      fs.statSync('src/web/assets/' + n.replace('.webp', '.avif')).size <
+        fs.statSync('src/web/assets/' + n).size,
+      n + ' needs a smaller AVIF twin: run scripts/art/avif.sh',
+    );
+  }
+  console.log('Verified 114 cards, each with its own picture.');
 }
 
 // Every card plays differently, a played card is replaced from its stack, and luck and tricks do what they say.
-new Function('assert','localStorage',source+'\n'+mandateSource+`
+new Function(
+  'assert',
+  'localStorage',
+  source +
+    '\n' +
+    mandateSource +
+    `
  const pairs=(a,f)=>a.forEach((x,m)=>a.slice(m+1).forEach((y,n)=>f(x,y,m,m+1+n)))
  for(const i of [0,1]){
   const all=cardRules[i].flat();assert.equal(all.length,56)
@@ -694,69 +1161,134 @@ new Function('assert','localStorage',source+'\n'+mandateSource+`
  const old=mission(0,5,Math.random,true);assert.equal(old.secret[0].hand[0].length+old.secret[0].draw[0].length,6)
  assert.equal(intentEffect({...old,story:1},0,5,-1).trust,6)
  console.log('Verified 100 different cards and 12 luck cards:',drawn,'cards drawn,',good,'lucky and',bad,'unlucky,',late,'tricks caught up.')
-`)(assert,{getItem(){return '0'},setItem(){}})
+`,
+)(assert, {
+  getItem() {
+    return '0';
+  },
+  setItem() {},
+});
 
 // Pages for search engines, AI assistants and link previews.
 {
- const {langs,ui,talks}=await import('../src/pages/content.mjs')
- const {default:site}=await import('../dist/server/index.js?pages')
- const origin='https://play.example.org',get=(path,env={})=>site.fetch(new Request(origin+path),env)
- const kinds=new Function(engineScript+';return new Set(stories.map(x=>x[0]))')()
- assert.deepEqual(new Set(talks.map(x=>x.kind)),kinds)
- assert.equal(new Set(talks.map(x=>x.slug)).size,kinds.size)
- const locs=[...(await (await get('/sitemap.xml')).text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1])
- assert.equal(locs.length,3*(talks.length+2))
- const titles=new Set()
- for(const loc of locs){
-  const res=await get(loc.slice(origin.length)),html=await res.text(),lang=loc.split('/')[3]
-  assert.equal(res.status,200,loc)
-  assert.ok(html.includes('<html lang="'+lang+'"')&&html.includes('<link rel="canonical" href="'+loc+'">'),loc)
-  assert.ok(!html.includes('__ORIGIN__'),loc)
-  // Every language version must list all versions, or search engines ignore the links.
-  const others=[...html.matchAll(/<link rel="alternate" hreflang="(..)" href="(.*?)">/g)]
-  assert.deepEqual(others.map(m=>m[1]),langs)
-  for(const m of others)assert.ok(locs.includes(m[2]),m[2])
-  const description=html.match(/<meta name="description" content="(.*?)">/)[1]
-  assert.ok(description.length>50&&description.length<200,loc+' '+description.length)
-  assert.ok(html.includes('property="og:image" content="'+origin+'/share-'+lang+'.jpg"'))
-  titles.add(html.match(/<title>(.*?)<\/title>/)[1])
-  const shown=html.replace(/<(script|style)\b.*?<\/\1>/gs,'')
-  assert.equal(shown.match(/<h1/g)?.length??0,1,loc)
-  for(const m of html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs))JSON.parse(m[1])
-  for(const m of shown.matchAll(/href="(\/[^"#]*)/g))if(!/\.png$/.test(m[1]))assert.equal((await get(m[1])).status,200,m[1])
-  for(const m of shown.matchAll(/src="\/(card[^"]+)"/g))assert.ok(fs.existsSync('dist/assets/'+m[1].split('?')[0]),m[1])
- }
- assert.equal(titles.size,locs.length)
- // The text people read must be the text in the structured data.
- for(let l=0;l<3;l++){
-  const html=await (await get('/'+langs[l])).text()
-  for(const [q] of ui.faq)assert.ok(html.includes('<h3>'+q[l]+'</h3>'))
-  assert.ok(fs.readFileSync('src/web/ui.js','utf8').includes(ui.title[l]),'the game and the page must agree on the title')
-  const size=fs.statSync('dist/assets/share-'+langs[l]+'.jpg').size
-  assert.ok(size<300000,'chat apps skip big preview pictures')
- }
- assert.ok((await (await get('/')).text()).includes('<link rel="canonical" href="'+origin+'/en">'))
- assert.equal((await get('/sv/')).headers.get('location'),'/sv')
- assert.equal((await get('/de')).status,404)
- assert.equal((await get('/en',{ENVIRONMENT:'staging'})).headers.get('x-robots-tag'),'noindex, nofollow')
- assert.equal((await get('/en',{ENVIRONMENT:'production'})).headers.get('x-robots-tag'),null)
- assert.match(await (await get('/robots.txt')).text(),/Sitemap: https:\/\/play\.example\.org\/sitemap\.xml/)
- console.log('Verified '+locs.length+' search pages, their language links, previews and structured data.')
+  const { langs, ui, talks } = await import('../src/pages/content.mjs');
+  const { default: site } = await import('../dist/server/index.js?pages');
+  const origin = 'https://play.example.org';
+  const get = (path, env = {}) => site.fetch(new Request(origin + path), env);
+  const kinds = new Function(engineScript + ';return new Set(stories.map(x=>x[0]))')();
+  assert.deepEqual(new Set(talks.map((x) => x.kind)), kinds);
+  assert.equal(new Set(talks.map((x) => x.slug)).size, kinds.size);
+  const locs = [...(await (await get('/sitemap.xml')).text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(
+    (m) => m[1],
+  );
+  assert.equal(locs.length, 3 * (talks.length + 2));
+  const titles = new Set();
+  for (const loc of locs) {
+    const res = await get(loc.slice(origin.length));
+    const html = await res.text();
+    const lang = loc.split('/')[3];
+    assert.equal(res.status, 200, loc);
+    assert.ok(
+      html.includes('<html lang="' + lang + '"') &&
+        html.includes('<link rel="canonical" href="' + loc + '">'),
+      loc,
+    );
+    assert.ok(!html.includes('__ORIGIN__'), loc);
+    // Every language version must list all versions, or search engines ignore the links.
+    const others = [...html.matchAll(/<link rel="alternate" hreflang="(..)" href="(.*?)">/g)];
+    assert.deepEqual(
+      others.map((m) => m[1]),
+      langs,
+    );
+    for (const m of others) {
+      assert.ok(locs.includes(m[2]), m[2]);
+    }
+    const description = html.match(/<meta name="description" content="(.*?)">/)[1];
+    assert.ok(description.length > 50 && description.length < 200, loc + ' ' + description.length);
+    assert.ok(html.includes('property="og:image" content="' + origin + '/share-' + lang + '.jpg"'));
+    titles.add(html.match(/<title>(.*?)<\/title>/)[1]);
+    const shown = html.replace(/<(script|style)\b.*?<\/\1>/gs, '');
+    assert.equal(shown.match(/<h1/g)?.length ?? 0, 1, loc);
+    for (const m of html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)) {
+      JSON.parse(m[1]);
+    }
+    for (const m of shown.matchAll(/href="(\/[^"#]*)/g)) {
+      if (!/\.png$/.test(m[1])) {
+        assert.equal((await get(m[1])).status, 200, m[1]);
+      }
+    }
+    for (const m of shown.matchAll(/src="\/(card[^"]+)"/g)) {
+      assert.ok(fs.existsSync('dist/assets/' + m[1].split('?')[0]), m[1]);
+    }
+  }
+  assert.equal(titles.size, locs.length);
+  // The text people read must be the text in the structured data.
+  for (let l = 0; l < 3; l++) {
+    const html = await (await get('/' + langs[l])).text();
+    for (const [q] of ui.faq) {
+      assert.ok(html.includes('<h3>' + q[l] + '</h3>'));
+    }
+    assert.ok(
+      fs.readFileSync('src/web/ui.js', 'utf8').includes(ui.title[l]),
+      'the game and the page must agree on the title',
+    );
+    const size = fs.statSync('dist/assets/share-' + langs[l] + '.jpg').size;
+    assert.ok(size < 300000, 'chat apps skip big preview pictures');
+  }
+  assert.ok(
+    (await (await get('/')).text()).includes('<link rel="canonical" href="' + origin + '/en">'),
+  );
+  assert.equal((await get('/sv/')).headers.get('location'), '/sv');
+  assert.equal((await get('/de')).status, 404);
+  assert.equal(
+    (await get('/en', { ENVIRONMENT: 'staging' })).headers.get('x-robots-tag'),
+    'noindex, nofollow',
+  );
+  assert.equal((await get('/en', { ENVIRONMENT: 'production' })).headers.get('x-robots-tag'), null);
+  assert.match(
+    await (await get('/robots.txt')).text(),
+    /Sitemap: https:\/\/play\.example\.org\/sitemap\.xml/,
+  );
+  console.log(
+    'Verified ' +
+      locs.length +
+      ' search pages, their language links, previews and structured data.',
+  );
 }
 
 // Links in the docs must lead somewhere, including to a heading on the page.
 {
- const slug=x=>x.trim().toLowerCase().replace(/[^\p{L}\p{N} _-]/gu,'').replace(/ /g,'-')
- const heads=file=>new Set([...fs.readFileSync(file,'utf8').matchAll(/^#+ (.+)$/gm)].map(m=>slug(m[1])))
- let count=0
- for(const file of ['README.md','.github/CONTRIBUTING.md','docs/Self-hosting.md','docs/Deploy.md','docs/TypeScript.md','promo/README.md']){
-  for(const m of fs.readFileSync(file,'utf8').matchAll(/(?:\]\(|src=")([^)"\s]+)/g)){
-   if(/^https?:/.test(m[1]))continue
-   const [path,anchor]=m[1].split('#'),target=path?new URL(path,new URL('../'+file,import.meta.url)):new URL('../'+file,import.meta.url)
-   assert.ok(fs.existsSync(target),file+' links to a missing file: '+m[1])
-   if(anchor)assert.ok(heads(target).has(anchor),file+' links to a missing heading: '+m[1])
-   count++
+  const slug = (x) =>
+    x
+      .trim()
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N} _-]/gu, '')
+      .replace(/ /g, '-');
+  const heads = (file) =>
+    new Set([...fs.readFileSync(file, 'utf8').matchAll(/^#+ (.+)$/gm)].map((m) => slug(m[1])));
+  let count = 0;
+  for (const file of [
+    'README.md',
+    '.github/CONTRIBUTING.md',
+    'docs/Self-hosting.md',
+    'docs/Deploy.md',
+    'docs/TypeScript.md',
+    'promo/README.md',
+  ]) {
+    for (const m of fs.readFileSync(file, 'utf8').matchAll(/(?:\]\(|src=")([^)"\s]+)/g)) {
+      if (/^https?:/.test(m[1])) {
+        continue;
+      }
+      const [path, anchor] = m[1].split('#');
+      const target = path
+        ? new URL(path, new URL('../' + file, import.meta.url))
+        : new URL('../' + file, import.meta.url);
+      assert.ok(fs.existsSync(target), file + ' links to a missing file: ' + m[1]);
+      if (anchor) {
+        assert.ok(heads(target).has(anchor), file + ' links to a missing heading: ' + m[1]);
+      }
+      count++;
+    }
   }
- }
- console.log('Verified '+count+' links in the docs.')
+  console.log('Verified ' + count + ' links in the docs.');
 }

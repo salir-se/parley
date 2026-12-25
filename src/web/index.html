@@ -1,17 +1,62 @@
 <!doctype html>
 <html lang="en" data-build="__PARLEY_BUILD__">
-<head>
-<meta charset="utf-8"><script>document.documentElement.classList.add('js')</script><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Parley · Sales negotiation simulator</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1c21'/%3E%3Cpath d='M16 4Q17 15 27 16Q17 17 16 28Q15 17 5 16Q15 15 16 4' fill='%23edc681'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="mandate.css"><link rel="stylesheet" href="guide.css"></head>
-<body>
-<header><div class="wrap flex">
-<a class="brand" href="./" data-act="home"><svg viewBox="0 0 46 43" width="43" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><g transform="rotate(-24 21 32)"><rect x="9" y="6" width="22" height="31" rx="3"/></g><rect x="13" y="4" width="22" height="32" rx="3" fill="#0b1c21"/><g transform="rotate(19 23 32)"><rect x="16" y="5" width="22" height="32" rx="3" fill="#0b1c21"/><path d="M27 10 Q28 20 35 21Q28 22 27 32Q26 22 19 21Q26 20 27 10" fill="currentColor" stroke="none"/></g></svg>Parley</a>
-<nav class="switch"><button data-act="board"></button><button data-act="map"></button></nav>
-<div class="tools flex"><button data-act="history" aria-label="Move history" title="Move history"></button><button data-act="restart" title="Restart" aria-label="Restart"></button><button data-act="help" aria-label="How to play" title="How to play"></button></div>
-</div></header>
-<main class="wrap" id="app"></main><dialog aria-labelledby="modalHeading"></dialog><section id="about"></section><div class="sr" id="announce" role="status"></div>
-<script src="engine.js"></script><script src="words.js"></script><script src="dialogue.js"></script><script src="cardwords.js"></script><script src="rules.js"></script><script src="guide.js"></script><script src="ui.js"></script>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <script>
+      document.documentElement.classList.add('js');
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Parley · Sales negotiation simulator</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1c21'/%3E%3Cpath d='M16 4Q17 15 27 16Q17 17 16 28Q15 17 5 16Q15 15 16 4' fill='%23edc681'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="mandate.css" />
+    <link rel="stylesheet" href="guide.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap flex">
+        <a class="brand" href="./" data-act="home"
+          ><svg
+            viewBox="0 0 46 43"
+            width="43"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            aria-hidden="true"
+          >
+            <g transform="rotate(-24 21 32)"><rect x="9" y="6" width="22" height="31" rx="3" /></g>
+            <rect x="13" y="4" width="22" height="32" rx="3" fill="#0b1c21" />
+            <g transform="rotate(19 23 32)">
+              <rect x="16" y="5" width="22" height="32" rx="3" fill="#0b1c21" />
+              <path
+                d="M27 10 Q28 20 35 21Q28 22 27 32Q26 22 19 21Q26 20 27 10"
+                fill="currentColor"
+                stroke="none"
+              />
+            </g></svg
+          >Parley</a
+        >
+        <nav class="switch"><button data-act="board"></button><button data-act="map"></button></nav>
+        <div class="tools flex">
+          <button data-act="history" aria-label="Move history" title="Move history"></button
+          ><button data-act="restart" title="Restart" aria-label="Restart"></button
+          ><button data-act="help" aria-label="How to play" title="How to play"></button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="app"></main>
+    <dialog aria-labelledby="modalHeading"></dialog>
+    <section id="about"></section>
+    <div class="sr" id="announce" role="status"></div>
+    <script src="engine.js"></script>
+    <script src="words.js"></script>
+    <script src="dialogue.js"></script>
+    <script src="cardwords.js"></script>
+    <script src="rules.js"></script>
+    <script src="guide.js"></script>
+    <script src="ui.js"></script>
+  </body>
+</html>
