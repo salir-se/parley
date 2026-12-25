@@ -10,13 +10,21 @@ export type Reaction = -1 | 0 | 1 | 2;
 /** Easy, medium, hard. */
 export type Level = 0 | 1 | 2;
 
-/**
- * price, two numbers that are no longer used, then for most stories: account, product,
- * measure, baseline, pilot result, annual benefit, fallback. Texts hold EN|SV|RU.
- */
+/** A story as the screens read it, by position. The first three have no texts here. */
 export type Deal =
-  | readonly [number, number, number]
-  | readonly [number, number, number, string, string, string, string, string, number, string];
+  | readonly [price: number, unused1: number, unused2: number]
+  | readonly [
+      price: number,
+      unused1: number,
+      unused2: number,
+      account: string,
+      product: string,
+      measure: string,
+      baseline: string,
+      pilotResult: string,
+      annualBenefit: number,
+      fallback: string,
+    ];
 
 /** What can differ between stories. Lists are the possible secret limits. */
 export interface StoryRules {
@@ -141,14 +149,20 @@ export interface PricedMove extends Move {
 }
 
 export interface CardEffect {
+  /** The other side's trust. */
   trust?: number;
+  /** Your own risk. */
   mine?: number;
+  /** The other side's risk. */
   other?: number;
 }
 
 export interface LuckEnd extends CardEffect {
+  /** How many clues you find. */
   clues?: number;
+  /** The other side learns something about you. */
   give?: boolean;
+  /** Counts as proof. */
   proof?: boolean;
 }
 
@@ -174,16 +188,24 @@ export type Moment =
   | 'high';
 
 export interface CardRule {
+  /** Every time the card is played. */
   always?: CardEffect;
+  /** The best moment for the card: `hit` when it comes then, `miss` when it does not. */
   when?: Moment;
   hit?: CardEffect;
   miss?: CardEffect;
   luck?: readonly [chance: number, good: LuckEnd, bad: LuckEnd];
+  /** Comes back at the start of your next turn. */
   later?: CardEffect;
+  /** Which secret the card looks for first. */
   clue?: number;
+  /** Always shows one of the other side's cards. */
   peek?: boolean;
+  /** The other side learns something about you. */
   give?: boolean;
+  /** Does not count as proof. */
   weak?: boolean;
+  /** A trick, which costs points in a signed deal. */
   trap?: boolean;
 }
 
@@ -196,6 +218,7 @@ export interface Score {
 
 /** One card in the What if? tree, with the likely answers below it. */
 export interface PlanNode {
+  /** The stack the card comes from, 5 for luck cards or 7 to sign now. */
   k: number;
   id: number;
   lights: number[];

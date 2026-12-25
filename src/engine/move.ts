@@ -1,4 +1,5 @@
 import { at, clamp, otherSide, SIDES } from './at';
+import { BUYER, Clue, FIRST_LUCK_CARD, Kind, Reply, SELLER, Surprises } from './codes';
 import { intentEffect } from './card-effects';
 import { luckChance, ruleOf } from './card-rules';
 import { ACCEPT, canSignNow, catalog, LISTEN, WALK_AWAY, which } from './match';
@@ -10,6 +11,7 @@ import type {
   MatchState,
   Move,
   Outcome,
+  Pair,
   Random,
   Secret,
   Side,
@@ -17,6 +19,23 @@ import type {
 
 const PRICE_STEPS = [80, 85, 90, 95, 100];
 const LUCK_CARDS = [50, 51, 52, 53, 54, 55];
+
+/** What earns a luck card. Matches with the old cards gave the card with this number. */
+const LuckReason = { proof: 50, discount: 51 } as const;
+
+/** How often a question or benefit shows one of the other side's cards. */
+const SEE_CARD_CHANCE = 0.65;
+
+const ANY_CLUE = [Clue.price, Clue.wish, Clue.risk, Clue.bonusRound];
+
+/** What each surprise adds, for the seller and the buyer. */
+const SURPRISE_EFFECTS: Record<number, { trust?: Pair<number>; risk?: Pair<number> }> = {
+  [Surprises.safetyQuestions]: { risk: [0, 31] },
+  [Surprises.busyCrew]: { risk: [30, 0] },
+  [Surprises.happyBoss]: { trust: [8, 8] },
+  [Surprises.closerDeadline]: { risk: [19, 19] },
+  [Surprises.rivalCalls]: { trust: [0, -10] },
+};
 
 /** Everything one move works on. `next` is a private copy, so changing it is safe. */
 interface Turn {
@@ -70,19 +89,22 @@ function checkMove(state: MatchState, move: Move): void {
   }
 
   const previous = state.log.at(-1);
-  const reactionFits = previous ? [0, 1, 2].includes(move.rx) : move.rx === -1;
+  const reactionFits = previous
+    ? [Reply.pushBack, Reply.listen, Reply.playSafe].some((reply) => reply === move.rx)
+    : move.rx === Reply.none;
   if (!reactionFits) {
     throw new Error('reaction');
   }
 
   const canListen = previous !== undefined && previous.id !== LISTEN;
   const hasCard = catalog(state.secret[state.turn]).includes(move.id);
-  if (move.id === LISTEN ? !canListen : !hasCard) {
+  const isPossible = move.id === LISTEN ? canListen : hasCard;
+  if (!isPossible) {
     throw new Error('card');
   }
 
   const termsFit = PRICE_STEPS.includes(move.rate ?? -1) && [0, 1].includes(move.term ?? -1);
-  if (which(move.id) === 3 && !termsFit) {
+  if (which(move.id) === Kind.price && !termsFit) {
     throw new Error('terms');
   }
 }
@@ -102,7 +124,7 @@ function keepInRange({ trust, risk }: MatchState): void {
 }
 
 /** Finds out the first secret in `order` that is not known yet, and returns which one. */
-function learn(player: Secret, order: number[]): number | undefined {
+function learn(player: Secret, order: readonly number[]): number | undefined {
   const found = order.find((secret) => !player.intel.includes(secret));
   if (found !== undefined) {
     player.intel.push(found);
@@ -110,7 +132,7 @@ function learn(player: Secret, order: number[]): number | undefined {
   return found;
 }
 
-const clueFirst = (first: number | undefined, rest: number[]): number[] =>
+const clueFirst = (first: number | undefined, rest: readonly number[]): readonly number[] =>
   first === undefined ? rest : [first, ...rest];
 
 /** `reason` is what earned the card. Each reason counts once per player. */
@@ -158,7 +180,7 @@ function tryLuck(turn: Turn, luck: NonNullable<CardRule['luck']>): LuckEnd {
 
   addEffect(turn, side, end);
   for (let n = 0; n < (end.clues ?? 0); n += 1) {
-    learn(me, [0, 1, 2, 3]);
+    learn(me, ANY_CLUE);
   }
 
   return end;
@@ -179,25 +201,32 @@ function replaceCard({ state, entry, me, them }: Turn): void {
   them.reveals = them.reveals.filter((card) => card !== entry.id);
 }
 
+/** Which secrets a question or benefit looks for, when the card has no clue of its own. */
+function clueOrder(side: Side, id: number): readonly number[] {
+  const asksAboutTime = id % 10 === 5 || (side === BUYER && id === 3);
+  if (asksAboutTime) {
+    return [Clue.bonusRound, Clue.price, Clue.wish, Clue.risk];
+  }
+  return which(id) === Kind.ask
+    ? [Clue.price, Clue.bonusRound, Clue.wish, Clue.risk]
+    : [Clue.wish, Clue.risk, Clue.price, Clue.bonusRound];
+}
+
 /** Questions and benefits find a clue, and often show one of the other side's cards. */
 function findOut(turn: Turn, card: CardRule | null): void {
   const { side, entry, me, them, draw } = turn;
-  const { id, kind } = entry;
-
-  let order = kind === 0 ? [0, 3, 1, 2] : [1, 2, 0, 3];
-  if (id % 10 === 5 || (side === 1 && id === 3)) {
-    order = [3, 0, 1, 2];
-  }
-  const found = learn(me, clueFirst(card?.clue, order));
+  const found = learn(me, clueFirst(card?.clue, clueOrder(side, entry.id)));
   if (found !== undefined) {
-    giveLuckCard(turn, me, 50 + (found % 2));
+    giveLuckCard(turn, me, found % 2 === 0 ? LuckReason.proof : LuckReason.discount);
   }
 
-  const seesCard = draw() < 0.65;
+  const seesCard = draw() < SEE_CARD_CHANCE;
   if (!seesCard && !card?.peek) {
     return;
   }
-  const unseen = catalog(them).filter((other) => other < 50 && !me.reveals.includes(other));
+  const unseen = catalog(them).filter(
+    (other) => other < FIRST_LUCK_CARD && !me.reveals.includes(other),
+  );
   if (unseen.length > 0) {
     me.reveals.push(at(unseen, Math.floor(draw() * unseen.length)));
   }
@@ -210,27 +239,11 @@ function surprise({ state, next, entry }: Turn): void {
   }
 
   entry.event = event.type;
-  next.event = entry.event;
-  switch (entry.event) {
-    case 1:
-      next.risk[1] += 31;
-      break;
-    case 2:
-      next.risk[0] += 30;
-      break;
-    case 3:
-      next.trust[0] += 8;
-      next.trust[1] += 8;
-      break;
-    case 4:
-      next.risk[1] += 19;
-      next.risk[0] += 19;
-      break;
-    case 5:
-      next.trust[1] -= 10;
-      break;
-    default:
-      break;
+  next.event = event.type;
+  const effect = SURPRISE_EFFECTS[event.type];
+  for (const side of SIDES) {
+    next.trust[side] += effect?.trust?.[side] ?? 0;
+    next.risk[side] += effect?.risk?.[side] ?? 0;
   }
 }
 
@@ -257,9 +270,64 @@ function checkEnding({ state, next, side: mover }: Turn): void {
   }
 }
 
+/** Takes the card out of the hand and marks its part of the talk as done. */
+function useCard(turn: Turn, card: CardRule | null, luckEnd: LuckEnd | null): void {
+  const { state, next, entry, me } = turn;
+  if (entry.kind < Kind.luck) {
+    if (!card?.weak) {
+      next.seen[entry.kind] = true;
+    }
+    replaceCard(turn);
+    return;
+  }
+  if (entry.kind !== Kind.luck) {
+    return;
+  }
+
+  me.bonus.splice(me.bonus.indexOf(entry.id), 1);
+  if (luckEnd?.proof) {
+    next.seen[Kind.proof] = true;
+  }
+  if (state.cards) {
+    me.fresh = null;
+  }
+}
+
+/** The part of a card that depends on its stack: a new price, clues and earned luck cards. */
+function playStackEffect(turn: Turn, card: CardRule | null, rate: number, term: number): void {
+  const { side, next, entry, me, them } = turn;
+  switch (entry.kind) {
+    case Kind.ask:
+    case Kind.benefit:
+      findOut(turn, card);
+      return;
+    case Kind.proof:
+      if (side === SELLER && !card?.weak) {
+        giveLuckCard(turn, them, LuckReason.proof);
+      }
+      break;
+    case Kind.price:
+      next.rate = rate;
+      next.term = term;
+      if (side === SELLER && rate < 100) {
+        giveLuckCard(turn, them, LuckReason.discount);
+      }
+      break;
+    case Kind.sign:
+      break;
+    default:
+      return;
+  }
+
+  // Some proof, price and signing cards find a clue too.
+  if (card?.clue !== undefined) {
+    learn(me, clueFirst(card.clue, ANY_CLUE));
+  }
+}
+
 function playCard(turn: Turn, move: Move): void {
-  const { side, state, next, entry, me, them } = turn;
-  const { id, kind } = entry;
+  const { side, state, next, entry, them } = turn;
+  const { id } = entry;
   const term = move.term ?? state.term;
   const rate = move.rate ?? state.rate;
 
@@ -268,10 +336,10 @@ function playCard(turn: Turn, move: Move): void {
   entry.pressure = effect.pressure;
   addEffect(turn, side, effect);
 
-  const card = state.cards && kind < 6 ? ruleOf(side, id) : null;
+  const card = state.cards ? ruleOf(side, id) : null;
   const luckEnd = card?.luck ? tryLuck(turn, card.luck) : null;
   if (card?.give || luckEnd?.give) {
-    learn(them, [1, 3, 2, 0]);
+    learn(them, [Clue.wish, Clue.bonusRound, Clue.risk, Clue.price]);
   }
   if (card?.later) {
     (next.later ??= []).push({ at: state.log.length + 3, i: side, id });
@@ -280,39 +348,8 @@ function playCard(turn: Turn, move: Move): void {
     next.count[side] += 1;
   }
 
-  if (kind < 5) {
-    if (!card?.weak) {
-      next.seen[kind] = true;
-    }
-    replaceCard(turn);
-  } else if (kind === 5) {
-    me.bonus.splice(me.bonus.indexOf(id), 1);
-    if (luckEnd?.proof) {
-      next.seen[2] = true;
-    }
-    if (state.cards) {
-      me.fresh = null;
-    }
-  }
-
-  if (kind === 3) {
-    next.rate = rate;
-    next.term = term;
-    if (rate < 100 && side === 0) {
-      giveLuckCard(turn, them, 51);
-    }
-  }
-  if (kind === 2 && side === 0 && !card?.weak) {
-    giveLuckCard(turn, them, 50);
-  }
-
-  // Some proof, price and signing cards find a clue too.
-  if (kind > 1 && kind < 5 && card?.clue !== undefined) {
-    learn(me, clueFirst(card.clue, [0, 1, 2, 3]));
-  }
-  if (kind < 2) {
-    findOut(turn, card);
-  }
+  useCard(turn, card, luckEnd);
+  playStackEffect(turn, card, rate, term);
 
   surprise(turn);
   // Limit both sides before looking for an ending, which stops at the first one it finds.
@@ -336,7 +373,7 @@ export function moveDeal(state: MatchState, move: Move, random: Random = Math.ra
     i: side,
     id: move.id,
     kind: which(move.id),
-    rx: hasNoReply ? -1 : move.rx,
+    rx: hasNoReply ? Reply.none : move.rx,
     event: 0,
     before: outcomeState(state),
   };

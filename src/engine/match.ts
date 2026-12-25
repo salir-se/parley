@@ -1,4 +1,5 @@
-import { at, otherSide } from './at';
+import { at, otherSide, SIDES } from './at';
+import { Kind, Light, OLD_DECK, SELLER } from './codes';
 import { PLAIN, prices, storyRules } from './scenarios';
 import type { MatchState, MatchView, Random, Secret, Side, StoryRules } from './types';
 
@@ -19,10 +20,10 @@ export function shuffle(cards: readonly number[], random: Random = Math.random):
   const mixed = cards.slice();
 
   for (let n = mixed.length; n > 1; n -= 1) {
-    const j = Math.floor(random() * n);
+    const picked = Math.floor(random() * n);
     const last = at(mixed, n - 1);
-    mixed[n - 1] = at(mixed, j);
-    mixed[j] = last;
+    mixed[n - 1] = at(mixed, picked);
+    mixed[picked] = last;
   }
 
   return mixed;
@@ -76,7 +77,7 @@ export function mission(
   plain = false,
 ): MatchState {
   const rules = plain ? PLAIN : storyRules(c);
-  const size = plain ? 6 : DECK;
+  const size = plain ? OLD_DECK : DECK;
 
   // Both hands are dealt before either bonus round, so seeded matches stay the same.
   const seller = dossier(0, random, rules, size);
@@ -129,31 +130,31 @@ export const catalog = (player: Pick<Secret, 'hand' | 'bonus'>): number[] =>
 export type Blocker = 'floor' | 'budget' | 'delivery' | 'security' | 'trust' | 'proof' | 'offer';
 
 export const priceFits = (side: Side, rate: number, limit: number): boolean =>
-  side === 0 ? rate >= limit : rate <= limit;
+  side === SELLER ? rate >= limit : rate <= limit;
 
 export function gates(state: MatchView): Blocker[] {
   const blockers: Blocker[] = [];
 
-  for (const side of [0, 1] as const) {
+  for (const side of SIDES) {
     const secret = state.secret[side];
     if (!secret) {
       continue;
     }
     if (!priceFits(side, state.rate, secret.money)) {
-      blockers.push(side === 0 ? 'floor' : 'budget');
+      blockers.push(side === SELLER ? 'floor' : 'budget');
     }
     if (state.risk[side] > secret.risk) {
-      blockers.push(side === 0 ? 'delivery' : 'security');
+      blockers.push(side === SELLER ? 'delivery' : 'security');
     }
     if (state.trust[side] < secret.trust) {
       blockers.push('trust');
     }
   }
 
-  if (!state.seen[2]) {
+  if (!state.seen[Kind.proof]) {
     blockers.push('proof');
   }
-  if (!state.seen[3]) {
+  if (!state.seen[Kind.price]) {
     blockers.push('offer');
   }
 
@@ -162,9 +163,17 @@ export function gates(state: MatchView): Blocker[] {
 
 /** The other side has just asked for a signature and nothing stands in the way. */
 export const canSignNow = (state: MatchView): boolean =>
-  state.log.at(-1)?.kind === 4 && gates(state).length === 0;
+  state.log.at(-1)?.kind === Kind.sign && gates(state).length === 0;
 
 export const eligible = (state: MatchView): boolean => !state.over && canSignNow(state);
+
+/** What `side` has found out about the other side, in the order of `Clue`. */
+function knownFacts(secret: Secret, theirs: Secret | null): NonNullable<Secret['facts']> {
+  const values = [theirs?.money, theirs?.priority, theirs?.risk, theirs?.by];
+  return values.map((value, clue) =>
+    secret.intel.includes(clue) ? (value ?? secret.facts?.[clue]) : null,
+  );
+}
 
 /** Hides everything `side` must not know. Only this may leave a live room. */
 export function visible(state: MatchView, side: Side): MatchView {
@@ -177,10 +186,7 @@ export function visible(state: MatchView, side: Side): MatchView {
   }
 
   const secret = ownSecret(own, side);
-  const theirs = own.secret[otherSide(side)];
-  const facts = [theirs?.money, theirs?.priority, theirs?.risk, theirs?.by].map((value, n) =>
-    secret.intel.includes(n) ? (value ?? secret.facts?.[n]) : null,
-  );
+  const facts = knownFacts(secret, own.secret[otherSide(side)]);
   // The order of the draw pile would give away the next card.
   const draw = secret.draw.map((pile) => pile.slice().sort((x, y) => x - y));
   const view = { ...secret, facts, draw };
@@ -190,37 +196,41 @@ export function visible(state: MatchView, side: Side): MatchView {
     openingHands: null,
     rollTape: null,
     canAccept: own.canAccept ?? canSignNow(own),
-    secret: side === 0 ? [view, null] : [null, view],
+    secret: side === SELLER ? [view, null] : [null, view],
     surprise: null,
   };
 }
 
+/** This close to a limit, a light warns. */
+const CLOSE_TO_LIMIT = 6;
+
 /**
- * The four things a deal needs: proof, a price that fits, trust and calm.
- * 0 is missing, 1 is fine, 2 is in trouble, 3 is close to trouble. Unknown limits are skipped.
+ * The four things a deal needs, as `Light` colours: proof, a price that fits, trust and calm.
+ * Unknown limits are skipped.
  */
 export function lights(state: MatchView): number[] {
-  let price = state.seen[3] ? 1 : 0;
-  let trust = 1;
-  let calm = state.crisis.some(Boolean) ? 2 : 1;
+  const proof = state.seen[Kind.proof] ? Light.fine : Light.missing;
+  let price: number = state.seen[Kind.price] ? Light.fine : Light.missing;
+  let trust: number = Light.fine;
+  let calm: number = state.crisis.some(Boolean) ? Light.trouble : Light.fine;
 
-  for (const side of [0, 1] as const) {
+  for (const side of SIDES) {
     const secret = state.secret[side];
     if (!secret) {
       continue;
     }
-    if (price && !priceFits(side, state.rate, secret.money)) {
-      price = 2;
+    if (price !== Light.missing && !priceFits(side, state.rate, secret.money)) {
+      price = Light.trouble;
     }
     if (state.trust[side] < secret.trust) {
-      trust = 2;
-    } else if (trust === 1 && state.trust[side] < secret.trust + 6) {
-      trust = 3;
+      trust = Light.trouble;
+    } else if (trust === Light.fine && state.trust[side] < secret.trust + CLOSE_TO_LIMIT) {
+      trust = Light.close;
     }
-    if (calm === 1 && state.risk[side] > secret.risk - 6) {
-      calm = 3;
+    if (calm === Light.fine && state.risk[side] > secret.risk - CLOSE_TO_LIMIT) {
+      calm = Light.close;
     }
   }
 
-  return [state.seen[2] ? 1 : 0, price, trust, calm];
+  return [proof, price, trust, calm];
 }
