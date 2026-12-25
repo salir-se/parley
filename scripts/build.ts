@@ -117,12 +117,14 @@ async function bundle(options: Bun.BuildConfig): Promise<string> {
   return output.text();
 }
 
-/** The rules as one script for the screens, which are still plain scripts. */
-function buildEngineScript(): Promise<string> {
+/** The whole game as one script. */
+function buildGame(): Promise<string> {
   return bundle({
-    entrypoints: [join(ROOT, 'src/engine/browser-globals.ts')],
+    entrypoints: [join(WEB, 'main.tsx')],
     format: 'iife',
     target: 'browser',
+    minify: true,
+    define: { 'process.env.NODE_ENV': '"production"' },
   });
 }
 
@@ -156,7 +158,7 @@ function changeText(texts: Texts, name: string, change: (body: string) => string
 /** Marks the page, its styles and its script with one release, so the game can spot a mix. */
 function stampRelease(texts: Texts): void {
   const release = 'v' + hash(JSON.stringify([...texts]), 12);
-  for (const name of ['/index.html', '/ui.js']) {
+  for (const name of ['/index.html', '/app.js']) {
     changeText(texts, name, (body) => body.replaceAll('__PARLEY_BUILD__', release));
   }
   for (const name of STYLES) {
@@ -220,11 +222,11 @@ async function buildServer(files: Record<string, SiteFile>): Promise<string> {
 const sources = [...listFiles(WEB), ...listFiles(join(WEB, 'assets'))].sort();
 const addVersions = createVersioner(copyAssets(sources.filter(isAsset)));
 const texts = readTexts(
-  sources.filter((path) => !isAsset(path)),
+  sources.filter((path) => TEXT_TYPES.has(extname(path))),
   addVersions,
 );
 
-texts.set('/engine.js', { type: JAVASCRIPT, body: await buildEngineScript() });
+texts.set('/app.js', { type: JAVASCRIPT, body: addVersions(await buildGame()) });
 changeText(texts, '/index.html', (body) => body.replace('__BUILD_LABEL__', buildLabel()));
 stampRelease(texts);
 

@@ -1,6 +1,7 @@
 FROM oven/bun:1.5.0-slim AS build
 WORKDIR /app
-COPY package.json ./
+COPY package.json bun.lock tsconfig.json ./
+RUN bun install --frozen-lockfile --production
 COPY scripts/ scripts/
 COPY src/ src/
 RUN bun run build

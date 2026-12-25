@@ -11,7 +11,7 @@ const DOCS = [
   '.github/CONTRIBUTING.md',
   'docs/Self-hosting.md',
   'docs/Deploy.md',
-  'docs/TypeScript.md',
+  'docs/Code.md',
   'promo/README.md',
 ];
 

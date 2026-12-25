@@ -2,7 +2,7 @@
 //   bun run test:smoke                       a local server with a disposable database
 //   SMOKE_URL=https://… bun run test:smoke   a deployed site
 //
-// SMOKE_ONLY=signIn runs one kind of job: match, duel or signIn.
+// SMOKE_ONLY=signIn runs one kind of job: match, duel, signIn or guide.
 // SMOKE_WORKERS is how many jobs run at once, and SMOKE_SHOTS a folder for screenshots.
 // CHROMIUM_PATH picks another browser than Playwright's own.
 import { mkdirSync, rmSync } from 'node:fs';
@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 
 import { playDuel } from './smoke/duel';
+import { readGuide } from './smoke/guide';
 import { playMatch } from './smoke/match';
 import type { MatchOptions } from './smoke/match';
 import { Report } from './smoke/report';
@@ -19,7 +20,7 @@ import type { Look, SmokeRun } from './smoke/tab';
 import { createTemporaryFolder, findFreePort, startServer } from './support/standalone-server';
 
 interface Job {
-  kind: 'match' | 'duel' | 'signIn';
+  kind: 'match' | 'duel' | 'signIn' | 'guide';
   start(run: SmokeRun): Promise<void>;
 }
 
@@ -67,6 +68,7 @@ const allJobs: Job[] = [
     kind: 'signIn',
     start: (run) => playWithFreeAi(run, look),
   })),
+  ...SPREAD.map((look): Job => ({ kind: 'guide', start: (run) => readGuide(run, look) })),
 ];
 
 interface Site {
@@ -85,6 +87,16 @@ async function startSite(): Promise<Site> {
       rmSync(folder, { recursive: true, force: true });
     },
   };
+}
+
+async function bundlePageTools(): Promise<string> {
+  const entry = join(import.meta.dir, 'smoke/page-tools.ts');
+  const { outputs } = await Bun.build({ entrypoints: [entry], format: 'iife', target: 'browser' });
+  const [script] = outputs;
+  if (!script) {
+    throw new Error('page-tools.ts could not be bundled');
+  }
+  return script.text();
 }
 
 async function runJobs(jobs: Job[], run: SmokeRun, workers: number): Promise<void> {
@@ -112,7 +124,7 @@ const site: Site = SMOKE_URL
 try {
   const browser = await chromium.launch(CHROMIUM_PATH ? { executablePath: CHROMIUM_PATH } : {});
   try {
-    const run = { browser, url: site.url, report, shots };
+    const run = { browser, url: site.url, report, shots, pageTools: await bundlePageTools() };
     await runJobs(jobs, run, Number(SMOKE_WORKERS) || DEFAULT_WORKERS);
   } finally {
     await browser.close();

@@ -20,6 +20,8 @@ export interface SmokeRun {
   browser: Browser;
   url: string;
   report: Report;
+  /** The script with the rules, from page-tools.ts. */
+  pageTools: string;
   /** The folder for screenshots, when somebody asked for them. */
   shots: string | undefined;
 }
@@ -53,6 +55,8 @@ export class Tab {
     await context.addInitScript((language) => {
       localStorage.setItem('parley-language', String(language));
     }, lang);
+
+    await context.addInitScript({ content: run.pageTools });
 
     const page = await context.newPage();
     page.setDefaultTimeout(PATIENCE);

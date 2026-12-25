@@ -20,7 +20,7 @@ WRANGLER_SEND_METRICS = "false"
 
 [tasks.start]
 description = "Build and run locally with a persistent SQLite database"
-run = "bun run start"
+run = "bun install --frozen-lockfile && bun run start"
 
 [tasks.test]
 description = "Run the three quick suites in parallel (see also: mise run smoke)"

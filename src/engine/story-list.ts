@@ -35,7 +35,7 @@ export interface Story {
   level: Level;
   /** List price in dollars a year. */
   price: number;
-  /** The first three stories have their texts in src/web instead. */
+  /** The first three stories have their texts in src/web/texts/stories.ts instead. */
   project?: Project;
 }
 

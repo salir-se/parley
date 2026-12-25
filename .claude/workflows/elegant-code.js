@@ -19,7 +19,7 @@ const COMMON = `You improve the code of Parley, a sales-negotiation card game (B
 You work in your OWN git worktree. If \`git rev-parse --show-toplevel\` is the main checkout (the first line of \`git worktree list\`), stop and report that.
 Run \`git checkout -B elegant/<area> ${base}\`. If node_modules is missing, link the one in the main checkout, and never commit that link.
 
-READ FIRST: .agents/skills/elegant-code/SKILL.md with its references, docs/TypeScript.md and bunfig.toml.
+READ FIRST: .agents/skills/elegant-code/SKILL.md with its references, docs/Code.md and bunfig.toml.
 
 RULES
 - Refactor only. Behaviour, texts, numbers, addresses, storage keys, HTML, appearance and stored data stay the same. Report real bugs in "bugs" instead of fixing them silently.
@@ -52,7 +52,7 @@ const RESULT = {
 const AREAS = [
   {
     key: 'engine',
-    prompt: 'You own src/engine/. Recorded matches replay from their random numbers, so the order and number of random draws must not change. Short field names in saved matches are a stored format. src/web reads the exports as globals.',
+    prompt: 'You own src/engine/. Recorded matches replay from their random numbers, so the order and number of random draws must not change. Short field names in saved matches are a stored format.',
   },
   {
     key: 'server',
@@ -64,11 +64,11 @@ const AREAS = [
   },
   {
     key: 'screens',
-    prompt: 'You own the screens in src/web/, but not the texts or the CSS. data-act values, CSS classes and storage keys stay the same. tests/support/plain-scripts.ts lists the inner names the tests rely on. Compare screenshots before and after.',
+    prompt: 'You own src/web/ without the texts and the CSS. Follow .agents/skills/thin-react-architecture/ too. data-act values, CSS classes and storage keys stay the same. Compare screenshots before and after.',
   },
   {
     key: 'texts',
-    prompt: 'You own the game texts: words, dialogue, cardwords, rules and guide in src/web/. Compare every text for all stories, cards, sides, replies and languages before and after.',
+    prompt: 'You own src/web/texts/ and src/i18n/. Compare every text for all stories, cards, sides, replies and languages before and after.',
   },
   {
     key: 'styles',

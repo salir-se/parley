@@ -275,7 +275,7 @@ function checkEnding({ state, next, side: mover }: Turn): void {
 }
 
 /** Takes the card out of the hand and marks its part of the talk as done. */
-function useCard(turn: Turn, card: CardRule | null, luckEnd: LuckEnd | null): void {
+function applyCard(turn: Turn, card: CardRule | null, luckEnd: LuckEnd | null): void {
   const { state, next, entry, me } = turn;
   if (entry.kind < Kind.luck) {
     if (!card?.weak) {
@@ -352,7 +352,7 @@ function playCard(turn: Turn, move: Move): void {
     next.count[side] += 1;
   }
 
-  useCard(turn, card, luckEnd);
+  applyCard(turn, card, luckEnd);
   playStackEffect(turn, card, rate, term);
 
   surprise(turn);

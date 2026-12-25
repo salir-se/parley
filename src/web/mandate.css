@@ -230,9 +230,10 @@ body:has(.startHall) {
 }
 
 /* ---------- Text under the start screen ---------- */
-/* Search engines and assistants read this text. Keep it out of sight until the game has drawn itself, so nothing jumps. */
+/* Search engines and assistants read this text. Keep it and the footer out of sight until the game has drawn itself, so nothing jumps. */
 .js .plain,
-.js .about:not([data-on]) {
+.js .about:not([data-on]),
+.js .about:not([data-on]) ~ .siteFooter {
   display: none;
 }
 .about {

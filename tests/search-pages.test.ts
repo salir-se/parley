@@ -7,8 +7,9 @@ import { describe, test } from 'bun:test';
 import { stories } from '../src/engine';
 import { LANGUAGES, pageText, quickQuestions, talks } from '../src/pages/content';
 import type { Language } from '../src/pages/content';
+import { r, setLanguage } from '../src/i18n';
+import { pageTitle } from '../src/web/texts/common';
 import { fetchBuilt } from './support/built-site';
-import { LANGUAGE_INDEXES, readScript } from './support/plain-scripts';
 import { ROOT } from './support/root';
 
 const ORIGIN = 'https://play.example.org';
@@ -93,17 +94,15 @@ describe.each(pages)('$address', ({ address, status, html }) => {
   });
 });
 
-test.each(LANGUAGE_INDEXES)('the start page in language %i matches the game', async (index) => {
-  const language: Language = index;
+const LANGUAGE_INDEXES: Language[] = [0, 1, 2];
+test.each(LANGUAGE_INDEXES)('the start page in language %i matches the game', async (language) => {
   const html = await read('/' + LANGUAGES[language]);
   // The text people read must be the text in the structured data.
   for (const { question } of quickQuestions) {
     assert.ok(html.includes(`<h3>${question[language]}</h3>`));
   }
-  assert.ok(
-    readScript('ui').includes(pageText.title[language]),
-    'the game and the page must agree on the title',
-  );
+  setLanguage(LANGUAGES[language]);
+  assert.equal(r(pageTitle), pageText.title[language]);
   const { size } = statSync(join(ASSETS, `share-${LANGUAGES[language]}.jpg`));
   assert.ok(size < MAX_PREVIEW_BYTES, 'chat apps skip big preview pictures');
 });

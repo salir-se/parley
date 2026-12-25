@@ -45,6 +45,7 @@ Parley turns them into a game you can play in a coffee break. You pick a line, t
 ```sh
 git clone https://github.com/salir-se/parley.git
 cd parley
+bun install
 bun run start
 ```
 
@@ -54,7 +55,7 @@ You should see:
 Parley ready at http://localhost:3000
 ```
 
-Open that address and press **Play now**. There are no packages to download, no keys and no settings.
+Open that address and press **Play now**. There are no keys and no settings.
 
 Games are saved in `data/parley.sqlite`. Stop the server with Ctrl+C, and delete the `data` folder to start fresh.
 
@@ -97,13 +98,14 @@ flowchart LR
 ```
 
 - **One set of rules.** The browser and the server run the same engine, so an online move can't break the rules, and you never receive your opponent's hidden cards.
-- **One small server.** The same code runs on Bun with SQLite, or on Cloudflare Workers with D1. It uses no runtime packages.
+- **One small server.** The same code runs on Bun with SQLite, or on Cloudflare Workers with D1. The server itself uses no packages.
 - **The computer opponent is local.** It needs no AI service.
 
 | Folder or file | What's in it |
 | --- | --- |
 | `src/engine/` | The rules, stories, cards and computer player, in TypeScript |
-| `src/web/` | The screens and texts, and pictures in `assets/` |
+| `src/web/` | The screens in React, their texts, and pictures in `assets/` |
+| `src/i18n/` | English, Swedish and Russian |
 | `src/server/` | Online rooms, saved games, leaderboard, optional AI, standalone server |
 | `src/pages/` | The "what to say" pages and link previews |
 | `src/db/` | Database setup, in order |
