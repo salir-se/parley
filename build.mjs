@@ -10,9 +10,9 @@ function put(to,data){
  fs.writeFileSync(to+'.'+process.pid,data)
  fs.renameSync(to+'.'+process.pid,to)
 }
-const static_=/\.(webp|woff|jpg|png)$/,year='public, max-age=31536000, immutable',day='public, max-age=86400'
+const static_=/\.(avif|webp|woff|jpg|png)$/,year='public, max-age=31536000, immutable',day='public, max-age=86400'
 fs.mkdirSync('dist/assets',{recursive:true})
-fs.writeFileSync('dist/assets/_headers','/*\n  X-Content-Type-Options: nosniff\n'+[['webp',year],['woff',year],['jpg',day],['png',day]].map(([ext,keep])=>'/*.'+ext+'\n  Cache-Control: '+keep+'\n').join(''))
+fs.writeFileSync('dist/assets/_headers','/*\n  X-Content-Type-Options: nosniff\n'+[['avif',year],['webp',year],['woff',year],['jpg',day],['png',day]].map(([ext,keep])=>'/*.'+ext+'\n  Cache-Control: '+keep+'\n').join(''))
 const names=fs.readdirSync('web').sort(),version={}
 for(const name of names.filter(n=>static_.test(n))){
  const from='web/'+name,to='dist/assets/'+name,data=fs.readFileSync(from)
@@ -21,7 +21,7 @@ for(const name of names.filter(n=>static_.test(n))){
 }
 for(const name of fs.readdirSync('dist/assets'))if(static_.test(name)&&!version[name])fs.rmSync('dist/assets/'+name,{force:true})
 const cards=hash(names.filter(n=>/^card-/.test(n)).map(n=>version[n]).join())
-const versioned=text=>text.replace(/url\((\/?)([\w-]+\.(?:webp|woff))\)/g,(_,root,name)=>{
+const versioned=text=>text.replace(/url\((\/?)([\w-]+\.(?:avif|webp|woff))\)/g,(_,root,name)=>{
  if(!version[name])throw Error('No such file: '+name)
  return 'url('+root+name+'?v='+version[name]+')'
 }).replaceAll('__CARDS__',cards)

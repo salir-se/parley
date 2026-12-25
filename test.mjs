@@ -654,6 +654,7 @@ console.log('Verified versioned assets, caching and bounded recovery preserving 
  assert.equal(names.length,114);assert.equal(new Set(names).size,114)
  const bytes=names.map(n=>fs.readFileSync('web/'+n+'.webp').toString('base64'))
  assert.equal(new Set(bytes).size,114)
+ for(const n of fs.readdirSync('web').filter(x=>x.endsWith('.webp')))assert.ok(fs.statSync('web/'+n.replace('.webp','.avif')).size<fs.statSync('web/'+n).size,n+' needs a smaller AVIF twin: run pages/art/avif.sh')
  console.log('Verified 114 cards, each with its own picture.')
 }
 

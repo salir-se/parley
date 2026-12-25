@@ -29,10 +29,10 @@ const server=http.createServer({requestTimeout:30000},async(req,res)=>{
       DB.prepare('SELECT 1').bind().first()
       res.writeHead(200,{'content-type':'text/plain','cache-control':'no-store'});res.end('ok');return
     }
-    if(/^\/[\w-]+\.(webp|woff|jpg|png)$/.test(url.pathname)&&req.method!=='POST'){
+    if(/^\/[\w-]+\.(avif|webp|woff|jpg|png)$/.test(url.pathname)&&req.method!=='POST'){
       const picture=await readFile(new URL('../dist/assets'+url.pathname,import.meta.url)).catch(()=>null)
       if(!picture)return fail(404)
-      res.writeHead(200,{'content-type':{webp:'image/webp',jpg:'image/jpeg',png:'image/png',woff:'font/woff'}[url.pathname.split('.').pop()],'cache-control':/\.(webp|woff)$/.test(url.pathname)?'public, max-age=31536000, immutable':'public, max-age=86400','x-content-type-options':'nosniff'})
+      res.writeHead(200,{'content-type':{avif:'image/avif',webp:'image/webp',jpg:'image/jpeg',png:'image/png',woff:'font/woff'}[url.pathname.split('.').pop()],'cache-control':/\.(avif|webp|woff)$/.test(url.pathname)?'public, max-age=31536000, immutable':'public, max-age=86400','x-content-type-options':'nosniff'})
       res.end(req.method==='HEAD'?undefined:picture);return
     }
     const chunks=[]

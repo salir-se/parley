@@ -173,17 +173,19 @@ function nav(){
 function odds(p,base,title,action='compare'){
  return `<aside><div class="flex line"><h2>${title}${btn('rules',I('info',16),'mini','aria-label="'+t('Rules|Regler|Правила')+'"')}</h2>${action?btn(action,t('Compare|Jämför|Сравнить'),'caption'):''}</div>${p.map((v,i)=>`<div class="stat o${i}"><span>${outcome(i)}</span><div class="track"><div style="width:${v}%"></div></div><b>${v}%</b><small>${base?plus(v-base[i]):''}</small></div>`).join('')}</aside>`
 }
+// AVIF pictures are smaller. Browsers that can't choose between formats get WebP.
+const picture=typeof CSS!=='undefined'&&CSS.supports('background-image','image-set(url("a") type("image/avif"))')?'avif':'webp'
 // Every card has its own picture. The number says which part stays visible in a wide, low frame.
 const artFocus=[[[40,50,20,45,35,45],[20,30,35,55,80,45],[30,55,45,60,30,45],[45,35,45,50,50,40],[45,50,50,45,50,45]],[[50,45,50,40,45,60],[50,30,60,50,50,45],[45,50,50,50,50,55],[45,50,50,50,50,45],[30,50,50,50,55,55]]]
 const specialArt={50:0,51:1,60:4,80:5}
 const cardFile=(i,id)=>id in specialArt?'card-x-'+(specialArt[id]+(i&&id<60?2:0)):id<60?'card-'+(i?'b':'s')+which(id)+'-'+id%10:''
 const cardArt=(i,id,fallback)=>{
  const file=cardFile(i,id)
- return file?'<div aria-hidden="true" class="art own" style="background-image:url('+file+'.webp?v=__CARDS__);background-position-y:'+(id<50?artFocus[i][which(id)][id%10]??45:45)+'%"></div>':art(i,fallback)
+ return file?'<div aria-hidden="true" class="art own" style="background-image:url('+file+'.'+picture+'?v=__CARDS__);background-position-y:'+(id<50?artFocus[i][which(id)][id%10]??45:45)+'%"></div>':art(i,fallback)
 }
 // Fetch the rest of the hand early, so changing group never shows an empty frame.
 const fetchedArt=new Set()
-function warmArt(i,ids){for(const id of ids){const file=cardFile(i,id);if(file&&!fetchedArt.has(file)){fetchedArt.add(file);new Image().src=file+'.webp?v=__CARDS__'}}}
+function warmArt(i,ids){for(const id of ids){const file=cardFile(i,id);if(file&&!fetchedArt.has(file)){fetchedArt.add(file);new Image().src=file+'.'+picture+'?v=__CARDS__'}}}
 function card(i,j,d,active=false,a='card',offer=pack){
  return btn(a,art(i,j)+'<div class="paper"><div class="suit">'+suit(i,j)+'</div><strong>'+label(i,j)+'</strong><span>'+ability(i,j,d,offer)+'</span></div>'+(active?'<div class="tick">'+I('check',16)+'</div>':''),'card suit'+j,num(j)+' '+pressed(active))
 }
@@ -1612,6 +1614,6 @@ function practise(){
 practise()
 window.addEventListener('hashchange',practise)
 // Fetch the full sheets once the start screen has settled. The build adds the version inside url().
-window.addEventListener('load',()=>setTimeout(()=>{for(const x of ['url(atlas.webp)','url(buyer.webp)'])new Image().src=x.slice(4,-1)},2500))
+window.addEventListener('load',()=>setTimeout(()=>{for(const x of picture==='avif'?['url(atlas.avif)','url(buyer.avif)']:['url(atlas.webp)','url(buyer.webp)'])new Image().src=x.slice(4,-1)},2500))
 if(invite&&invite!==game.code){tabMode=1;box(modeName(1),'<p>'+t('A friend wants to make a deal with you. Ready?|En vän vill göra affär med dig. Är du redo?|Друг хочет заключить с вами сделку. Готовы?')+'</p>'+joinForm())}
 })();

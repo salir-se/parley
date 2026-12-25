@@ -73,7 +73,7 @@ function talk(x,l){
  return shell(l,{title:x.q[l]+' · Parley',description:summary(x.a[l]),path,type:'article',data},
 `<nav class="crumbs"><a href="${learn(l)}">${ui.all[l]}</a></nav>
 <article><h1>${esc(x.q[l])}</h1>
-<img src="/card-${art[x.kind]}.webp?v=__CARDS__" width="540" height="360" alt="">
+<picture><source srcset="/card-${art[x.kind]}.avif?v=__CARDS__" type="image/avif"><img src="/card-${art[x.kind]}.webp?v=__CARDS__" width="540" height="360" alt=""></picture>
 <h2>${ui.short[l]}</h2><p class="answer">${esc(x.a[l])}</p>
 <h2>${ui.say[l]}</h2>${x.say[l].map(s=>`<blockquote>${esc(s)}</blockquote>`).join('')}
 <h2>${ui.avoid[l]}</h2><blockquote class="no">${esc(x.no[l])}</blockquote>

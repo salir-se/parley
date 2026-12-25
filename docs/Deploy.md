@@ -66,7 +66,8 @@ test staging.
 
 - `/en`, `/sv` and `/ru` are the game. A bare `/` picks the saved or browser language. `/en/learn` and its pages answer real sales questions.
 - Edit the text in `pages/content.mjs`. The build writes the pages, `sitemap.xml`, `robots.txt` and `llms.txt`.
-- `CHROMIUM_PATH=… bun pages/art/share.mjs` redraws the preview pictures.
+- `CHROMIUM_PATH=… bun pages/art/share.mjs` redraws the preview pictures. They stay JPEG, because some chat apps can't show newer formats.
+- After adding or changing a WebP picture, run `pages/art/avif.sh` to make its smaller AVIF twin.
 - Staging sends `noindex`, so it never appears in search. Link previews still work there.
 - After the first production release, add `parley.salir.se` to Google Search Console and Bing Webmaster Tools and submit `/sitemap.xml`.
 - Check Cloudflare's managed robots.txt setting for the zone: it can add rules for AI crawlers in front of ours.

@@ -13,7 +13,7 @@ http.createServer(async(req,res)=>{
   res.setHeader('content-type',url.pathname.endsWith('.js')?'text/javascript':url.pathname.endsWith('css')?'text/css':'text/html')
   return res.end(fs.readFileSync('web'+url.pathname))
  }
- if(/^\/[\w-]+\.(webp|woff|jpg|png)$/.test(url.pathname)&&fs.existsSync('web'+url.pathname))return res.end(fs.readFileSync('web'+url.pathname))
+ if(/^\/[\w-]+\.(avif|webp|woff|jpg|png)$/.test(url.pathname)&&fs.existsSync('web'+url.pathname))return res.end(fs.readFileSync('web'+url.pathname))
  const response=await worker.fetch(new Request(url,{method:req.method,headers:req.headers,body:parts.length?Buffer.concat(parts):undefined}),{DB})
  res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()))
  }catch(e){console.error(e);res.writeHead(500).end()}

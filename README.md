@@ -17,7 +17,7 @@ Every card is something you could say to a customer. Play the seller or the buye
 
 [Quick start](#quick-start) · [How to play](docs/Parley-Rules-EN.md) · [Host it](docs/Self-hosting.md) · [How it works](#how-it-works) · [Contribute](CONTRIBUTING.md)
 
-<img src="docs/media/demo.gif" width="860" alt="A match from start to finish: read the story, pick a card, hear the buyer's answer, plan ahead in What if?, and sign the deal">
+<img src="docs/media/demo.webp" width="860" alt="A match from start to finish: read the story, pick a card, hear the buyer's answer, plan ahead in What if?, and sign the deal">
 
 </div>
 

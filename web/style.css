@@ -37,7 +37,7 @@ header .wrap{height:clamp(68px,8.5vh,84px)}
 .pips i{width:9px;height:9px;background:#446065;transform:rotate(45deg);border-radius:1px}
 .pips .done,.pips .now{background:var(--gold)}.pips .now{outline:1px solid var(--gold);outline-offset:2px;box-shadow:0 0 12px #f4cb8369}
 .tabletop{display:grid;grid-template-columns:1.45fr 1fr;gap:4%;align-items:center}
-.art{background-image:url(atlas.webp);background-repeat:no-repeat;background-size:202% 303%;background-position:.5% .25%;aspect-ratio:1.5;width:100%;flex:none}
+.art{background-image:url(atlas.webp);background-image:image-set(url(atlas.avif) type("image/avif"),url(atlas.webp) type("image/webp"));background-repeat:no-repeat;background-size:202% 303%;background-position:.5% .25%;aspect-ratio:1.5;width:100%;flex:none}
 .a1{background-position:99.6% .25%}.a2{background-position:.5% 50%}.a3{background-position:99.6% 50%}.a4{background-position:.5% 99.8%}
 .a5{background-position:84% 99.9%;background-size:305% 305%;aspect-ratio:1;border-radius:50%}
 .portrait{width:clamp(105px,11vw,161px);flex:none;position:relative;border-radius:50%;border:1px solid #eac382;padding:5px;box-shadow:0 8px 26px #011b207a,0 0 0 5px #0f2c31,0 0 0 6px #cfb98261;margin-left:7px}
@@ -176,7 +176,7 @@ dialog .primary{margin:9px auto 4px;width:100%}
 .counterfactual{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
 .counterfactual button{min-height:42px}
 .counterfactual p{margin-bottom:4px}
-.buyArt{background-image:url(buyer.webp)}
+.buyArt{background-image:url(buyer.webp);background-image:image-set(url(buyer.avif) type("image/avif"),url(buyer.webp) type("image/webp"))}
 .session{margin:0 0 15px;gap:12px}
 .context{margin-bottom:5px;height:60px}
 .session .gold,.caption{font-weight:700}
