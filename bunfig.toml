@@ -14,7 +14,6 @@ ignorePatterns = [
   "promo/",
   "scripts/art/record-demo.mjs",
   "src/web/*.js",
-  "tests/*.mjs",
 ]
 
 [lint.rules]

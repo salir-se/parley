@@ -6,8 +6,8 @@ sops.strict = false
 
 [tools]
 bun = "1.5.0"
-node = "26.3.0" # Only for `wrangler dev` in tests/cloudflare.mjs, which can't run on Bun yet.
-# Keep in step with the version in scripts/deploy.ts and tests/cloudflare.mjs.
+node = "26.3.0" # Only for `wrangler dev` in tests/cloudflare.ts, which can't run on Bun yet.
+# Keep in step with the version in scripts/deploy.ts and tests/cloudflare.ts.
 wrangler = "4.155.0"
 sops = "3.13.3"
 age = "1.3.1"
@@ -30,7 +30,7 @@ depends = ["test:*"]
 run = "bun run test"
 
 [tasks."test:hosting"]
-run = "bun tests/hosting.mjs"
+run = "bun tests/hosting.ts"
 depends = ["build"]
 
 [tasks."test:cloudflare"]

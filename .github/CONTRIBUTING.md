@@ -34,6 +34,8 @@ Parley is [moving to TypeScript](../docs/TypeScript.md) step by step. Before you
 | `bun run test:cloudflare` | The same on Cloudflare's local runtime. The only command that also needs Node.js, 22 or later |
 | `bun run test:smoke` | Real matches in a browser, checked turn by turn |
 
+`bun test ./tests/cards.test.ts` runs one part of the first suite. Run `bun run build` before it.
+
 The browser test needs two extra steps the first time:
 
 ```sh

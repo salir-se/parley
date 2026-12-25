@@ -9,7 +9,7 @@ The code moves one layer at a time, and the game stays playable after each step.
 | 3 | Server, pages and scripts | Done |
 | 4 | Game texts: `words`, `dialogue`, `cardwords`, `rules`, `guide` | Next |
 | 5 | Screens: `src/web/ui.js`, as React components | To do |
-| 6 | Tests | To do |
+| 6 | Tests | Done. `tests/support/plain-scripts.ts` still runs the screens as text until step 5 |
 
 React code follows the skill in `.agents/skills/thin-react-architecture/`. All code follows `.agents/skills/elegant-code/`.
 
