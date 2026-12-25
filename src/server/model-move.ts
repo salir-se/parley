@@ -1,5 +1,5 @@
 // Matches between AI models. Players bring their own OpenAI key or OpenRouter account.
-import { ACCEPT, deals } from '../engine';
+import { ACCEPT, deals } from '#engine';
 import type { Input } from './http';
 import { isIntegerBetween, isOwnJsonPost, json, parseInput } from './http';
 import { isUuid } from './identity';

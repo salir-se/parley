@@ -1,5 +1,5 @@
-import { achievements, cap, goodWalk, limits, scoreDeal } from '../engine';
-import type { MatchView, Side } from '../engine';
+import { achievements, cap, goodWalk, limits, scoreDeal } from '#engine';
+import type { MatchView, Side } from '#engine';
 import type { Input } from './http';
 import { isIntegerBetween, isOneOf, isRecord } from './http';
 import { isUuid } from './identity';

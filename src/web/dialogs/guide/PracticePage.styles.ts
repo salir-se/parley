@@ -1,4 +1,4 @@
-import { css, cva } from '../../../styled-system/css';
+import { css, cva } from '#css';
 import { choice, chosen, subheading } from './shared.styles';
 
 export const prompt = css({

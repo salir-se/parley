@@ -1,6 +1,6 @@
-import { d } from '../../i18n';
-import type { Text } from '../../i18n';
-import type { BySide } from '../texts/common';
+import { d } from '#i18n';
+import type { Text } from '#i18n';
+import type { BySide } from '@/texts/common';
 
 export const stackHints: BySide<readonly Text[]> = [
   [

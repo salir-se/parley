@@ -15,3 +15,14 @@ test.each(components)('%s holds no texts, data or styles', (path) => {
     'constants belong in .config.ts',
   );
 });
+
+/** Panda reads its theme without tsconfig.json, and writes styled-system itself. */
+const WITHOUT_ALIASES = /^src\/(?:web\/theme|styled-system)\//;
+const modules = [...new Bun.Glob('{src,tests,scripts}/**/*.{ts,tsx}').scanSync()];
+
+test('imports from other folders use an alias: "~", "@" or "#"', () => {
+  const climbing = modules
+    .filter((path) => !WITHOUT_ALIASES.test(path))
+    .filter((path) => /(?:from |import |import\()'\.\.\//.test(readFileSync(path, 'utf8')));
+  assert.deepEqual(climbing, []);
+});

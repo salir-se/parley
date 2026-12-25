@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'bun:test';
 
-import { isWholeRelease } from '../src/web/release';
+import { isWholeRelease } from '@/release';
 import { fetchBuilt } from './support/built-site';
 
 const ORIGIN = 'https://localhost';

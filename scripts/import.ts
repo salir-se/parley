@@ -5,7 +5,7 @@ import { Database as Sqlite } from 'bun:sqlite';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import { openDatabase } from '../src/server/sqlite';
+import { openDatabase } from '~/src/server/sqlite';
 
 /** Open rooms and linked devices stay behind on purpose. */
 const TABLES = ['results', 'replay_library'];

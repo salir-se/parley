@@ -1,4 +1,4 @@
-import { css } from '../../styled-system/css';
+import { css } from '#css';
 
 export const pane = css({
   minWidth: '0',

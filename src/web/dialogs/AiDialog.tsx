@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import type { ReactElement } from 'react';
 
-import { cap } from '../../engine';
-import { useT } from '../../i18n';
-import { connectWithKey, signInForFreeAi } from '../game/ai-match';
-import { watchComputers } from '../game/match';
-import type { AppState } from '../game/types';
-import { Icon } from '../parts/Icon';
+import { cap } from '#engine';
+import { useT } from '#i18n';
+import { connectWithKey, signInForFreeAi } from '@/game/ai-match';
+import { watchComputers } from '@/game/match';
+import type { AppState } from '@/game/types';
+import { Icon } from '@/parts/Icon';
 import { Frame } from './Frame';
 import { text } from './AiDialog.config';
 

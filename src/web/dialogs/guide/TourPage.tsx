@@ -2,14 +2,14 @@
 import { useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 
-import { cx } from '../../../styled-system/css';
-import { at, otherSide, SIDES } from '../../../engine';
-import type { Side } from '../../../engine';
-import { BUYER, SELLER } from '../../../engine/codes';
-import { useT } from '../../../i18n';
-import { PersonArt, StackArt } from '../../parts/Art';
-import { Icon } from '../../parts/Icon';
-import { Lamps } from '../../parts/Lights';
+import { cx } from '#css';
+import { at, otherSide, SIDES } from '#engine';
+import type { Side } from '#engine';
+import { BUYER, SELLER } from '#engine/codes';
+import { useT } from '#i18n';
+import { PersonArt, StackArt } from '@/parts/Art';
+import { Icon } from '@/parts/Icon';
+import { Lamps } from '@/parts/Lights';
 import {
   atLeast,
   atMost,
@@ -19,8 +19,8 @@ import {
   replyNames,
   sideNames,
   stackName,
-} from '../../texts/common';
-import { openLine, storyTitle } from '../../texts/stories';
+} from '@/texts/common';
+import { openLine, storyTitle } from '@/texts/stories';
 import { smallText } from './shared.styles';
 import * as styles from './TourPage.styles';
 import type { Area } from './TourPage.styles';

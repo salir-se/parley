@@ -1,5 +1,5 @@
-import { ACCEPT, clamp, LISTEN, otherSide, WALK_AWAY, which } from '../../src/engine';
-import type { MatchState, Move } from '../../src/engine';
+import { ACCEPT, clamp, LISTEN, otherSide, WALK_AWAY, which } from '#engine';
+import type { MatchState, Move } from '#engine';
 import { findEngineDisagreements, readPreview, readSpokenLine } from './in-page';
 import type { Preview } from './in-page';
 import type { Tab } from './tab';

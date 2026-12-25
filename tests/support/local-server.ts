@@ -1,6 +1,6 @@
-import { openDatabase } from '../../src/server/sqlite';
-import type { LocalDatabase } from '../../src/server/sqlite';
-import worker from '../../src/server/worker';
+import { openDatabase } from '~/src/server/sqlite';
+import type { LocalDatabase } from '~/src/server/sqlite';
+import worker from '~/src/server/worker';
 import { createApi } from './client';
 import type { Api } from './client';
 

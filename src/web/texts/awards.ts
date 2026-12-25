@@ -1,5 +1,5 @@
-import { d } from '../../i18n';
-import type { Text } from '../../i18n';
+import { d } from '#i18n';
+import type { Text } from '#i18n';
 
 /** Awards are saved as one number, with one bit for each award in this order. */
 export const awardNames: readonly Text[] = [

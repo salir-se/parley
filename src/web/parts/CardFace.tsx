@@ -1,21 +1,13 @@
 // The front of a card. The list of all cards and a live hand show exactly the same.
 import type { ReactElement } from 'react';
 
-import {
-  intentEffect,
-  isTrick,
-  luckChance,
-  otherSide,
-  ruleOf,
-  TRICK_COST,
-  which,
-} from '../../engine';
-import type { MatchView, Reaction, Side } from '../../engine';
-import { FIRST_LUCK_CARD } from '../../engine/codes';
-import { useT } from '../../i18n';
-import { clueName, effectSignal, effectWords, moments } from '../texts/card-notes';
-import { common, plus, riskNames, stackName, trustNames } from '../texts/common';
-import { cardLine, cardName } from '../texts/dialogue';
+import { intentEffect, isTrick, luckChance, otherSide, ruleOf, TRICK_COST, which } from '#engine';
+import type { MatchView, Reaction, Side } from '#engine';
+import { FIRST_LUCK_CARD } from '#engine/codes';
+import { useT } from '#i18n';
+import { clueName, effectSignal, effectWords, moments } from '@/texts/card-notes';
+import { common, plus, riskNames, stackName, trustNames } from '@/texts/common';
+import { cardLine, cardName } from '@/texts/dialogue';
 import { CardArt } from './Art';
 import { text } from './CardFace.config';
 

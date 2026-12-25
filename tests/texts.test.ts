@@ -2,18 +2,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'bun:test';
 
-import { DECK, mission, SIDES, stories, suits } from '../src/engine';
-import type { MatchState, Reaction } from '../src/engine';
-import { LANGUAGES, r, setLanguage } from '../src/i18n';
-import { cardLine, cardName, reactionLine, spokenCard } from '../src/web/texts/dialogue';
-import {
-  lessonOf,
-  openLine,
-  sellerTip,
-  storyFacts,
-  storyTitle,
-  warningOf,
-} from '../src/web/texts/stories';
+import { DECK, mission, SIDES, stories, suits } from '#engine';
+import type { MatchState, Reaction } from '#engine';
+import { LANGUAGES, r, setLanguage } from '#i18n';
+import { cardLine, cardName, reactionLine, spokenCard } from '@/texts/dialogue';
+import { lessonOf, openLine, sellerTip, storyFacts, storyTitle, warningOf } from '@/texts/stories';
 
 const REPLIES: readonly Reaction[] = [0, 1, 2];
 const START_SMALL = 1;

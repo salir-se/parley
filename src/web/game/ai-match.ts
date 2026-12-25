@@ -1,18 +1,9 @@
 // Matches between language models. The player's key never enters browser storage: the server locks
 // it, and this tab only holds the locked key.
-import {
-  ACCEPT,
-  aiMove,
-  canSignNow,
-  catalog,
-  limits,
-  ownSecret,
-  stories,
-  visible,
-} from '../../engine';
-import type { MatchState, Move } from '../../engine';
-import { Kind, SELLER } from '../../engine/codes';
-import { d } from '../../i18n';
+import { ACCEPT, aiMove, canSignNow, catalog, limits, ownSecret, stories, visible } from '#engine';
+import type { MatchState, Move } from '#engine';
+import { Kind, SELLER } from '#engine/codes';
+import { d } from '#i18n';
 import { askServer } from './ai-session';
 import { app, changeAi, noAi } from './app';
 import { playMove, resumeMatch, startMatch } from './match';

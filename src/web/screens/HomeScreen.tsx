@@ -1,16 +1,16 @@
 import type { CSSProperties, ReactElement } from 'react';
 
-import { stories } from '../../engine';
-import { SELLER } from '../../engine/codes';
-import { useT } from '../../i18n';
-import type { Translate } from '../../i18n';
-import { openDialog } from '../game/app';
-import { openSetup, quickGame, resumeMatch } from '../game/match';
-import { closed } from '../game/progress';
-import { StackArt } from '../parts/Art';
-import { Icon } from '../parts/Icon';
-import { common, stackName } from '../texts/common';
-import { storyTitle } from '../texts/stories';
+import { stories } from '#engine';
+import { SELLER } from '#engine/codes';
+import { useT } from '#i18n';
+import type { Translate } from '#i18n';
+import { openDialog } from '@/game/app';
+import { openSetup, quickGame, resumeMatch } from '@/game/match';
+import { closed } from '@/game/progress';
+import { StackArt } from '@/parts/Art';
+import { Icon } from '@/parts/Icon';
+import { common, stackName } from '@/texts/common';
+import { storyTitle } from '@/texts/stories';
 import { text, SHOWN_STACKS } from './HomeScreen.config';
 
 export const progressText = (t: Translate): string =>

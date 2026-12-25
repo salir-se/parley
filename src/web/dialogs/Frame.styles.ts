@@ -1,4 +1,4 @@
-import { cva } from '../../styled-system/css';
+import { cva } from '#css';
 
 /** The guide is a large dialog, so its title row is larger too. */
 export const titleRow = cva({

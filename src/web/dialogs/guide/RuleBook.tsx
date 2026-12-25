@@ -1,11 +1,11 @@
 import { Fragment } from 'react';
 import type { ReactElement } from 'react';
 
-import { useT } from '../../../i18n';
-import type { Text } from '../../../i18n';
-import { Rich } from '../../parts/Rich';
-import { common } from '../../texts/common';
-import { ruleSections } from '../../texts/rules';
+import { useT } from '#i18n';
+import type { Text } from '#i18n';
+import { Rich } from '@/parts/Rich';
+import { common } from '@/texts/common';
+import { ruleSections } from '@/texts/rules';
 import * as styles from './RuleBook.styles';
 
 function Items({ items }: { items: readonly Text[] }): ReactElement {

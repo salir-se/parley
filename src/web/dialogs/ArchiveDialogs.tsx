@@ -2,11 +2,11 @@
 import { useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
 
-import { cx } from '../../styled-system/css';
-import { SELLER } from '../../engine/codes';
-import { languageOf, useT } from '../../i18n';
-import type { Text, Translate } from '../../i18n';
-import { openDialog } from '../game/app';
+import { cx } from '#css';
+import { SELLER } from '#engine/codes';
+import { languageOf, useT } from '#i18n';
+import type { Text, Translate } from '#i18n';
+import { openDialog } from '@/game/app';
 import {
   allGames,
   archiveOffline,
@@ -18,19 +18,19 @@ import {
   refreshLibrary,
   revokeDevices,
   syncGames,
-} from '../game/library';
-import type { GameSummary } from '../game/library';
-import { Mode } from '../game/modes';
-import { tidyCode } from '../game/room';
-import { deviceToken } from '../game/storage';
-import type { Dialog } from '../game/types';
-import { StackArt } from '../parts/Art';
-import { Icon } from '../parts/Icon';
-import { useStore } from '../parts/use-app';
-import { modelName } from '../screens/Film';
-import { common, modeNames } from '../texts/common';
-import { endingOf } from '../texts/results';
-import { storyTitle } from '../texts/stories';
+} from '@/game/library';
+import type { GameSummary } from '@/game/library';
+import { Mode } from '@/game/modes';
+import { tidyCode } from '@/game/room';
+import { deviceToken } from '@/game/storage';
+import type { Dialog } from '@/game/types';
+import { StackArt } from '@/parts/Art';
+import { Icon } from '@/parts/Icon';
+import { useStore } from '@/parts/use-app';
+import { modelName } from '@/screens/Film';
+import { common, modeNames } from '@/texts/common';
+import { endingOf } from '@/texts/results';
+import { storyTitle } from '@/texts/stories';
 import { Frame } from './Frame';
 import { text, deviceText } from './ArchiveDialogs.config';
 import * as styles from './ArchiveDialogs.styles';

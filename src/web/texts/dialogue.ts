@@ -1,9 +1,9 @@
 // What the players say to each other. The words on each card are in card-words.ts.
-import { ACCEPT, at, cash, LISTEN, SILENT, WALK_AWAY, which } from '../../engine';
-import type { LogEntry, MatchView, Reaction, Side } from '../../engine';
-import { BUYER, FIRST_LUCK_CARD, Kind, SELLER } from '../../engine/codes';
-import { d, fill } from '../../i18n';
-import type { Text, Translate } from '../../i18n';
+import { ACCEPT, at, cash, LISTEN, SILENT, WALK_AWAY, which } from '#engine';
+import type { LogEntry, MatchView, Reaction, Side } from '#engine';
+import { BUYER, FIRST_LUCK_CARD, Kind, SELLER } from '#engine/codes';
+import { d, fill } from '#i18n';
+import type { Text, Translate } from '#i18n';
 import { wordsOf } from './card-words';
 import type { StoryLine } from './card-words';
 import { money, replyNames } from './common';

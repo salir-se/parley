@@ -1,13 +1,13 @@
 import type { ReactElement } from 'react';
 
-import { DECK, mission, SIDES, suits } from '../../engine';
-import type { MatchView, Side } from '../../engine';
-import { BUYER, FIRST_LUCK_CARD, Kind, Reply } from '../../engine/codes';
-import { useT } from '../../i18n';
-import { openDialog } from '../game/app';
-import { DEFAULT_ROUNDS } from '../game/modes';
-import { CardFace, colourOf } from '../parts/CardFace';
-import { common, firstNames, sideNames, stackName } from '../texts/common';
+import { DECK, mission, SIDES, suits } from '#engine';
+import type { MatchView, Side } from '#engine';
+import { BUYER, FIRST_LUCK_CARD, Kind, Reply } from '#engine/codes';
+import { useT } from '#i18n';
+import { openDialog } from '@/game/app';
+import { DEFAULT_ROUNDS } from '@/game/modes';
+import { CardFace, colourOf } from '@/parts/CardFace';
+import { common, firstNames, sideNames, stackName } from '@/texts/common';
 import { Frame } from './Frame';
 import { stackHints, text, LUCK_CARDS, START_RATE } from './CardsDialog.config';
 

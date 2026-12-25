@@ -1,4 +1,4 @@
-import { css } from '../../../styled-system/css';
+import { css } from '#css';
 
 export const book = css({ maxWidth: '75ch', margin: 'auto', paddingBlock: '12px' });
 export const paragraph = css({ lineHeight: '1.58' });

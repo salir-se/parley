@@ -2,15 +2,15 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'bun:test';
 
-import { newScenarios } from '../src/engine/new-scenarios';
-import { at, stories } from '../src/engine';
-import { LANGUAGES, r, setLanguage } from '../src/i18n';
-import { classicTalks } from '../src/pages/content';
-import type { Localized } from '../src/pages/content';
-import { newTalks, toPage } from '../src/pages/new-talks';
-import { talks } from '../src/pages/talks';
-import { levelOf } from '../src/web/texts/situations';
-import { openLine, ownStory } from '../src/web/texts/stories';
+import { newScenarios } from '#engine/new-scenarios';
+import { at, stories } from '#engine';
+import { LANGUAGES, r, setLanguage } from '#i18n';
+import { classicTalks } from '~/src/pages/content';
+import type { Localized } from '~/src/pages/content';
+import { newTalks, toPage } from '~/src/pages/new-talks';
+import { talks } from '~/src/pages/talks';
+import { levelOf } from '@/texts/situations';
+import { openLine, ownStory } from '@/texts/stories';
 
 const SCENARIOS = 50;
 const LANGUAGE_COUNT = 3;

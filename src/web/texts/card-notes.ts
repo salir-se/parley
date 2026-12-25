@@ -1,8 +1,8 @@
 // Short words about what a card does.
-import { at, otherSide } from '../../engine';
-import type { CardEffect, IntentEffect, LuckEnd, Moment, Side } from '../../engine';
-import { d } from '../../i18n';
-import type { Text, Translate } from '../../i18n';
+import { at, otherSide } from '#engine';
+import type { CardEffect, IntentEffect, LuckEnd, Moment, Side } from '#engine';
+import { d } from '#i18n';
+import type { Text, Translate } from '#i18n';
 import { wordsOf } from './card-words';
 import { plus, riskNames, trustNames } from './common';
 import type { BySide } from './common';

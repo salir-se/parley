@@ -1,7 +1,7 @@
 // Where the cards of the planning tree go. Phones read top to bottom, wide screens left to right.
-import { at } from '../../engine';
-import type { PlanNode } from '../../engine';
-import { PLAN_TURNS } from '../game/plan';
+import { at } from '#engine';
+import type { PlanNode } from '#engine';
+import { PLAN_TURNS } from '@/game/plan';
 
 export interface Place {
   x: number;

@@ -1,6 +1,6 @@
 // Texts of the fifty scenarios in src/engine/new-scenarios.ts, for the "what to say" pages.
 // The English is the owner's. Translate by meaning, and keep facts and numbers the same.
-import type { ScenarioId } from '../engine/new-scenarios';
+import type { ScenarioId } from '#engine/new-scenarios';
 import type { Localized, Talk } from './content';
 
 export interface NewTalk {

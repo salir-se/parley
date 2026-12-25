@@ -1,7 +1,7 @@
 // The one place that owns what is on screen. Commands change it, and components only read it.
-import { cap, limits, mission, ownSecret, randomCase, which } from '../../engine';
-import type { MatchView, Side } from '../../engine';
-import { DISCOUNT_CARD, Kind, Reply, SELLER } from '../../engine/codes';
+import { cap, limits, mission, ownSecret, randomCase, which } from '#engine';
+import type { MatchView, Side } from '#engine';
+import { DISCOUNT_CARD, Kind, Reply, SELLER } from '#engine/codes';
 import { DEFAULT_ROUNDS, hasOwnSeat, Mode } from './modes';
 import { lastStory, readSession } from './storage';
 import { createStore } from './store';

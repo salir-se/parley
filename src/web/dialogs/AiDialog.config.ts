@@ -1,4 +1,4 @@
-import { d } from '../../i18n';
+import { d } from '#i18n';
 
 export const text = {
   title: d({ en: 'Watch AI play', sv: 'Se AI spela', ru: 'Смотреть игру ИИ' }),

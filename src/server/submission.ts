@@ -1,7 +1,7 @@
 // Scores from games played in the browser arrive as moves. They are played again here.
-import { DECK, limits, mission, rescueDeal, storyRules, suits } from '../engine';
-import { OLD_DECK } from '../engine/codes';
-import type { MatchState, Secret, Side, StoryRules } from '../engine';
+import { DECK, limits, mission, rescueDeal, storyRules, suits } from '#engine';
+import { OLD_DECK } from '#engine/codes';
+import type { MatchState, Secret, Side, StoryRules } from '#engine';
 import type { Input } from './http';
 import { isIntegerBetween, isOneOf, isRecord } from './http';
 import { isStory, playSentMove, PUZZLE, PUZZLE_ROUNDS } from './sent-match';

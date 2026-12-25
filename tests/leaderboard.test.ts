@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'bun:test';
 
-import { ACCEPT, at, mission, scoreDeal } from '../src/engine';
-import type { MatchView } from '../src/engine';
+import { ACCEPT, at, mission, scoreDeal } from '#engine';
+import type { MatchView } from '#engine';
 import { firstCard, moveRequest } from './support/client';
 import type { Board, BoardRow, Endpoint, RoomReply } from './support/client';
 import { createLocalServer } from './support/local-server';

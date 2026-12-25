@@ -1,4 +1,4 @@
-import { d } from '../../i18n';
+import { d } from '#i18n';
 
 export const text = {
   priceNow: d({ en: 'Price now', sv: 'Pris nu', ru: 'Цена сейчас' }),

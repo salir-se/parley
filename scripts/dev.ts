@@ -3,8 +3,8 @@
 import { watch } from 'node:fs';
 import { join } from 'node:path';
 
-import type { Worker } from '../src/server/worker';
-import { openDatabase } from '../src/server/sqlite';
+import type { Worker } from '~/src/server/worker';
+import { openDatabase } from '~/src/server/sqlite';
 
 const ROOT = join(import.meta.dir, '..');
 

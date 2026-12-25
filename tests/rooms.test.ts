@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'bun:test';
 
-import type { MatchView, Move, Side } from '../src/engine';
-import { ACCEPT, ownSecret, WALK_AWAY } from '../src/engine';
+import type { MatchView, Move, Side } from '#engine';
+import { ACCEPT, ownSecret, WALK_AWAY } from '#engine';
 import { createApi, firstCard, moveRequest } from './support/client';
 import type { RoomReply, SavedGame } from './support/client';
 import { createLocalServer, LOCAL_ORIGIN } from './support/local-server';

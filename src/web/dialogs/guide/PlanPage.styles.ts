@@ -1,4 +1,4 @@
-import { css, cva } from '../../../styled-system/css';
+import { css, cva } from '#css';
 import { badge, label, small, subheading } from './shared.styles';
 
 export const example = css({

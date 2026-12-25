@@ -1,9 +1,9 @@
 // How a match ended, and what to remember from it.
-import { askedFirst, at, canAgree, goodWalk, scoreDeal } from '../../engine';
-import type { MatchView, Outcome, Side } from '../../engine';
-import { BUYER, Clue, SELLER } from '../../engine/codes';
-import { d } from '../../i18n';
-import type { Text } from '../../i18n';
+import { askedFirst, at, canAgree, goodWalk, scoreDeal } from '#engine';
+import type { MatchView, Outcome, Side } from '#engine';
+import { BUYER, Clue, SELLER } from '#engine/codes';
+import { d } from '#i18n';
+import type { Text } from '#i18n';
 import type { BySide } from './common';
 
 const stillTalking = d({ en: 'Still talking', sv: 'Ni pratar än', ru: 'Разговор идёт' });

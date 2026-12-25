@@ -1,8 +1,8 @@
 // What each story is about. Some have their own words, in own-stories.ts. The others are told with
 // the words in their project, and with the goal their trial reached.
-import { at, deals, prices } from '../../engine';
-import { d, fill, languageOf, noText, unpack } from '../../i18n';
-import type { Text, Translate } from '../../i18n';
+import { at, deals, prices } from '#engine';
+import { d, fill, languageOf, noText, unpack } from '#i18n';
+import type { Text, Translate } from '#i18n';
 import { money, perYear } from './common';
 import { ownStories } from './own-stories';
 import type { OwnStory } from './own-stories';

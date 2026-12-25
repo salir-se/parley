@@ -1,6 +1,6 @@
-import type { Reaction } from '../../engine';
-import { Reply } from '../../engine/codes';
-import { d } from '../../i18n';
+import type { Reaction } from '#engine';
+import { Reply } from '#engine/codes';
+import { d } from '#i18n';
 
 export const text = {
   replay: d({ en: 'Replay', sv: 'Repris', ru: 'Повтор' }),

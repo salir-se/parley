@@ -1,9 +1,9 @@
 // The words on every card, by side (seller, buyer) and card number. The numbers and effects of
 // the same cards are in src/engine/card-table.ts.
 // Lines and replies must fit together, also in replays.
-import type { Side } from '../../engine';
-import { d } from '../../i18n';
-import type { Text } from '../../i18n';
+import type { Side } from '#engine';
+import { d } from '#i18n';
+import type { Text } from '#i18n';
 import type { BySide } from './common';
 
 /** Lines that depend on the story. dialogue.ts puts them together. */

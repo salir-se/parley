@@ -16,18 +16,18 @@ import {
   stories,
   suits,
   visible,
-} from '../src/engine';
-import type { MatchState, MatchView, PlanNode, Side } from '../src/engine';
-import { LANGUAGES, r, setLanguage } from '../src/i18n';
-import { app, currentChoice, openDialog } from '../src/web/game/app';
-import { openSetup } from '../src/web/game/match';
-import { Mode, MODES } from '../src/web/game/modes';
-import { completePath } from '../src/web/game/plan';
-import { planKey, showTree } from '../src/web/game/planning';
-import { openingOffer } from '../src/web/parts/OpeningScene';
-import { fullNames, money } from '../src/web/texts/common';
-import { cardLine, messageAt } from '../src/web/texts/dialogue';
-import { openLine, storyTitle } from '../src/web/texts/stories';
+} from '#engine';
+import type { MatchState, MatchView, PlanNode, Side } from '#engine';
+import { LANGUAGES, r, setLanguage } from '#i18n';
+import { app, currentChoice, openDialog } from '@/game/app';
+import { openSetup } from '@/game/match';
+import { Mode, MODES } from '@/game/modes';
+import { completePath } from '@/game/plan';
+import { planKey, showTree } from '@/game/planning';
+import { openingOffer } from '@/parts/OpeningScene';
+import { fullNames, money } from '@/texts/common';
+import { cardLine, messageAt } from '@/texts/dialogue';
+import { openLine, storyTitle } from '@/texts/stories';
 
 const BROKEN = /NaN|undefined|\[object|\{\{/;
 const LUCK = 5;

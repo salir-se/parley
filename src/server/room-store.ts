@@ -1,5 +1,5 @@
 // How an online room is stored, and who may use it.
-import type { Side } from '../engine';
+import type { Side } from '#engine';
 import type { Database } from './database';
 
 export interface RoomRow {

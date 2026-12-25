@@ -1,6 +1,6 @@
 // The What if? tree: which options are open, and growing the tree without blocking the page.
-import { planTree, visible } from '../../engine';
-import type { MatchView, PlanNode, PricedMove, Side } from '../../engine';
+import { planTree, visible } from '#engine';
+import type { MatchView, PlanNode, PricedMove, Side } from '#engine';
 
 export interface Plan {
   /** Changes with the turn, the reply and the offer. A new key needs a new tree. */

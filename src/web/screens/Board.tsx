@@ -1,23 +1,23 @@
 // The negotiating table: what was said, what changed, and the player's choices.
 import type { ReactElement, ReactNode } from 'react';
 
-import { ACCEPT, canSignNow, cash, gates, otherSide, ruleOf, SIDES, visible } from '../../engine';
-import { at } from '../../engine';
-import type { LogEntry, MatchView, Side } from '../../engine';
-import { BUYER, Kind, SELLER } from '../../engine/codes';
-import { useT } from '../../i18n';
-import { viewerOf } from '../game/app';
-import { sign } from '../game/match';
-import { Mode } from '../game/modes';
-import type { AppState } from '../game/types';
-import { Portrait } from '../parts/Art';
-import { Icon } from '../parts/Icon';
-import { effectWords, luckLine } from '../texts/card-notes';
-import { common, firstNames, fullNames, money, paymentNames, sideNames } from '../texts/common';
-import { cardName, lastMessage, wordsBefore } from '../texts/dialogue';
-import { surpriseTexts } from '../texts/results';
-import { situationOf } from '../texts/situations';
-import { annualSavings, ownStory, storyFacts } from '../texts/stories';
+import { ACCEPT, canSignNow, cash, gates, otherSide, ruleOf, SIDES, visible } from '#engine';
+import { at } from '#engine';
+import type { LogEntry, MatchView, Side } from '#engine';
+import { BUYER, Kind, SELLER } from '#engine/codes';
+import { useT } from '#i18n';
+import { viewerOf } from '@/game/app';
+import { sign } from '@/game/match';
+import { Mode } from '@/game/modes';
+import type { AppState } from '@/game/types';
+import { Portrait } from '@/parts/Art';
+import { Icon } from '@/parts/Icon';
+import { effectWords, luckLine } from '@/texts/card-notes';
+import { common, firstNames, fullNames, money, paymentNames, sideNames } from '@/texts/common';
+import { cardName, lastMessage, wordsBefore } from '@/texts/dialogue';
+import { surpriseTexts } from '@/texts/results';
+import { situationOf } from '@/texts/situations';
+import { annualSavings, ownStory, storyFacts } from '@/texts/stories';
 import { TurnChoices } from './TurnChoices';
 import {
   text,

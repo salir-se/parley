@@ -1,6 +1,6 @@
 // The rules on one page. The same text is in docs/Parley-R*.md.
-import { d } from '../../i18n';
-import type { Text } from '../../i18n';
+import { d } from '#i18n';
+import type { Text } from '#i18n';
 
 export interface RuleSection {
   heading: Text;

@@ -1,5 +1,5 @@
-import type { MatchState, MatchView, Reaction, Side } from '../../engine';
-import type { Text } from '../../i18n';
+import type { MatchState, MatchView, Reaction, Side } from '#engine';
+import type { Text } from '#i18n';
 import type { Mode } from './modes';
 import type { Plan } from './plan';
 

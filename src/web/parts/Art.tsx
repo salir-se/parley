@@ -1,8 +1,8 @@
 import type { ReactElement } from 'react';
 
-import { cx } from '../../styled-system/css';
-import type { Side } from '../../engine';
-import { SELLER } from '../../engine/codes';
+import { cx } from '#css';
+import type { Side } from '#engine';
+import { SELLER } from '#engine/codes';
 import { cardPicture, focusOf, pictureAddress } from './card-art';
 import { PERSON } from './Art.config';
 

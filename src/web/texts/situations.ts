@@ -22,10 +22,10 @@ import {
   stories,
   STRETCHED,
   WORRIED,
-} from '../../engine';
-import type { Level } from '../../engine';
-import { d } from '../../i18n';
-import type { Text } from '../../i18n';
+} from '#engine';
+import type { Level } from '#engine';
+import { d } from '#i18n';
+import type { Text } from '#i18n';
 
 interface Situation {
   name: Text;

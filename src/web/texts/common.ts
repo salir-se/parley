@@ -1,8 +1,8 @@
 // Words used on several screens.
-import type { Side } from '../../engine';
-import { at } from '../../engine';
-import { d } from '../../i18n';
-import type { Text, Translate } from '../../i18n';
+import type { Side } from '#engine';
+import { at } from '#engine';
+import { d } from '#i18n';
+import type { Text, Translate } from '#i18n';
 
 const locales = d({ en: 'en-US', sv: 'sv-SE', ru: 'ru-RU' });
 export const money = (t: Translate, amount: number): string =>

@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'bun:test';
 
-import { moveDeal, rescueDeal } from '../src/engine';
-import type { MatchState } from '../src/engine';
-import type { Input } from '../src/server/http';
+import { moveDeal, rescueDeal } from '#engine';
+import type { MatchState } from '#engine';
+import type { Input } from '~/src/server/http';
 import type { Board, SavedGame } from './support/client';
 import { createLocalServer } from './support/local-server';
 import type { LocalServer } from './support/local-server';

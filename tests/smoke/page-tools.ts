@@ -1,9 +1,9 @@
 // The rules and a few texts, for the functions in in-page.ts. The finished game keeps its own
 // modules to itself, so the smoke test brings these along and puts them in the page.
-import * as engine from '../../src/engine';
-import { LANGUAGES, r, setLanguage } from '../../src/i18n';
-import * as texts from '../../src/web/texts/common';
-import type { Translate } from '../../src/i18n';
+import * as engine from '#engine';
+import { LANGUAGES, r, setLanguage } from '#i18n';
+import * as texts from '@/texts/common';
+import type { Translate } from '#i18n';
 
 /** Speaks the language the page shows right now. */
 const inPageLanguage =

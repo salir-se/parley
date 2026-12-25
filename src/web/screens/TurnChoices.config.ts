@@ -1,7 +1,7 @@
-import type { Reaction } from '../../engine';
-import { Reply } from '../../engine/codes';
-import { d } from '../../i18n';
-import type { BySide } from '../texts/common';
+import type { Reaction } from '#engine';
+import { Reply } from '#engine/codes';
+import { d } from '#i18n';
+import type { BySide } from '@/texts/common';
 
 export const text = {
   respond: d({ en: 'Respond', sv: 'Svara', ru: 'Ответьте' }),

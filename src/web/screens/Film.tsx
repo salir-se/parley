@@ -2,18 +2,18 @@
 import { useEffect, useRef } from 'react';
 import type { ReactElement } from 'react';
 
-import { ACCEPT, at, cash, otherSide, SIDES } from '../../engine';
-import type { LogEntry, MatchView } from '../../engine';
-import { BUYER, Kind, SELLER } from '../../engine/codes';
-import { useT } from '../../i18n';
-import type { Text } from '../../i18n';
-import { FREE_MODEL } from '../game/ai-match';
-import { pauseAi } from '../game/ai-session';
-import { openDialog, shownRecord } from '../game/app';
-import { safeAlias } from '../game/leaderboard';
-import { openSetup, replayFrom } from '../game/match';
-import { isPublic } from '../game/types';
-import type { AppState, Playback, PublicRecording } from '../game/types';
+import { ACCEPT, at, cash, otherSide, SIDES } from '#engine';
+import type { LogEntry, MatchView } from '#engine';
+import { BUYER, Kind, SELLER } from '#engine/codes';
+import { useT } from '#i18n';
+import type { Text } from '#i18n';
+import { FREE_MODEL } from '@/game/ai-match';
+import { pauseAi } from '@/game/ai-session';
+import { openDialog, shownRecord } from '@/game/app';
+import { safeAlias } from '@/game/leaderboard';
+import { openSetup, replayFrom } from '@/game/match';
+import { isPublic } from '@/game/types';
+import type { AppState, Playback, PublicRecording } from '@/game/types';
 import {
   changeSpeed,
   jumpTo,
@@ -21,11 +21,11 @@ import {
   stepForward,
   togglePause,
   watchAgain,
-} from '../game/watching';
-import { CardArt, PersonArt, Portrait } from '../parts/Art';
-import { Icon } from '../parts/Icon';
-import { Ribbons, SplitBar } from '../parts/Ribbons';
-import { effectLine } from '../texts/card-notes';
+} from '@/game/watching';
+import { CardArt, PersonArt, Portrait } from '@/parts/Art';
+import { Icon } from '@/parts/Icon';
+import { Ribbons, SplitBar } from '@/parts/Ribbons';
+import { effectLine } from '@/texts/card-notes';
 import {
   common,
   fullNames,
@@ -37,11 +37,11 @@ import {
   riskNames,
   sideNames,
   trustNames,
-} from '../texts/common';
-import { cardName, lastMessage, messageAt, playedCards } from '../texts/dialogue';
-import { endingOf, surpriseTexts } from '../texts/results';
-import { storyTitle } from '../texts/stories';
-import { effectAt, isTurningPoint, studyNote } from '../texts/study';
+} from '@/texts/common';
+import { cardName, lastMessage, messageAt, playedCards } from '@/texts/dialogue';
+import { endingOf, surpriseTexts } from '@/texts/results';
+import { storyTitle } from '@/texts/stories';
+import { effectAt, isTurningPoint, studyNote } from '@/texts/study';
 import { LuckNotes, Warning } from './Board';
 import { Result } from './Result';
 import { text, exampleName, gptName, REPLIES } from './Film.config';

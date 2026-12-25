@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'bun:test';
 
-import type { Input } from '../src/server/http';
+import type { Input } from '~/src/server/http';
 import { createLocalServer, LOCAL_ORIGIN } from './support/local-server';
 
 const OPENAI_KEY = 'sk-' + 'test'.repeat(10);

@@ -1,11 +1,11 @@
 import type { ReactElement } from 'react';
 
-import { cash } from '../../engine';
-import type { MatchView } from '../../engine';
-import { useT } from '../../i18n';
-import { changeDraft } from '../game/app';
-import type { Draft } from '../game/types';
-import { common, money, paymentNames } from '../texts/common';
+import { cash } from '#engine';
+import type { MatchView } from '#engine';
+import { useT } from '#i18n';
+import { changeDraft } from '@/game/app';
+import type { Draft } from '@/game/types';
+import { common, money, paymentNames } from '@/texts/common';
 import { PRICE_STEPS } from './OfferPickers.config';
 
 interface PricePickerProps {

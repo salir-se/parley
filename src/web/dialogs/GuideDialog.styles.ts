@@ -1,4 +1,4 @@
-import { css } from '../../styled-system/css';
+import { css } from '#css';
 import { action, badge, badgeInChosen } from './guide/shared.styles';
 
 export const guide = css({

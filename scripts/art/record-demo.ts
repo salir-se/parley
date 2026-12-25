@@ -8,8 +8,8 @@ import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 import type { Browser, Page } from 'playwright-core';
 
-import { ACCEPT, aiMove, canSignNow, which } from '../../src/engine';
-import type { MatchView, Move } from '../../src/engine';
+import { ACCEPT, aiMove, canSignNow, which } from '#engine';
+import type { MatchView, Move } from '#engine';
 
 const ROOT = join(import.meta.dir, '../..');
 const DEMO = 'docs/media/demo.webp';

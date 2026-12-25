@@ -1,4 +1,4 @@
-import { css } from '../../styled-system/css';
+import { css } from '#css';
 
 export const ribbons = css({
   display: 'flex',

@@ -1,6 +1,6 @@
 // Online duels. A room code invites one guest. A random key per seat authorizes every request.
-import { limits, mission, visible } from '../engine';
-import type { MatchState, Side } from '../engine';
+import { limits, mission, visible } from '#engine';
+import type { MatchState, Side } from '#engine';
 import type { Database } from './database';
 import type { Input } from './http';
 import { isJsonPost, isOneOf, isRecord, isSameOrigin, json } from './http';

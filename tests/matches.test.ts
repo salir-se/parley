@@ -19,8 +19,8 @@ import {
   suits,
   visible,
   which,
-} from '../src/engine';
-import type { MatchState, Move, PlanNode, Random, Reaction, Side } from '../src/engine';
+} from '#engine';
+import type { MatchState, Move, PlanNode, Random, Reaction, Side } from '#engine';
 import { RESCUE_CARD } from './support/matches';
 
 const MATCHES = 1200;

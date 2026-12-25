@@ -1,8 +1,8 @@
 import type { ReactElement } from 'react';
 
-import { at } from '../../engine';
-import { useT } from '../../i18n';
-import { awardNames, awardTexts, hasAward } from '../texts/awards';
+import { at } from '#engine';
+import { useT } from '#i18n';
+import { awardNames, awardTexts, hasAward } from '@/texts/awards';
 import { Icon } from './Icon';
 import * as styles from './Ribbons.styles';
 

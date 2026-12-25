@@ -2,15 +2,15 @@
 import { useState } from 'react';
 import type { ReactElement } from 'react';
 
-import { cx } from '../../../styled-system/css';
-import { at, intentEffect, mission, which } from '../../../engine';
-import type { IntentEffect, LogEntry, MatchView, Reaction } from '../../../engine';
-import { BUYER, Kind, Reply, SELLER } from '../../../engine/codes';
-import { useT } from '../../../i18n';
-import type { Text } from '../../../i18n';
-import { PersonArt, StackArt } from '../../parts/Art';
-import { Icon } from '../../parts/Icon';
-import { common, plus, replyNames, stackName, trustNames } from '../../texts/common';
+import { cx } from '#css';
+import { at, intentEffect, mission, which } from '#engine';
+import type { IntentEffect, LogEntry, MatchView, Reaction } from '#engine';
+import { BUYER, Kind, Reply, SELLER } from '#engine/codes';
+import { useT } from '#i18n';
+import type { Text } from '#i18n';
+import { PersonArt, StackArt } from '@/parts/Art';
+import { Icon } from '@/parts/Icon';
+import { common, plus, replyNames, stackName, trustNames } from '@/texts/common';
 import * as styles from './PracticePage.styles';
 import { actionButton, labelText, smallText } from './shared.styles';
 import { mayaAsks, text, replies, cards, notes } from './PracticePage.config';

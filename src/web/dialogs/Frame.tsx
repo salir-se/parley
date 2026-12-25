@@ -1,9 +1,9 @@
 import type { ReactElement, ReactNode } from 'react';
 
-import { cx } from '../../styled-system/css';
-import { useT } from '../../i18n';
-import { closeDialog } from '../game/app';
-import { Icon } from '../parts/Icon';
+import { cx } from '#css';
+import { useT } from '#i18n';
+import { closeDialog } from '@/game/app';
+import { Icon } from '@/parts/Icon';
 import * as styles from './Frame.styles';
 import { closeLabel } from './Frame.config';
 

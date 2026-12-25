@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 
-import type { Environment, Worker } from '../../src/server/worker';
-import { openDatabase } from '../../src/server/sqlite';
+import type { Environment, Worker } from '~/src/server/worker';
+import { openDatabase } from '~/src/server/sqlite';
 import { ROOT } from './root';
 
 // Read when the tests run, because a fresh clone has no dist/ folder before the build.

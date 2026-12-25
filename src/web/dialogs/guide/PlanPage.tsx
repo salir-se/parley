@@ -2,14 +2,14 @@
 import { Fragment, useState } from 'react';
 import type { ReactElement } from 'react';
 
-import { cx } from '../../../styled-system/css';
-import { at } from '../../../engine';
-import { SELLER } from '../../../engine/codes';
-import { useT } from '../../../i18n';
-import { StackArt } from '../../parts/Art';
-import { Lamps, LightRules } from '../../parts/Lights';
-import { gradeOf } from '../../screens/tree-layout';
-import { common, stackName } from '../../texts/common';
+import { cx } from '#css';
+import { at } from '#engine';
+import { SELLER } from '#engine/codes';
+import { useT } from '#i18n';
+import { StackArt } from '@/parts/Art';
+import { Lamps, LightRules } from '@/parts/Lights';
+import { gradeOf } from '@/screens/tree-layout';
+import { common, stackName } from '@/texts/common';
 import { PageTitle } from './DealPages';
 import * as styles from './PlanPage.styles';
 import { mayaAsks } from './PracticePage.config';

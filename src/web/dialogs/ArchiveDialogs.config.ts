@@ -1,4 +1,4 @@
-import { d } from '../../i18n';
+import { d } from '#i18n';
 
 export const text = {
   archive: d({ en: 'Private archive', sv: 'Privat arkiv', ru: 'Личный архив' }),

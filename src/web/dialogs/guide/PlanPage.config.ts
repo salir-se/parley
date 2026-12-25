@@ -1,6 +1,6 @@
-import { Kind } from '../../../engine/codes';
-import { d } from '../../../i18n';
-import type { Text } from '../../../i18n';
+import { Kind } from '#engine/codes';
+import { d } from '#i18n';
+import type { Text } from '#i18n';
 
 export const text = {
   heading: d({

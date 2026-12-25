@@ -1,5 +1,5 @@
 /** What the pages of the guide have in common. */
-import { css } from '../../../styled-system/css';
+import { css } from '#css';
 
 export const small = css.raw({
   color: 'accent',

@@ -1,5 +1,5 @@
 // Everything this browser remembers. Storage can be full or blocked, and the game works without it.
-import type { MatchView } from '../../engine';
+import type { MatchView } from '#engine';
 import type { Game, Recording } from './types';
 
 function readJson(store: Storage, key: string): unknown {

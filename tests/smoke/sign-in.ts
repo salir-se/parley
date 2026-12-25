@@ -1,6 +1,6 @@
 import type { Page, Route } from 'playwright-core';
 
-import { ACCEPT } from '../../src/engine';
+import { ACCEPT } from '#engine';
 import { AI_DEMO } from './steps';
 import { describeLook, firstLine, Tab } from './tab';
 import type { Look, SmokeRun } from './tab';

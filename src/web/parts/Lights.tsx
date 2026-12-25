@@ -1,11 +1,11 @@
 import type { ReactElement } from 'react';
 
-import { cx } from '../../styled-system/css';
-import { at, lights, visible } from '../../engine';
-import type { MatchView, Side } from '../../engine';
-import { useT } from '../../i18n';
-import type { Translate } from '../../i18n';
-import { lightNames, lightRules, lightStates } from '../texts/common';
+import { cx } from '#css';
+import { at, lights, visible } from '#engine';
+import type { MatchView, Side } from '#engine';
+import { useT } from '#i18n';
+import type { Translate } from '#i18n';
+import { lightNames, lightRules, lightStates } from '@/texts/common';
 import { SHAPES } from './Lights.config';
 
 function Lamp({ value, light }: { value: number; light: number }): ReactElement {

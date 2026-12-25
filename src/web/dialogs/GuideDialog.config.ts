@@ -1,5 +1,5 @@
-import { d } from '../../i18n';
-import type { Text } from '../../i18n';
+import { d } from '#i18n';
+import type { Text } from '#i18n';
 
 export const text = {
   rules: d({ en: 'Rules on one page', sv: 'Reglerna på en sida', ru: 'Правила на одной странице' }),

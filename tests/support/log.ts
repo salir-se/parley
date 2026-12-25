@@ -1,5 +1,5 @@
-import { at, mission, moveDeal, WALK_AWAY, which } from '../../src/engine';
-import type { LogEntry, Side } from '../../src/engine';
+import { at, mission, moveDeal, WALK_AWAY, which } from '#engine';
+import type { LogEntry, Side } from '#engine';
 
 /** A talk in which these cards were played. Nobody replied with "I hear you", which some rules reward. */
 export function logOf(plays: { side: Side; card: number }[]): LogEntry[] {

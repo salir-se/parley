@@ -1,15 +1,15 @@
 import type { ReactElement } from 'react';
 
-import type { Side } from '../../engine';
-import { SELLER } from '../../engine/codes';
-import { useT } from '../../i18n';
-import { takeSeat } from '../game/match';
-import { Mode } from '../game/modes';
-import type { Game } from '../game/types';
-import { Icon } from '../parts/Icon';
-import { OpeningScene } from '../parts/OpeningScene';
-import { common } from '../texts/common';
-import { storyTitle } from '../texts/stories';
+import type { Side } from '#engine';
+import { SELLER } from '#engine/codes';
+import { useT } from '#i18n';
+import { takeSeat } from '@/game/match';
+import { Mode } from '@/game/modes';
+import type { Game } from '@/game/types';
+import { Icon } from '@/parts/Icon';
+import { OpeningScene } from '@/parts/OpeningScene';
+import { common } from '@/texts/common';
+import { storyTitle } from '@/texts/stories';
 import { text, invitations } from './StoryScreen.config';
 
 /** On a shared screen the seller reads the story first. When two AIs play, nobody has a side. */

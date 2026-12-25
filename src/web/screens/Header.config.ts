@@ -1,4 +1,4 @@
-import { d } from '../../i18n';
+import { d } from '#i18n';
 
 export const text = {
   mainMenu: d({ en: 'Main menu', sv: 'Huvudmeny', ru: 'Главное меню' }),

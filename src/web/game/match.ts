@@ -1,7 +1,7 @@
 // Starting a match and playing it.
-import { ACCEPT, LISTEN, mission, moveDeal, practiceAt, rescueDeal, WALK_AWAY } from '../../engine';
-import type { MatchState, Move, Reaction } from '../../engine';
-import { Reply, SELLER } from '../../engine/codes';
+import { ACCEPT, LISTEN, mission, moveDeal, practiceAt, rescueDeal, WALK_AWAY } from '#engine';
+import type { MatchState, Move, Reaction } from '#engine';
+import { Reply, SELLER } from '#engine/codes';
 import { disconnectAi } from './ai-session';
 import {
   app,

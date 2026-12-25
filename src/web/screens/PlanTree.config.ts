@@ -1,4 +1,4 @@
-import { d } from '../../i18n';
+import { d } from '#i18n';
 
 export const text = {
   sayYes: d({ en: 'Say yes', sv: 'Säg ja', ru: 'Согласие' }),

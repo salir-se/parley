@@ -1,4 +1,4 @@
-import { d } from '../../i18n';
+import { d } from '#i18n';
 
 export const text = {
   best: d({ en: 'Best', sv: 'Bäst', ru: 'Лучше всего' }),

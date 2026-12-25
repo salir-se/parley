@@ -1,9 +1,9 @@
-import type { Blocker } from '../../engine';
-import { BUYER, SELLER } from '../../engine/codes';
-import { d } from '../../i18n';
-import type { Text } from '../../i18n';
-import { riskNames } from '../texts/common';
-import type { BySide } from '../texts/common';
+import type { Blocker } from '#engine';
+import { BUYER, SELLER } from '#engine/codes';
+import { d } from '#i18n';
+import type { Text } from '#i18n';
+import { riskNames } from '@/texts/common';
+import type { BySide } from '@/texts/common';
 
 export const text = {
   ai: d({ en: 'AI', sv: 'AI', ru: 'ИИ' }),

@@ -1,4 +1,4 @@
-import { css } from '../../styled-system/css';
+import { css } from '#css';
 
 export const guideDialog = css({
   width: 'min(1090px, 96%)',

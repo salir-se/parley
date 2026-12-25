@@ -1,6 +1,6 @@
 // What the server knows about the matches and moves that players send.
-import { deals, moveDeal } from '../engine';
-import type { MatchState, Move, Random, Side } from '../engine';
+import { deals, moveDeal } from '#engine';
+import type { MatchState, Move, Random, Side } from '#engine';
 import type { Input } from './http';
 import { isIntegerBetween, isOneOf } from './http';
 

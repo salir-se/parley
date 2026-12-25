@@ -1,20 +1,20 @@
 // Dialogs about the match on the table.
 import type { ReactElement } from 'react';
 
-import { at, cash, LEAVE, otherSide, ownSecret, WALK_AWAY } from '../../engine';
-import type { LogEntry, MatchView, Side } from '../../engine';
-import { Kind, SELLER } from '../../engine/codes';
-import { useT } from '../../i18n';
-import type { Translate } from '../../i18n';
-import { closeDialog, openDialog, shownRecord, viewerOf } from '../game/app';
-import { startPuzzle, walkAway } from '../game/match';
-import type { AppState } from '../game/types';
-import { watchFrom } from '../game/watching';
-import { PersonArt, StackArt } from '../parts/Art';
-import { Icon } from '../parts/Icon';
-import { LightRules } from '../parts/Lights';
-import { LimitsPanel } from '../parts/LimitsPanel';
-import { OpeningScene } from '../parts/OpeningScene';
+import { at, cash, LEAVE, otherSide, ownSecret, WALK_AWAY } from '#engine';
+import type { LogEntry, MatchView, Side } from '#engine';
+import { Kind, SELLER } from '#engine/codes';
+import { useT } from '#i18n';
+import type { Translate } from '#i18n';
+import { closeDialog, openDialog, shownRecord, viewerOf } from '@/game/app';
+import { startPuzzle, walkAway } from '@/game/match';
+import type { AppState } from '@/game/types';
+import { watchFrom } from '@/game/watching';
+import { PersonArt, StackArt } from '@/parts/Art';
+import { Icon } from '@/parts/Icon';
+import { LightRules } from '@/parts/Lights';
+import { LimitsPanel } from '@/parts/LimitsPanel';
+import { OpeningScene } from '@/parts/OpeningScene';
 import {
   atMost,
   common,
@@ -23,12 +23,12 @@ import {
   paymentNames,
   priceLimitNames,
   riskNames,
-} from '../texts/common';
-import { cardLine, cardName, messageAt } from '../texts/dialogue';
-import { surpriseTexts } from '../texts/results';
-import { situationKind } from '../texts/situations';
-import { storyTitle } from '../texts/stories';
-import { priceChange } from '../texts/study';
+} from '@/texts/common';
+import { cardLine, cardName, messageAt } from '@/texts/dialogue';
+import { surpriseTexts } from '@/texts/results';
+import { situationKind } from '@/texts/situations';
+import { storyTitle } from '@/texts/stories';
+import { priceChange } from '@/texts/study';
 import { Frame } from './Frame';
 import {
   text,

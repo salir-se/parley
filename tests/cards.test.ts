@@ -24,11 +24,11 @@ import {
   visible,
   WALK_AWAY,
   which,
-} from '../src/engine';
-import type { LogEntry, MatchState, Side } from '../src/engine';
-import { LANGUAGES, r, setLanguage } from '../src/i18n';
-import { cardPicture } from '../src/web/parts/card-art';
-import { cardName } from '../src/web/texts/dialogue';
+} from '#engine';
+import type { LogEntry, MatchState, Side } from '#engine';
+import { LANGUAGES, r, setLanguage } from '#i18n';
+import { cardPicture } from '@/parts/card-art';
+import { cardName } from '@/texts/dialogue';
 import { logOf } from './support/log';
 import { ROOT } from './support/root';
 

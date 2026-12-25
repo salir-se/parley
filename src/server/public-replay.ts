@@ -1,6 +1,6 @@
 // The part of a signed match that everybody may watch. Every field is named here on purpose,
 // so a new field in the engine stays private until somebody adds it to this list.
-import type { LogEntry, MatchView, Outcome } from '../engine';
+import type { LogEntry, MatchView, Outcome } from '#engine';
 import { EDITION } from './sent-match';
 
 const publicOutcome = (outcome: Outcome): Outcome => ({

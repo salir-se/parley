@@ -1,7 +1,7 @@
 // Playing a friend online. The server keeps both hands and decides every move.
-import type { Move } from '../../engine';
-import { d } from '../../i18n';
-import type { Text } from '../../i18n';
+import type { Move } from '#engine';
+import { d } from '#i18n';
+import type { Text } from '#i18n';
 import { app, createGame, emptyDraft, isAtMenu, scrollToTop } from './app';
 import { Mode } from './modes';
 import { postJson } from './requests';

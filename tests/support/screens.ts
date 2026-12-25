@@ -3,11 +3,11 @@ import './browser';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
-import type { MatchView, Side } from '../../src/engine';
-import { app, createGame, emptyDraft } from '../../src/web/game/app';
-import type { Mode } from '../../src/web/game/modes';
-import type { AppState } from '../../src/web/game/types';
-import { App } from '../../src/web/screens/App';
+import type { MatchView, Side } from '#engine';
+import { app, createGame, emptyDraft } from '@/game/app';
+import type { Mode } from '@/game/modes';
+import type { AppState } from '@/game/types';
+import { App } from '@/screens/App';
 
 /** Everything on the page, with its quotes as the player reads them. */
 export const drawPage = (): string =>

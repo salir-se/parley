@@ -1,8 +1,8 @@
 // The address sets the language, and some addresses open something: an invitation, the help…
-import { LANGUAGES, setLanguage } from '../../i18n';
-import type { Language } from '../../i18n';
-import { stories } from '../../engine';
-import { SELLER } from '../../engine/codes';
+import { LANGUAGES, setLanguage } from '#i18n';
+import type { Language } from '#i18n';
+import { stories } from '#engine';
+import { SELLER } from '#engine/codes';
 import { app, invitedTo, openDialog } from './app';
 import { startMatch } from './match';
 import { DEFAULT_ROUNDS, Mode } from './modes';

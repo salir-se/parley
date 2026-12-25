@@ -1,13 +1,13 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { MouseEvent, ReactElement, SyntheticEvent } from 'react';
 
-import { SELLER } from '../../engine/codes';
-import { changeLanguage } from '../game/address';
-import { closeDialog, isAtMenu, isWatching, openDialog, viewerOf } from '../game/app';
-import type { AppState, Dialog } from '../game/types';
-import { ALL_BOARDS } from '../game/watching';
-import { LANGUAGES, useT } from '../../i18n';
-import { Icon } from '../parts/Icon';
+import { SELLER } from '#engine/codes';
+import { changeLanguage } from '@/game/address';
+import { closeDialog, isAtMenu, isWatching, openDialog, viewerOf } from '@/game/app';
+import type { AppState, Dialog } from '@/game/types';
+import { ALL_BOARDS } from '@/game/watching';
+import { LANGUAGES, useT } from '#i18n';
+import { Icon } from '@/parts/Icon';
 import { AiDialog } from './AiDialog';
 import { ArchiveDialog, DevicesDialog, LoadingDialog, LostReplayDialog } from './ArchiveDialogs';
 import { CardsDialog } from './CardsDialog';

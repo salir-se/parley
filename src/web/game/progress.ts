@@ -1,6 +1,6 @@
 // Which stories this browser has closed. Play now starts easy and moves on through every situation.
-import { goodWalk, randomCase, stories } from '../../engine';
-import { levelOf, situationKind } from '../texts/situations';
+import { goodWalk, randomCase, stories } from '#engine';
+import { levelOf, situationKind } from '@/texts/situations';
 import { hasOwnSeat } from './modes';
 import { closedStories, saveClosedStories } from './storage';
 import type { Game } from './types';

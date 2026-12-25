@@ -1,11 +1,11 @@
 import type { ReactElement } from 'react';
 
-import { cash } from '../../engine';
-import type { MatchView, Secret, Side } from '../../engine';
-import { BUYER } from '../../engine/codes';
-import { at, priceFits } from '../../engine';
-import { useT } from '../../i18n';
-import type { Translate } from '../../i18n';
+import { cash } from '#engine';
+import type { MatchView, Secret, Side } from '#engine';
+import { BUYER } from '#engine/codes';
+import { at, priceFits } from '#engine';
+import { useT } from '#i18n';
+import type { Translate } from '#i18n';
 import {
   atLeast,
   atMost,
@@ -15,7 +15,7 @@ import {
   paymentNames,
   riskNames,
   trustNames,
-} from '../texts/common';
+} from '@/texts/common';
 import { Icon } from './Icon';
 import { text } from './LimitsPanel.config';
 

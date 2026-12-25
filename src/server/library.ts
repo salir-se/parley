@@ -1,5 +1,5 @@
 // Every player's saved games, and the links between their devices.
-import type { MatchView, Side } from '../engine';
+import type { MatchView, Side } from '#engine';
 import type { Database } from './database';
 import type { Input } from './http';
 import { isOwnJsonPost, json, parseInput } from './http';

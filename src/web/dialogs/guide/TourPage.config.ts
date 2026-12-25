@@ -1,7 +1,7 @@
-import { d } from '../../../i18n';
-import type { Text } from '../../../i18n';
-import { common } from '../../texts/common';
-import type { BySide } from '../../texts/common';
+import { d } from '#i18n';
+import type { Text } from '#i18n';
+import { common } from '@/texts/common';
+import type { BySide } from '@/texts/common';
 
 export interface Stop {
   name: Text;

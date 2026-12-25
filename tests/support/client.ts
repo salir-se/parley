@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 
-import { at } from '../../src/engine';
-import type { MatchView, Move, Side } from '../../src/engine';
-import type { Input } from '../../src/server/http';
+import { at } from '#engine';
+import type { MatchView, Move, Side } from '#engine';
+import type { Input } from '~/src/server/http';
 
 /** What one seat of an online room gets back. */
 export interface RoomReply {

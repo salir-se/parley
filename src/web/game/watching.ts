@@ -1,6 +1,6 @@
 // Watching a match again, one turn at a time.
-import { ACCEPT, achievements, aiMove, at, moveDeal, rescueDeal, scoreDeal } from '../../engine';
-import { Kind, SELLER } from '../../engine/codes';
+import { ACCEPT, achievements, aiMove, at, moveDeal, rescueDeal, scoreDeal } from '#engine';
+import { Kind, SELLER } from '#engine/codes';
 import { playNextAiMove } from './ai-match';
 import { app, scrollToTop, shownRecord, tidyAddress } from './app';
 import { Mode } from './modes';

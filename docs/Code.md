@@ -22,13 +22,31 @@ Code follows the skills in `.agents/skills/`: `elegant-code` everywhere, and `th
 - State that only one component needs, such as a typed code, stays in that component.
 - Effects connect to something outside React: timers, the online room, the size of the window. They never start work that a click should start.
 - `persistence.ts` saves the match whenever it changes, so no command has to remember to.
-- `data-act` marks what a control does. The browser tests and the demo recorder find controls by it, so keep the names.
+- A `.tsx` file only shows things. What it needs sits next to it: texts, data and constants in `Name.config.ts`, styles in `Name.styles.ts`. `tests/structure.test.ts` checks this.
+- `data-act` marks what a control does, and `data-part` names a part the tests look inside. The browser tests and the demo recorder find controls by it, so keep the names.
+
+## Styles
+
+- Styles are written with [Panda CSS](https://panda-css.com) and follow its skills in `.agents/skills/`. Panda reads them at build time, so a value it can't see in the code produces no CSS.
+- Colours and fonts are in `src/web/theme/tokens.ts`, screen widths and states in `src/web/theme/conditions.ts`. After changing them, run `bunx panda codegen`.
+- `src/styled-system/` is generated. Never edit it, and don't commit it.
+- `style.css` and `mandate.css` still hold the parts that haven't moved. They are in the `legacy` layer, so any Panda style wins over them.
+
+## Imports
+
+| Alias | Means |
+| --- | --- |
+| `#engine`, `#engine/…`, `#i18n`, `#css` | The modules used almost everywhere. `#css` is Panda's `css`, `cva` and `cx` |
+| `@/…` | `src/web/…` |
+| `~/…` | The project folder |
+
+Use `./` for files in the same folder. `../` is not used, and a test checks that.
 
 ## Texts
 
 - `d({ en, sv, ru })` defines a text. A missing language or a wrong `{{variable}}` is a type error.
 - Components use `t` from `useT()`. Functions that put texts together take `t` as their first argument. Only code outside React uses `r`.
-- Keep a text next to the component that shows it. Shared ones live in `src/web/texts/`.
+- Keep a text in the `.config.ts` file of the component that shows it. Shared ones live in `src/web/texts/`.
 - Kotori has no plural forms or number formats. Use `Intl.PluralRules` and `Intl.NumberFormat`, because Russian has three plural forms.
 - The address decides the language, then the player's saved choice.
 - Kotori's version is pinned, and only `src/i18n/` imports it, so it can be replaced in one place.

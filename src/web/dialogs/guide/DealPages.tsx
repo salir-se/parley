@@ -2,16 +2,16 @@
 import { useState } from 'react';
 import type { ReactElement } from 'react';
 
-import { ACCEPT } from '../../../engine';
-import type { Side } from '../../../engine';
-import { BUYER, Kind, SELLER } from '../../../engine/codes';
-import { useT } from '../../../i18n';
-import type { Text } from '../../../i18n';
-import { PersonArt, StackArt } from '../../parts/Art';
-import { Icon } from '../../parts/Icon';
-import { Rich } from '../../parts/Rich';
-import { fullNames, money, sideNames, stackName } from '../../texts/common';
-import { cardName } from '../../texts/dialogue';
+import { ACCEPT } from '#engine';
+import type { Side } from '#engine';
+import { BUYER, Kind, SELLER } from '#engine/codes';
+import { useT } from '#i18n';
+import type { Text } from '#i18n';
+import { PersonArt, StackArt } from '@/parts/Art';
+import { Icon } from '@/parts/Icon';
+import { Rich } from '@/parts/Rich';
+import { fullNames, money, sideNames, stackName } from '@/texts/common';
+import { cardName } from '@/texts/dialogue';
 import * as styles from './DealPages.styles';
 import { smallText } from './shared.styles';
 import { goal, quotes, offers, finish, steps } from './DealPages.config';

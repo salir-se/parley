@@ -1,7 +1,7 @@
 // The What if? screen. Planning never changes the match.
-import { ownSecret, planMove, planPiles, SIGN, visible } from '../../engine';
-import type { PlanNode, Side } from '../../engine';
-import { Kind } from '../../engine/codes';
+import { ownSecret, planMove, planPiles, SIGN, visible } from '#engine';
+import type { PlanNode, Side } from '#engine';
+import { Kind } from '#engine/codes';
 import { app, changeDraft, currentChoice, scrollToTop, viewerOf } from './app';
 import { completePath, withTree } from './plan';
 import type { Plan } from './plan';

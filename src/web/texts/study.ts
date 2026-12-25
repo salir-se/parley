@@ -1,9 +1,9 @@
 // What a replay explains about each turn.
-import { ACCEPT, cash, intentEffect, LISTEN } from '../../engine';
-import type { IntentEffect, LogEntry, MatchView, Reaction } from '../../engine';
-import { FIRST_LUCK_CARD, Kind, Surprises } from '../../engine/codes';
-import { d } from '../../i18n';
-import type { Text, Translate } from '../../i18n';
+import { ACCEPT, cash, intentEffect, LISTEN } from '#engine';
+import type { IntentEffect, LogEntry, MatchView, Reaction } from '#engine';
+import { FIRST_LUCK_CARD, Kind, Surprises } from '#engine/codes';
+import { d } from '#i18n';
+import type { Text, Translate } from '#i18n';
 import { money } from './common';
 
 const RISING_RISK: readonly number[] = [

@@ -13,8 +13,8 @@ import { basename, extname, join } from 'node:path';
 
 import { pandacss } from '@pandacss/bun';
 
-import type { SiteFile } from '../src/server/site-files';
-import { renderPages } from '../src/pages/render';
+import type { SiteFile } from '~/src/server/site-files';
+import { renderPages } from '~/src/pages/render';
 
 const ROOT = join(import.meta.dir, '..');
 const WEB = join(ROOT, 'src/web');

@@ -1,5 +1,5 @@
-import type { MatchView, Side } from '../../src/engine';
-import { ownSecret, SIDES } from '../../src/engine';
+import type { MatchView, Side } from '#engine';
+import { ownSecret, SIDES } from '#engine';
 import type { StoredGame } from './in-page';
 import { checkResult, ONLINE, setUp } from './steps';
 import { describeLook, firstLine, Tab } from './tab';

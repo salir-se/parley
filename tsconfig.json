@@ -15,6 +15,14 @@
     "noUncheckedIndexedAccess": true,
     "useUnknownInCatchVariables": true,
     "noEmit": true,
+    "paths": {
+      "~/*": ["./*"],
+      "@/*": ["./src/web/*"],
+      "#engine": ["./src/engine/index.ts"],
+      "#engine/*": ["./src/engine/*"],
+      "#i18n": ["./src/i18n/index.ts"],
+      "#css": ["./src/styled-system/css"]
+    },
     "skipLibCheck": true
   },
   "include": ["src", "scripts", "tests"]

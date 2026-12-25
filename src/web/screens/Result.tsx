@@ -1,32 +1,23 @@
 import type { ReactElement } from 'react';
 
-import {
-  achievements,
-  at,
-  cash,
-  goodWalk,
-  scoreDeal,
-  SIDES,
-  TRICK_COST,
-  tricks,
-} from '../../engine';
-import type { LogEntry, MatchView } from '../../engine';
-import { BUYER, SELLER } from '../../engine/codes';
-import { useT } from '../../i18n';
-import { openDialog, shownRecord } from '../game/app';
-import { canShare } from '../game/leaderboard';
-import { openSetup, quickGame } from '../game/match';
-import { hasOwnSeat } from '../game/modes';
-import type { AppState } from '../game/types';
-import { ALL_BOARDS, watchAgain, watchFrom } from '../game/watching';
-import { Icon, Trophy } from '../parts/Icon';
-import { LimitsPanel } from '../parts/LimitsPanel';
-import { Ribbons, SplitBar } from '../parts/Ribbons';
-import { common, money, paymentNames, perYear, sideNames } from '../texts/common';
-import { cardName } from '../texts/dialogue';
-import { endingOf, takeaway } from '../texts/results';
-import { situationOf } from '../texts/situations';
-import { lessonOf } from '../texts/stories';
+import { achievements, at, cash, goodWalk, scoreDeal, SIDES, TRICK_COST, tricks } from '#engine';
+import type { LogEntry, MatchView } from '#engine';
+import { BUYER, SELLER } from '#engine/codes';
+import { useT } from '#i18n';
+import { openDialog, shownRecord } from '@/game/app';
+import { canShare } from '@/game/leaderboard';
+import { openSetup, quickGame } from '@/game/match';
+import { hasOwnSeat } from '@/game/modes';
+import type { AppState } from '@/game/types';
+import { ALL_BOARDS, watchAgain, watchFrom } from '@/game/watching';
+import { Icon, Trophy } from '@/parts/Icon';
+import { LimitsPanel } from '@/parts/LimitsPanel';
+import { Ribbons, SplitBar } from '@/parts/Ribbons';
+import { common, money, paymentNames, perYear, sideNames } from '@/texts/common';
+import { cardName } from '@/texts/dialogue';
+import { endingOf, takeaway } from '@/texts/results';
+import { situationOf } from '@/texts/situations';
+import { lessonOf } from '@/texts/stories';
 import { progressText } from './HomeScreen';
 import { text, SHOWN_MOMENTS } from './Result.config';
 

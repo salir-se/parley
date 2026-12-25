@@ -1,8 +1,8 @@
-import type { Side } from '../../../engine';
-import { BUYER, Kind, SELLER } from '../../../engine/codes';
-import { d } from '../../../i18n';
-import type { Text } from '../../../i18n';
-import type { BySide } from '../../texts/common';
+import type { Side } from '#engine';
+import { BUYER, Kind, SELLER } from '#engine/codes';
+import { d } from '#i18n';
+import type { Text } from '#i18n';
+import type { BySide } from '@/texts/common';
 
 export const goal = {
   heading: d({

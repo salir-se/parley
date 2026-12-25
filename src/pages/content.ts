@@ -1,7 +1,7 @@
 // Text for the pages people find through search and AI assistants.
 // Translate by meaning. Keep it short, casual and true: no made-up numbers, reviews or player counts.
 
-import type { Category } from '../engine/new-scenarios';
+import type { Category } from '#engine/new-scenarios';
 
 /** The same text in English, Swedish and Russian. */
 export type Localized<T = string> = readonly [en: T, sv: T, ru: T];

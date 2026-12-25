@@ -36,8 +36,8 @@ import {
   STRETCHED,
   WALK_AWAY,
   WORRIED,
-} from '../src/engine';
-import type { MatchState, Reaction } from '../src/engine';
+} from '#engine';
+import type { MatchState, Reaction } from '#engine';
 import { logOf } from './support/log';
 import { playToEnd } from './support/matches';
 

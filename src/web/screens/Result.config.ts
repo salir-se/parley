@@ -1,4 +1,4 @@
-import { d } from '../../i18n';
+import { d } from '#i18n';
 
 export const text = {
   goodCall: d({ en: 'Good call!', sv: 'Rätt beslut!', ru: 'Верное решение!' }),

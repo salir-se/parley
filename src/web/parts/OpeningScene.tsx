@@ -2,14 +2,14 @@
 // limit or a later price.
 import type { ReactElement } from 'react';
 
-import { AGAIN, at, cap, OVERCHARGED, prices, SIDES } from '../../engine';
-import type { MatchView, Side } from '../../engine';
-import { BUYER } from '../../engine/codes';
-import { fill, useT } from '../../i18n';
-import type { Text, Translate } from '../../i18n';
-import { common, fullNames, levelNames, money, sideNames } from '../texts/common';
-import type { BySide } from '../texts/common';
-import { levelOf, situationKind, situationOf } from '../texts/situations';
+import { AGAIN, at, cap, OVERCHARGED, prices, SIDES } from '#engine';
+import type { MatchView, Side } from '#engine';
+import { BUYER } from '#engine/codes';
+import { fill, useT } from '#i18n';
+import type { Text, Translate } from '#i18n';
+import { common, fullNames, levelNames, money, sideNames } from '@/texts/common';
+import type { BySide } from '@/texts/common';
+import { levelOf, situationKind, situationOf } from '@/texts/situations';
 import {
   openLine,
   ownStory,
@@ -17,7 +17,7 @@ import {
   startingPrice,
   storyFacts,
   testResult,
-} from '../texts/stories';
+} from '@/texts/stories';
 import { Portrait } from './Art';
 import { text, goals } from './OpeningScene.config';
 

@@ -2,12 +2,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
 
-import { cx } from '../../styled-system/css';
-import { achievements, at, scoreDeal } from '../../engine';
-import { BUYER, SELLER } from '../../engine/codes';
-import { useT } from '../../i18n';
-import type { Text } from '../../i18n';
-import { openDialog, shownRecord } from '../game/app';
+import { cx } from '#css';
+import { achievements, at, scoreDeal } from '#engine';
+import { BUYER, SELLER } from '#engine/codes';
+import { useT } from '#i18n';
+import type { Text } from '#i18n';
+import { openDialog, shownRecord } from '@/game/app';
 import {
   ALIAS_LENGTH,
   hideReplay,
@@ -17,22 +17,22 @@ import {
   safeAlias,
   shareScore,
   watchShared,
-} from '../game/leaderboard';
-import type { Standing, Standings } from '../game/leaderboard';
-import { allGames, library, openRecording, refreshLibrary } from '../game/library';
-import type { GameSummary } from '../game/library';
-import { hasOwnSeat, MODES } from '../game/modes';
-import { readAlias, saveAlias } from '../game/storage';
-import { isPublic } from '../game/types';
-import type { AppState } from '../game/types';
-import { ALL_BOARDS, watchExample } from '../game/watching';
-import { Icon, Trophy } from '../parts/Icon';
-import { Ribbons } from '../parts/Ribbons';
-import { useStore } from '../parts/use-app';
-import { exampleName } from '../screens/Film.config';
-import { awardNames, awardTexts, hasAward } from '../texts/awards';
-import { common, sideNames } from '../texts/common';
-import { storyTitle } from '../texts/stories';
+} from '@/game/leaderboard';
+import type { Standing, Standings } from '@/game/leaderboard';
+import { allGames, library, openRecording, refreshLibrary } from '@/game/library';
+import type { GameSummary } from '@/game/library';
+import { hasOwnSeat, MODES } from '@/game/modes';
+import { readAlias, saveAlias } from '@/game/storage';
+import { isPublic } from '@/game/types';
+import type { AppState } from '@/game/types';
+import { ALL_BOARDS, watchExample } from '@/game/watching';
+import { Icon, Trophy } from '@/parts/Icon';
+import { Ribbons } from '@/parts/Ribbons';
+import { useStore } from '@/parts/use-app';
+import { exampleName } from '@/screens/Film.config';
+import { awardNames, awardTexts, hasAward } from '@/texts/awards';
+import { common, sideNames } from '@/texts/common';
+import { storyTitle } from '@/texts/stories';
 import { Frame } from './Frame';
 import { text, boardNames, PODIUM } from './ScoreDialogs.config';
 import * as styles from './ScoreDialogs.styles';

@@ -1,8 +1,8 @@
 // Past games. The copy on this device doubles as the queue of games the archive has not confirmed.
-import { achievements, scoreDeal } from '../../engine';
-import type { Outcome } from '../../engine';
-import { d } from '../../i18n';
-import type { Text } from '../../i18n';
+import { achievements, scoreDeal } from '#engine';
+import type { Outcome } from '#engine';
+import { d } from '#i18n';
+import type { Text } from '#i18n';
 import { disconnectAi } from './ai-session';
 import { app, tidyAddress } from './app';
 import type { Mode } from './modes';

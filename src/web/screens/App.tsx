@@ -1,17 +1,17 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import type { ReactElement } from 'react';
 
-import { useT } from '../../i18n';
-import type { Language } from '../../i18n';
-import { DialogHost } from '../dialogs/DialogHost';
-import { isAtMenu, isWatching, mustReadStory } from '../game/app';
-import { Mode } from '../game/modes';
-import { syncRoom } from '../game/room';
-import type { AppState } from '../game/types';
-import { advance, pauseBeforeNextTurn } from '../game/watching';
-import { useApp } from '../parts/use-app';
-import { pageTitle } from '../texts/common';
-import { lastMessage } from '../texts/dialogue';
+import { useT } from '#i18n';
+import type { Language } from '#i18n';
+import { DialogHost } from '@/dialogs/DialogHost';
+import { isAtMenu, isWatching, mustReadStory } from '@/game/app';
+import { Mode } from '@/game/modes';
+import { syncRoom } from '@/game/room';
+import type { AppState } from '@/game/types';
+import { advance, pauseBeforeNextTurn } from '@/game/watching';
+import { useApp } from '@/parts/use-app';
+import { pageTitle } from '@/texts/common';
+import { lastMessage } from '@/texts/dialogue';
 import { Header } from './Header';
 import { HomeScreen } from './HomeScreen';
 import { MatchScreen } from './MatchScreen';

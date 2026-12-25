@@ -1,6 +1,6 @@
 // Shared scores. The server checks every result before it is listed.
-import type { MatchView, Side } from '../../engine';
-import { d } from '../../i18n';
+import type { MatchView, Side } from '#engine';
+import { d } from '#i18n';
 import { app } from './app';
 import { Mode, PRACTICE_BOARD, PUZZLE_BOARD } from './modes';
 import { postForJson } from './requests';

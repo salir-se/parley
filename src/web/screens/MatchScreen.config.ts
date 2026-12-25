@@ -1,4 +1,4 @@
-import { d } from '../../i18n';
+import { d } from '#i18n';
 
 export const text = {
   invite: d({ en: 'Invite a friend', sv: 'Bjud in en vän', ru: 'Пригласить друга' }),

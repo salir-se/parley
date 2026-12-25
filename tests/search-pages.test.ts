@@ -4,12 +4,12 @@ import { existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, test } from 'bun:test';
 
-import { stories } from '../src/engine';
-import { LANGUAGES, pageText, quickQuestions } from '../src/pages/content';
-import { talks } from '../src/pages/talks';
-import type { Language } from '../src/pages/content';
-import { r, setLanguage } from '../src/i18n';
-import { pageTitle } from '../src/web/texts/common';
+import { stories } from '#engine';
+import { LANGUAGES, pageText, quickQuestions } from '~/src/pages/content';
+import { talks } from '~/src/pages/talks';
+import type { Language } from '~/src/pages/content';
+import { r, setLanguage } from '#i18n';
+import { pageTitle } from '@/texts/common';
 import { fetchBuilt } from './support/built-site';
 import { ROOT } from './support/root';
 

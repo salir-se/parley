@@ -1,7 +1,7 @@
 // The leaderboard. An entry can include a separate recording of public actions,
 // which its owner can take back at any time.
-import { achievements, scoreDeal } from '../engine';
-import type { MatchView, Side } from '../engine';
+import { achievements, scoreDeal } from '#engine';
+import type { MatchView, Side } from '#engine';
 import type { Database } from './database';
 import type { Input } from './http';
 import { isIntegerBetween, isOwnJsonPost, json, parseInput } from './http';

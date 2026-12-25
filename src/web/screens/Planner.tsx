@@ -2,16 +2,16 @@
 import { useEffect } from 'react';
 import type { ReactElement } from 'react';
 
-import { cx } from '../../styled-system/css';
-import { at, canAgree, ownSecret, SIGN, visible, which } from '../../engine';
-import type { MatchView, PlanNode, Reaction, Side } from '../../engine';
-import { BUYER, Clue, Kind, Light, Reply } from '../../engine/codes';
-import { useT } from '../../i18n';
-import type { Translate } from '../../i18n';
-import { app, currentChoice, openDialog, viewerOf } from '../game/app';
-import { chooseReply } from '../game/match';
-import { bestOf, growTree, isAnswer, openLevels } from '../game/plan';
-import type { Plan } from '../game/plan';
+import { cx } from '#css';
+import { at, canAgree, ownSecret, SIGN, visible, which } from '#engine';
+import type { MatchView, PlanNode, Reaction, Side } from '#engine';
+import { BUYER, Clue, Kind, Light, Reply } from '#engine/codes';
+import { useT } from '#i18n';
+import type { Translate } from '#i18n';
+import { app, currentChoice, openDialog, viewerOf } from '@/game/app';
+import { chooseReply } from '@/game/match';
+import { bestOf, growTree, isAnswer, openLevels } from '@/game/plan';
+import type { Plan } from '@/game/plan';
 import {
   currentPlan,
   planKey,
@@ -19,13 +19,13 @@ import {
   showBestLine,
   showTree,
   usePlannedCard as takePlannedCard,
-} from '../game/planning';
-import type { AppState, Draft } from '../game/types';
-import { Icon } from '../parts/Icon';
-import { LightRules } from '../parts/Lights';
-import { PricePicker, TermsPicker } from '../parts/OfferPickers';
-import { common, firstNames } from '../texts/common';
-import { cardLine, lastMessage } from '../texts/dialogue';
+} from '@/game/planning';
+import type { AppState, Draft } from '@/game/types';
+import { Icon } from '@/parts/Icon';
+import { LightRules } from '@/parts/Lights';
+import { PricePicker, TermsPicker } from '@/parts/OfferPickers';
+import { common, firstNames } from '@/texts/common';
+import { cardLine, lastMessage } from '@/texts/dialogue';
 import { optionName, PlanTree, sideAt } from './PlanTree';
 import { text, answerOdds, LIKELY_PRICE, CLOSE_ENOUGH, REPLIES } from './Planner.config';
 import * as styles from './Planner.styles';

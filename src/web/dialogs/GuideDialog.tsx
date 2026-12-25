@@ -2,14 +2,14 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 
-import { cx } from '../../styled-system/css';
-import { at } from '../../engine';
-import type { Side } from '../../engine';
-import { useT } from '../../i18n';
-import { closeDialog } from '../game/app';
-import { quickGame } from '../game/match';
-import { Icon } from '../parts/Icon';
-import { common } from '../texts/common';
+import { cx } from '#css';
+import { at } from '#engine';
+import type { Side } from '#engine';
+import { useT } from '#i18n';
+import { closeDialog } from '@/game/app';
+import { quickGame } from '@/game/match';
+import { Icon } from '@/parts/Icon';
+import { common } from '@/texts/common';
 import { Frame } from './Frame';
 import { FinishPage, GoalPage } from './guide/DealPages';
 import { PlanPage } from './guide/PlanPage';

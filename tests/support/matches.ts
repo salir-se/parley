@@ -1,6 +1,6 @@
-import { aiMove, moveDeal, rescueDeal } from '../../src/engine';
-import type { MatchState, Random } from '../../src/engine';
-import type { Input } from '../../src/server/http';
+import { aiMove, moveDeal, rescueDeal } from '#engine';
+import type { MatchState, Random } from '#engine';
+import type { Input } from '~/src/server/http';
 
 /** The luck card that saves the puzzle, when it comes with a careful reply. */
 export const RESCUE_CARD = 50;

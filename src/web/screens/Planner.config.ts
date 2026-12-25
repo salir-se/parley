@@ -1,9 +1,9 @@
-import type { Reaction } from '../../engine';
-import { d } from '../../i18n';
-import type { Translate } from '../../i18n';
-import type { Text } from '../../i18n';
-import { replyNames } from '../texts/common';
-import type { BySide } from '../texts/common';
+import type { Reaction } from '#engine';
+import { d } from '#i18n';
+import type { Translate } from '#i18n';
+import type { Text } from '#i18n';
+import { replyNames } from '@/texts/common';
+import type { BySide } from '@/texts/common';
 
 export const text = {
   heading: d({

@@ -1,4 +1,4 @@
-import { css, cva } from '../../styled-system/css';
+import { css, cva } from '#css';
 
 export const stage = css({ position: 'relative', minHeight: '100px' });
 export const lines = css({
@@ -37,6 +37,7 @@ export const card = cva({
       boxShadow: '0 0 0 2px {colors.accent}',
       background: 'surface.chosen',
     },
+    _max700: { fontSize: '0.85rem' },
   },
   variants: {
     isTall: {

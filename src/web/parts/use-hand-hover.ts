@@ -3,7 +3,7 @@
 // of drawing the hand again each time.
 import { useEffect } from 'react';
 
-import { clamp } from '../../engine';
+import { clamp } from '#engine';
 import { prefersStillness } from './motion';
 
 /** Below this width the hand is a row to swipe through. The fan's sizes match mandate.css. */

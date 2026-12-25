@@ -1,7 +1,7 @@
 // Every card has its own picture. AVIF is smaller, and browsers that can't choose get WebP.
-import { ACCEPT, at, LISTEN, WALK_AWAY, which } from '../../engine';
-import type { Side } from '../../engine';
-import { BUYER, FIRST_LUCK_CARD } from '../../engine/codes';
+import { ACCEPT, at, LISTEN, WALK_AWAY, which } from '#engine';
+import type { Side } from '#engine';
+import { BUYER, FIRST_LUCK_CARD } from '#engine/codes';
 
 const canChooseFormat =
   typeof CSS !== 'undefined' &&

@@ -1,7 +1,7 @@
 import type { MouseEvent, ReactElement } from 'react';
 
-import { SELLER } from '../../engine/codes';
-import { useT } from '../../i18n';
+import { SELLER } from '#engine/codes';
+import { useT } from '#i18n';
 import {
   currentChoice,
   isAtMenu,
@@ -10,13 +10,13 @@ import {
   mustReadStory,
   openDialog,
   viewerOf,
-} from '../game/app';
-import { goHome, openSetup } from '../game/match';
-import { openPlanner, showBoard } from '../game/planning';
-import type { AppState } from '../game/types';
-import { ALL_BOARDS } from '../game/watching';
-import { Icon, Trophy } from '../parts/Icon';
-import { common } from '../texts/common';
+} from '@/game/app';
+import { goHome, openSetup } from '@/game/match';
+import { openPlanner, showBoard } from '@/game/planning';
+import type { AppState } from '@/game/types';
+import { ALL_BOARDS } from '@/game/watching';
+import { Icon, Trophy } from '@/parts/Icon';
+import { common } from '@/texts/common';
 import { text } from './Header.config';
 
 /** The person at the screen is choosing a move, so the board and the planner are both open. */

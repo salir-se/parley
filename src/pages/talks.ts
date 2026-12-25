@@ -1,6 +1,6 @@
 // Every "what to say" page: the talks about the first situations, and the owner's scenarios.
-import { newScenarios } from '../engine/new-scenarios';
-import type { NewScenario } from '../engine/new-scenarios';
+import { newScenarios } from '#engine/new-scenarios';
+import type { NewScenario } from '#engine/new-scenarios';
 import { classicTalks } from './content';
 import type { Localized, Talk, TalkGroup } from './content';
 import { newTalks, toPage } from './new-talks';

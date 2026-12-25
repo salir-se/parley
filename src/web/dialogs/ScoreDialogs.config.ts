@@ -1,6 +1,6 @@
-import { d } from '../../i18n';
-import type { Text } from '../../i18n';
-import { common, modeNames } from '../texts/common';
+import { d } from '#i18n';
+import type { Text } from '#i18n';
+import { common, modeNames } from '@/texts/common';
 
 export const text = {
   yourBest: d({ en: 'Your best', sv: 'Ditt bästa', ru: 'Ваш рекорд' }),

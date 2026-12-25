@@ -1,7 +1,7 @@
-import type { Reaction } from '../../../engine';
-import { Reply } from '../../../engine/codes';
-import { d } from '../../../i18n';
-import type { Text } from '../../../i18n';
+import type { Reaction } from '#engine';
+import { Reply } from '#engine/codes';
+import { d } from '#i18n';
+import type { Text } from '#i18n';
 
 export const mayaAsks = d({
   en: 'Another shop wants $7 a shirt. Can you match that?',

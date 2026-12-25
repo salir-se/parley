@@ -1,8 +1,8 @@
 // These functions run inside the browser. Playwright sends each one there as text, so a function
 // can only use its own arguments and the global names of the page, never an import or a helper
 // from this file. Those that check something return a list of problems in words.
-import type * as Engine from '../../src/engine';
-import type { MatchState, MatchView, Move, Reaction } from '../../src/engine';
+import type * as Engine from '#engine';
+import type { MatchState, MatchView, Move, Reaction } from '#engine';
 import type { PageTools } from './page-tools';
 
 /** The rules, which page-tools.ts puts in every page. */
