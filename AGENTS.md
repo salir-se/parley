@@ -1,7 +1,7 @@
 # For coding agents
 
 - How the code is organised: [docs/Code.md](docs/Code.md). Use Bun for everything, and run `bun run verify` and `bun run test` after a change.
-- Statistics follow [docs/Analytics.md](docs/Analytics.md), also where PostHog's own guides say otherwise: no cookies, no identified players, nothing captured automatically.
+- Statistics follow [docs/Analytics.md](docs/Analytics.md), also where PostHog's own guides say otherwise: no cookies, no identified players, no screen recordings, and only the events in `events.yaml`.
 
 <!-- posthog:setup:start -->
 ## PostHog

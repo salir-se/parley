@@ -207,6 +207,7 @@ ${renderHead(language, page)}
 </header>
 <main>${body}</main>
 <footer>${MADE_BY[language]}</footer>
+<!--statistics-->
 </body>
 </html>`;
 }

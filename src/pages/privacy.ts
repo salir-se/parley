@@ -75,16 +75,16 @@ export const privacySections: readonly PrivacySection[] = [
     heading: ['What we count', 'Det här räknar vi', 'Что мы считаем'],
     text: [
       [
-        'We want to know which stories are fun and where people get stuck. So we count visits, the matches people start and how they end, and how often the planner and the help are opened. We also see the kind of device and browser, and which site you came from.',
-        'We can’t tell who you are. This uses no cookies and saves nothing in your browser. Your name, nickname, Parley ID, room codes and keys are never sent. If your browser asks sites not to track you, we don’t count you at all.',
+        'We want to know which stories are fun and where people get stuck. So we count which pages and parts of the game people open, which links they follow, how long they stay and how far down they read. In a match we count the turns and how it ends. We also see the kind of device and browser, and which site you came from.',
+        'We can’t tell who you are. This uses no cookies and saves nothing in your browser. We don’t record your screen or anything you type. Your name, nickname, Parley ID, room codes and keys are never sent. If your browser asks sites not to track you, we don’t count you at all.',
       ],
       [
-        'Vi vill veta vilka berättelser som är roliga och var folk kör fast. Därför räknar vi besök, matcher som startas och hur de slutar, och hur ofta planeraren och hjälpen öppnas. Vi ser också vilken typ av enhet och webbläsare du har, och vilken sida du kom från.',
-        'Vi kan inte se vem du är. Räkningen använder inga kakor och sparar ingenting i din webbläsare. Ditt namn, smeknamn, Parley-ID, rumskoder och nycklar skickas aldrig. Om din webbläsare ber webbplatser att inte spåra dig räknar vi dig inte alls.',
+        'Vi vill veta vilka berättelser som är roliga och var folk kör fast. Därför räknar vi vilka sidor och delar av spelet som öppnas, vilka länkar folk följer, hur länge de stannar och hur långt ner de läser. I en match räknar vi dragen och hur den slutar. Vi ser också vilken typ av enhet och webbläsare du har, och vilken sida du kom från.',
+        'Vi kan inte se vem du är. Räkningen använder inga kakor och sparar ingenting i din webbläsare. Vi spelar inte in din skärm eller det du skriver. Ditt namn, smeknamn, Parley-ID, rumskoder och nycklar skickas aldrig. Om din webbläsare ber webbplatser att inte spåra dig räknar vi dig inte alls.',
       ],
       [
-        'Мы хотим знать, какие истории нравятся и где люди застревают. Поэтому считаем посещения, начатые партии и то, чем они закончились, а ещё как часто открывают планировщик и справку. Также мы видим тип устройства и браузера и сайт, с которого вы пришли.',
-        'Кто вы, мы не видим. Для подсчёта не нужны cookie, и в вашем браузере ничего не сохраняется. Имя, ник, Parley ID, коды комнат и ключи никогда не отправляются. Если ваш браузер просит сайты не следить за вами, мы вас вообще не считаем.',
+        'Мы хотим знать, какие истории нравятся и где люди застревают. Поэтому считаем, какие страницы и разделы игры открывают, по каким ссылкам переходят, сколько времени проводят и докуда дочитывают. В партии считаем ходы и то, чем она закончилась. Также мы видим тип устройства и браузера и сайт, с которого вы пришли.',
+        'Кто вы, мы не видим. Для подсчёта не нужны cookie, и в вашем браузере ничего не сохраняется. Мы не записываем ни экран, ни то, что вы печатаете. Имя, ник, Parley ID, коды комнат и ключи никогда не отправляются. Если ваш браузер просит сайты не следить за вами, мы вас вообще не считаем.',
       ],
     ],
   },

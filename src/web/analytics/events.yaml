@@ -30,10 +30,25 @@ events:
       <<: *match
       turn: number
 
-  help_opened:
-    description: The player opened the guide, the planner's help or the list of all cards
+  turn_played:
+    description: A turn was played, by either side. The last one shows where people give up
     params:
-      topic: string
+      <<: *match
+      turn: number
+
+  screen_opened:
+    description: Another part of the game is on the screen, such as the board, the result or a dialog
+    params:
+      screen: string
+
+  link_clicked:
+    description: The visitor followed a link, on any page
+    params:
+      to: string
+
+  film_played:
+    description: The visitor started the film
+    params: {}
 
   score_shared:
     description: The player put a result on the leaderboard

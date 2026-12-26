@@ -6,7 +6,9 @@ Parley counts how the game is played with [PostHog](https://posthog.com), throug
 | --- | --- |
 | `events.yaml` | The list of events and what each one says |
 | `events.ts` | Their types, written by `bun run events`. Never edit it by hand |
-| `watch-game.ts` | Turns changes of the game into events |
+| `watch-game.ts` | Turns changes of the game into events: matches, turns and screens |
+| `watch-links.ts` | Counts followed links and film starts, on every page |
+| `start.ts`, `page.ts` | Start the counting in the game, and on the pages around it |
 | `analytics.ts` | `track()`, through Alyt. Keeps events until the service has loaded |
 | `provider.ts` | The only file that knows PostHog. Replace it to use another service |
 | `privacy.ts` | Who isn't counted, and what is removed from addresses |
@@ -14,9 +16,10 @@ Parley counts how the game is played with [PostHog](https://posthog.com), throug
 ## Rules
 
 - No cookies, browser storage or identified people. Never send a name, nickname, Parley ID, room code or key: the Parley ID opens a player's saved games.
-- Nothing is captured automatically. An event has to be in `events.yaml`. If it says something new about players, change `src/pages/privacy.ts` too.
+- No screen recordings, heatmaps or automatic capture of clicks: they could pick up nicknames and room codes.
+- PostHog adds one thing itself: how long a page was open and how far it was scrolled (`$pageleave`). Any other event has to be in `events.yaml`. If it says something new about players, change `src/pages/privacy.ts` too.
 - Players with "Do Not Track", Global Privacy Control or the box on the privacy page are not counted.
-- `analytics.js` is a file of its own that loads a few seconds after the game, so it never delays the start.
+- `analytics.js` is a file of its own that loads a few seconds after the game, so it never delays the start. Somebody who leaves the game sooner is not counted.
 
 ## Which project gets the events
 

@@ -4,7 +4,10 @@ export type AnalyticsEventName =
 	| "match_started"
 	| "match_finished"
 	| "planner_opened"
-	| "help_opened"
+	| "turn_played"
+	| "screen_opened"
+	| "link_clicked"
+	| "film_played"
 	| "score_shared";
 
 export interface AnalyticsEventMap {
@@ -14,8 +17,14 @@ export interface AnalyticsEventMap {
 	match_finished: { rounds: number; level: 'easy' | 'medium' | 'hard'; situation: string; story: number; side: 'seller' | 'buyer' | 'both'; mode: 'one_screen' | 'online' | 'computer' | 'watch_ai' | 'puzzle' | 'practice'; result: 'signed' | 'walked_away' | 'lost_trust' | 'too_risky' | 'out_of_time'; turns: number; points: number; used_planner: boolean };
 	/** The player opened What if? */
 	planner_opened: { rounds: number; level: 'easy' | 'medium' | 'hard'; situation: string; story: number; side: 'seller' | 'buyer' | 'both'; mode: 'one_screen' | 'online' | 'computer' | 'watch_ai' | 'puzzle' | 'practice'; turn: number };
-	/** The player opened the guide, the planner's help or the list of all cards */
-	help_opened: { topic: string };
+	/** A turn was played, by either side. The last one shows where people give up */
+	turn_played: { rounds: number; level: 'easy' | 'medium' | 'hard'; situation: string; story: number; side: 'seller' | 'buyer' | 'both'; mode: 'one_screen' | 'online' | 'computer' | 'watch_ai' | 'puzzle' | 'practice'; turn: number };
+	/** Another part of the game is on the screen, such as the board, the result or a dialog */
+	screen_opened: { screen: string };
+	/** The visitor followed a link, on any page */
+	link_clicked: { to: string };
+	/** The visitor started the film */
+	film_played: Record<string, never>;
 	/** The player put a result on the leaderboard */
 	score_shared: { with_replay: boolean };
 }

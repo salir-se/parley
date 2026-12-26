@@ -147,6 +147,7 @@ const POSTHOG = {
   host: process.env['VITE_POSTHOG_HOST'] ?? '',
 };
 const ANALYTICS_FILE = 'analytics.js';
+const PAGE_STATISTICS_FILE = 'page-statistics.js';
 
 /**
  * The statistics are a file of their own, because the game must not wait for them. Returns its
@@ -173,6 +174,25 @@ async function buildAnalytics(): Promise<string> {
   const script = await readOutput(outputs, '.js');
   writeSafely(path, script);
   return `/${ANALYTICS_FILE}?v=${hash(script)}`;
+}
+
+/** Counts visits to the pages around the game. Returns the tag that loads it, if there is one. */
+async function buildPageStatistics(analytics: string): Promise<string> {
+  const path = join(ASSETS, PAGE_STATISTICS_FILE);
+  if (!analytics) {
+    rmSync(path, { force: true });
+    return '';
+  }
+  const outputs = await bundle({
+    entrypoints: [join(WEB, 'analytics/page.ts')],
+    format: 'iife',
+    target: 'browser',
+    minify: true,
+    define: { 'import.meta.env.PARLEY_ANALYTICS': JSON.stringify(analytics) },
+  });
+  const script = await readOutput(outputs, '.js');
+  writeSafely(path, script);
+  return `<script src="/${PAGE_STATISTICS_FILE}?v=${hash(script)}" defer></script>`;
 }
 
 /** The whole game as one script, and the styles Panda found in it. */
@@ -330,7 +350,9 @@ const texts = readTexts(
   addVersions,
 );
 
-const game = await buildGame(await buildAnalytics());
+const analytics = await buildAnalytics();
+const pageStatistics = await buildPageStatistics(analytics);
+const game = await buildGame(analytics);
 texts.set('/app.js', { type: JAVASCRIPT, body: addVersions(game.script) });
 changeText(texts, '/panda.css', () => addVersions(game.styles));
 changeText(texts, '/index.html', (body) => body.replace('__BUILD_LABEL__', buildLabel()));
@@ -338,7 +360,7 @@ stampRelease(texts);
 
 const pageCss = readFileSync(join(ROOT, 'src/pages/page.css'), 'utf8');
 for (const [path, page] of renderPages((language) => inlineEverything(texts, language), pageCss)) {
-  const body = addVersions(page.body);
+  const body = addVersions(page.body.replace('<!--statistics-->', pageStatistics));
   texts.set(path, { ...page, body, tag: `W/"${hash(body)}"` });
 }
 

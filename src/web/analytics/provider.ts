@@ -5,12 +5,18 @@ import { posthog } from '@alyt/plugin-posthog';
 import type { CaptureResult, PostHog } from 'posthog-js';
 import client from 'posthog-js/dist/module.slim';
 
-import { cleanProperties } from './privacy';
+import { cleanProperties, mayCount } from './privacy';
 
 const withoutPrivateParts = (event: CaptureResult | null): CaptureResult | null =>
-  event && { ...event, properties: cleanProperties(event.properties) };
+  // Asked every time, so that the box on the privacy page works at once, in every tab.
+  event && mayCount({ storage: localStorage, navigator })
+    ? { ...event, properties: cleanProperties(event.properties) }
+    : null;
 
-/** Counts without cookies or browser storage, and never by itself: only what we ask it to. */
+/**
+ * Counts without cookies or browser storage, and only what we ask it to. The one thing it adds
+ * itself is how long a page was open and how far down somebody read.
+ */
 export function connect(): AnalyticsPlugin {
   const apiKey = import.meta.env.VITE_POSTHOG_PROJECT_TOKEN ?? '';
   const apiHost = import.meta.env.VITE_POSTHOG_HOST ?? '';
