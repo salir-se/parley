@@ -5,14 +5,13 @@ bun = true # Package tools such as Wrangler run on Bun too, so Node.js isn't nee
 [fmt]
 printWidth = 100
 singleQuote = true
-ignorePatterns = ["*.md", "*.yml", "*.yaml", "*.toml", "promo/", ".agents/", ".claude/workflows/", "src/styled-system/", "src/web/analytics/events.ts"]
+ignorePatterns = ["*.md", "*.yml", "*.yaml", "*.toml", ".agents/", ".claude/workflows/", "src/styled-system/", "src/web/analytics/events.ts"]
 
 [lint]
 typeAware = true
 ignorePatterns = [
   ".agents/", # The skills bring examples of their own.
   ".claude/workflows/", # Claude Code runs these with a top-level return.
-  "promo/",
   "src/styled-system/", # Panda writes this folder.
 ]
 

@@ -14,7 +14,7 @@ backward compatible.
 Setup follows the salir repo: mise pins the tools and loads sops-encrypted secrets with the age key in `.secrets/`.
 
 ```sh
-cp -a ~/github/salir/.secrets .secrets   # new machine only
+install -D -m 600 ~/github/salir/.secrets/mise-age.txt .secrets/mise-age.txt   # new machine only
 mise trust && mise install
 bun install
 mise run start    # http://localhost:3000

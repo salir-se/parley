@@ -60,7 +60,7 @@ const AREAS = [
   },
   {
     key: 'tooling',
-    prompt: 'You own src/pages/, scripts/, promo/film/ and infra/. Do not run deploy or tofu scripts, and do not change a video. Compare every generated page before and after.',
+    prompt: 'You own src/pages/, scripts/ and infra/. Do not run deploy or tofu scripts. Compare every generated page before and after.',
   },
   {
     key: 'screens',

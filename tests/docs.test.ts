@@ -14,7 +14,6 @@ const DOCS = [
   'docs/Code.md',
   'docs/Analytics.md',
   'docs/Dashboard.md',
-  'promo/README.md',
 ];
 
 /** The anchor GitHub gives a heading. */
