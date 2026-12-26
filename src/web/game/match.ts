@@ -1,7 +1,7 @@
 // Starting a match and playing it.
 import { ACCEPT, LISTEN, mission, moveDeal, practiceAt, rescueDeal, WALK_AWAY } from '#engine';
 import type { MatchState, Move, Reaction } from '#engine';
-import { Reply, SELLER } from '#engine/codes';
+import { SELLER } from '#engine/codes';
 import { disconnectAi } from './ai-session';
 import {
   app,
@@ -118,10 +118,6 @@ export function showHand(): void {
 export const chooseReply = (reply: Reaction): void => changeDraft({ reply });
 export const chooseStack = (stack: number): void => changeDraft({ stack, card: null });
 export const chooseCard = (card: number): void => changeDraft({ card });
-
-/** Every turn after the first answers the one before it. */
-export const owesReply = ({ game, draft }: AppState): boolean =>
-  game.s.log.length > 0 && draft.reply === Reply.none;
 
 export function playMove(move: Move): void {
   const { game, isRoomBusy, playback, isPaused } = app.get();

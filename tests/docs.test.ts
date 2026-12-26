@@ -12,6 +12,8 @@ const DOCS = [
   'docs/Self-hosting.md',
   'docs/Deploy.md',
   'docs/Code.md',
+  'docs/Analytics.md',
+  'docs/Dashboard.md',
   'promo/README.md',
 ];
 

@@ -2,6 +2,7 @@
 
 - How the code is organised: [docs/Code.md](docs/Code.md). Use Bun for everything, and run `bun run verify` and `bun run test` after a change.
 - Statistics follow [docs/Analytics.md](docs/Analytics.md), also where PostHog's own guides say otherwise: no cookies, no identified players, no screen recordings, and only the events in `events.yaml`.
+- The PostHog dashboard is code: change `infra/posthog/dashboard.yaml`, never the dashboard itself. See [docs/Dashboard.md](docs/Dashboard.md).
 
 <!-- posthog:setup:start -->
 ## PostHog

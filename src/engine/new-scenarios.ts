@@ -1,4 +1,4 @@
-// Fifty scenarios from the owner of the game, and where each one is used. See docs/New-scenarios.md.
+// Fifty scenarios from the owner of the game, and where each one is used.
 // Their texts are in src/pages/new-talks.ts.
 import { EASY, HARD, MEDIUM } from './codes';
 import {

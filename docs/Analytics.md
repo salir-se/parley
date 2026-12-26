@@ -13,6 +13,10 @@ Parley counts how the game is played with [PostHog](https://posthog.com), throug
 | `provider.ts` | The only file that knows PostHog. Replace it to use another service |
 | `privacy.ts` | Who isn't counted, and what is removed from addresses |
 
+## The dashboard
+
+[The dashboard](Dashboard.md) shows what we look at, and why. It is kept as code in `infra/posthog/dashboard.yaml`: `bun run dashboard apply` puts it in PostHog. If you rename an event or one of its facts, a test tells you which chart needs it.
+
 ## Rules
 
 - No cookies, browser storage or identified people. Never send a name, nickname, Parley ID, room code or key: the Parley ID opens a player's saved games.

@@ -1,0 +1,156 @@
+# The PostHog dashboard, as code. Change it here, never in PostHog:
+#   bun run dashboard         writes docs/Dashboard.md
+#   bun run dashboard check   shows where PostHog differs from this file
+#   bun run dashboard apply   makes PostHog the same as this file
+#
+# Every chart serves one goal and answers one question. If no answer would change what we do, leave it out.
+# place: [column, row, width, height] on a grid that is 12 columns wide.
+
+name: 'Parley: how people play'
+description: Who visits Parley, where they stop, and what they open. Visitors are counted per day, without cookies.
+days: 30
+
+purpose: >-
+  Parley should be easy to start, fun to finish, and teach people something they use in a real talk.
+  This dashboard shows where that goes wrong, so we know what to improve next.
+
+goals:
+  start:
+    title: Get visitors to play
+    why: Somebody who reads the start screen and leaves has learned nothing. This is the first place we lose people.
+  finish:
+    title: Keep players to the end
+    why: The result and the replay at the end are where a match turns into a lesson.
+  learn:
+    title: Teach something
+    why: Parley promises that planning ahead makes better deals. We want to see whether it does.
+  explore:
+    title: Show what else there is
+    why: The film, the what-to-say pages and the help only work if people find them.
+
+# Shared by the tables about matches: one row per visit and story, without matches where AI plays AI.
+matches: |-
+  WITH matches AS (
+    SELECT $session_id AS visit, properties.story AS story, any(properties.situation) AS situation, any(properties.level) AS level,
+      countIf(event = 'match_started') AS started, countIf(event = 'match_finished') AS finished,
+      max(if(event = 'turn_played', toFloat(properties.turn), 0)) AS last_turn
+    FROM events
+    WHERE event IN ('match_started', 'turn_played', 'match_finished') AND properties.mode != 'watch_ai' AND {filters}
+    GROUP BY visit, story HAVING started > 0
+  )
+
+charts:
+  - name: What visitors do each day
+    goal: start
+    question: Is Parley growing, and do more visitors mean more matches?
+    why: It comes first because it tells us whether something changed at all. The other charts tell us what.
+    act: If visitors go up but matches don't, look at the start screen. If everything drops on one day, check that the site and the counting still work.
+    place: [0, 0, 8, 5]
+    lines:
+      - { event: $pageview, label: Visitors, visitors: true }
+      - { event: match_started, label: Matches started }
+      - { event: match_finished, label: Matches finished }
+      - { event: film_played, label: Film starts }
+
+  - name: From visit to finished match
+    goal: start
+    question: At which step do we lose most people?
+    why: It shows the whole way through the game in four steps, so we fix the biggest loss first.
+    act: Work on the step with the biggest drop. The first is the start screen, the second is the story and the first turns, and the last is the length of a match.
+    note: All four steps have to happen on the same day.
+    place: [8, 0, 4, 5]
+    funnel:
+      - { event: $pageview, label: Opens the game, where: { page_title: game } }
+      - { event: match_started, label: Starts a match }
+      - { event: turn_played, label: Plays 3 turns, at_least: { turn: 3 } }
+      - { event: match_finished, label: Finishes }
+
+  - name: Stories people give up on
+    goal: finish
+    question: Which stories are too hard, too long or unclear?
+    why: There are many stories, and nobody can test them all by hand every week. This one points to the few that need work.
+    act: Play the story at the top of the list yourself. Then make its texts clearer or its level easier.
+    note: A match that is finished on a later visit counts as given up. Wait for about 20 matches of a story before changing it.
+    place: [0, 5, 7, 6]
+    table: |-
+      {matches}
+      SELECT toInt(toFloat(story)) AS story, any(situation) AS situation, any(level) AS level, sum(started) AS started, sum(finished) AS finished,
+        greatest(0, started - finished) AS given_up, round(100 * given_up / started) AS percent_given_up
+      FROM matches GROUP BY story ORDER BY given_up DESC, started DESC LIMIT 100
+
+  - name: The turn where people stop
+    goal: finish
+    question: Do people leave because they don't understand the game, or because it takes too long?
+    why: Leaving on turn 1 and leaving on turn 8 need opposite repairs, and the list of stories can't tell them apart.
+    act: If many stop on turns 0 to 2, improve the first explanation. If many stop late, make matches shorter or livelier.
+    note: 0 means nobody played a card. Matches from before 26 December 2026 always show 0, because turns weren't counted yet.
+    place: [7, 5, 5, 6]
+    table: |-
+      {matches}
+      SELECT toInt(last_turn) AS last_turn, count() AS matches FROM matches WHERE finished = 0 GROUP BY last_turn ORDER BY last_turn LIMIT 100
+
+  - name: Does What if? help?
+    goal: learn
+    question: Do players who plan ahead close more deals?
+    why: Planning your moves is the main thing Parley teaches. This is the closest we get to seeing that it works.
+    act: If planners don't do better, What if? is hard to use or gives poor advice. If hardly anybody uses it, make it easier to find.
+    note: A difference can also mean that keener players use it, so it is a hint and not a proof.
+    place: [0, 11, 7, 4]
+    table: |-
+      SELECT if(toString(properties.used_planner) = 'true', 'Used What if?', 'Did not use it') AS players, count() AS matches,
+        round(100 * countIf(properties.result = 'signed') / count()) AS percent_signed, round(avg(toFloat(properties.points))) AS average_points
+      FROM events WHERE event = 'match_finished' AND properties.mode != 'watch_ai' AND {filters} GROUP BY players ORDER BY players DESC LIMIT 10
+
+  - name: How matches end
+    goal: learn
+    question: Is the game fair, and which mistake do players make most?
+    why: A game that is always won or always lost teaches nothing. The kind of loss shows what players still find difficult.
+    act: If nearly all matches end in one way, change the difficulty. If one kind of loss leads, explain that rule better.
+    note: Matches where AI plays AI are included here.
+    place: [7, 11, 5, 4]
+    pie: { event: match_finished, by: result }
+
+  - name: Time and reading depth per page
+    goal: explore
+    question: Do people read our pages, or leave at once?
+    why: A visit alone says nothing about whether the page helped. Time and scrolling do.
+    act: If a page has many visits but little reading, rewrite its first lines. If it is read to the end, link to it from more places.
+    note: These are the numbers of the middle visitor. Half stay longer, half shorter.
+    place: [0, 15, 7, 6]
+    table: |-
+      SELECT properties.$prev_pageview_pathname AS page, count() AS visits, round(median(toFloat(properties.$prev_pageview_duration))) AS seconds,
+        round(100 * median(toFloat(properties.$prev_pageview_max_content_percentage))) AS percent_seen
+      FROM events WHERE event = '$pageleave' AND {filters} GROUP BY page ORDER BY visits DESC LIMIT 100
+
+  - name: Most visited pages
+    goal: explore
+    question: Which sales situations do people look for?
+    why: It shows what people need help with, in their own choice of page.
+    act: Write more stories and pages about the subjects at the top.
+    place: [7, 15, 5, 6]
+    bars: { event: $pageview, by: page_title, limit: 20 }
+
+  - name: Parts of the game people open
+    goal: explore
+    question: Which screens and dialogs are used, and which are never found?
+    why: Every part costs work to keep in three languages. Parts nobody opens are hidden too well or not needed.
+    act: Make a useful part easier to find, or remove it. If help is opened very often, the game itself isn't clear enough.
+    place: [0, 21, 4, 6]
+    bars: { event: screen_opened, by: screen, limit: 25 }
+
+  - name: Links people follow
+    goal: explore
+    question: Do our pages lead people into the game, and do they visit Salir?
+    why: The pages around the game exist to bring people to it. The links to Salir, GitHub and the fika button show interest in us.
+    act: If a link is rarely followed, change its words or its place.
+    place: [4, 21, 4, 6]
+    bars: { event: link_clicked, by: to, limit: 20 }
+
+  - name: Where visitors come from
+    goal: start
+    question: Which sites and searches bring visitors?
+    why: It shows where sharing Parley pays off.
+    act: Share more in the places that work, and stop spending time on the others.
+    note: “$direct” means the address was typed, or the app that opened it didn't say where it came from.
+    place: [8, 21, 4, 6]
+    bars: { event: $pageview, by: $referring_domain, limit: 15, visitors: true }

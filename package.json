@@ -2,6 +2,7 @@
   "type": "module",
   "scripts": {
     "events": "bun scripts/events.ts",
+    "dashboard": "bun scripts/dashboard.ts",
     "prepare": "panda codegen",
     "dev": "bun scripts/dev.ts",
     "test": "bun scripts/build.ts && bun test --parallel=4 --timeout=120000 ./tests/",
