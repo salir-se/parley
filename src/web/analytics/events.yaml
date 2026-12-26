@@ -47,8 +47,9 @@ events:
       to: string
 
   film_played:
-    description: The visitor started the film
-    params: {}
+    description: The visitor started a film. The film is its key in src/pages/films.ts
+    params:
+      film: string
 
   score_shared:
     description: The player put a result on the leaderboard

@@ -10,7 +10,7 @@ export function destinationOf({ origin, host, pathname, protocol }: URL): string
 }
 
 export function watchLinks(): void {
-  // On the way down, because the film's cover is gone once its own listener has run.
+  // On the way down, because a film's cover is gone once its own listener has run.
   document.addEventListener(
     'click',
     ({ target }) => {
@@ -18,8 +18,9 @@ export function watchLinks(): void {
       if (!link) {
         return;
       }
-      if (link.id === 'film') {
-        track('film_played', {});
+      const { film } = link.dataset;
+      if (film !== undefined) {
+        track('film_played', { film });
       } else {
         track('link_clicked', { to: destinationOf(new URL(link.href)) });
       }

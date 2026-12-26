@@ -79,7 +79,7 @@ Then open <http://localhost:3000>. To stop it and keep your games, run the same 
 
 Want more?
 
-- **Watch the film:** [The Question I Never Asked](https://parley.salir.one/en/film), three minutes about a lost deal.
+- **Watch our films:** [The Question I Never Asked](https://parley.salir.one/en/film), three minutes about a lost deal, and three short ones.
 - **Play a friend:** choose **More ways to play**, start an online duel and send the link.
 - **Practise one situation:** pick one of the [64 tricky sales talks](https://parley.salir.one/en/learn), read the short answer, then play it.
 

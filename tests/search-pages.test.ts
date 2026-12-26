@@ -6,7 +6,7 @@ import { describe, test } from 'bun:test';
 
 import { stories } from '#engine';
 import { LANGUAGES, pageText, quickQuestions } from '~/src/pages/content';
-import { filmLines, YOUTUBE_ID } from '~/src/pages/film';
+import { films } from '~/src/pages/films';
 import { talks } from '~/src/pages/talks';
 import type { Language } from '~/src/pages/content';
 import { r, setLanguage } from '#i18n';
@@ -103,21 +103,37 @@ describe.each(pages)('$address', ({ address, status, html }) => {
   });
 });
 
-describe('the film page', () => {
-  test('asks nothing of YouTube before someone presses play', async () => {
+describe('the films', () => {
+  test('ask nothing of YouTube before someone presses play', async () => {
     for (const code of LANGUAGES) {
       const html = await read(`/${code}/film`);
       assert.doesNotMatch(html, /<iframe|(?:src|srcset)="https?:/);
-      assert.ok(html.includes(`/embed/${YOUTUBE_ID}?`));
-      assert.ok(html.includes(`"@type":"VideoObject"`));
+      for (const { key, youtubeId } of films) {
+        assert.ok(html.includes(`/embed/${youtubeId}?`), key);
+        assert.ok(html.includes(`id="${key}"`), key);
+      }
+      assert.equal(html.match(/"@type":"VideoObject"/g)?.length, films.length);
     }
   });
 
-  test('has a film, and lines that follow each other', () => {
-    assert.match(YOUTUBE_ID, /^[\w-]{11}$/);
-    filmLines.forEach(({ from, to }, index) => {
-      assert.ok(from < to && from >= (filmLines[index - 1]?.to ?? 0), String(from));
-    });
+  test.each([...films])(
+    '$key has a cover, a YouTube address and lines that follow each other',
+    (film) => {
+      assert.match(film.youtubeId, /^[\w-]{11}$/);
+      assert.ok(existsSync(join(ASSETS, `film-${film.key}.webp`)));
+      film.lines.forEach(({ from, to }, index) => {
+        assert.ok(from < to && from >= (film.lines[index - 1]?.to ?? 0), String(from));
+      });
+      assert.ok((film.lines.at(-1)?.to ?? 0) <= film.seconds);
+    },
+  );
+
+  test('are shown on the talks they are about', async () => {
+    for (const { talks: slugs, youtubeId } of films) {
+      for (const slug of slugs) {
+        assert.ok((await read('/en/learn/' + slug)).includes(`/embed/${youtubeId}?`), slug);
+      }
+    }
   });
 });
 

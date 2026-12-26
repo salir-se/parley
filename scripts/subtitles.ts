@@ -1,12 +1,12 @@
-// Writes the film's Swedish and Russian subtitles, ready to add on YouTube.
+// Writes the films' Swedish and Russian subtitles, ready to add on YouTube.
 //   bun scripts/subtitles.ts <folder>
-// English needs none: its words are part of the picture.
+// English needs none: their words are part of the picture.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { LANGUAGES } from '~/src/pages/content';
 import type { Language } from '~/src/pages/content';
-import { filmLines } from '~/src/pages/film';
+import { films } from '~/src/pages/films';
 
 const TRANSLATIONS: readonly Language[] = [1, 2];
 
@@ -25,12 +25,14 @@ if (folder === undefined) {
   throw new Error('Usage: bun scripts/subtitles.ts <folder>');
 }
 mkdirSync(folder, { recursive: true });
-for (const language of TRANSLATIONS) {
-  const cues = filmLines.map(
-    ({ from, to, text }, index) =>
-      `${index + 1}\n${timestamp(from)} --> ${timestamp(to)}\n${text[language]}\n`,
-  );
-  const path = join(folder, `film.${LANGUAGES[language]}.srt`);
-  writeFileSync(path, cues.join('\n'));
-  console.log(path);
+for (const { key, lines } of films) {
+  for (const language of TRANSLATIONS) {
+    const cues = lines.map(
+      ({ from, to, text }, index) =>
+        `${index + 1}\n${timestamp(from)} --> ${timestamp(to)}\n${text[language]}\n`,
+    );
+    const path = join(folder, `${key}.${LANGUAGES[language]}.srt`);
+    writeFileSync(path, cues.join('\n'));
+    console.log(path);
+  }
 }

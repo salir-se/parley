@@ -2,7 +2,8 @@
 import { NO_STATISTICS } from '@/analytics/privacy';
 import { LANGUAGES, pageText, quickQuestions } from './content';
 import type { Language, Talk, TalkGroup } from './content';
-import { FILM_DATE, FILM_LENGTH, filmLines, filmText, YOUTUBE_ID } from './film';
+import { films, filmTexts } from './films';
+import type { Film } from './films';
 import { LANGUAGE_IDS, ORIGIN, renderHead, shareImage } from './head';
 import type { PageInfo, PathIn } from './head';
 import { escapeHtml, summarize } from './html';
@@ -73,8 +74,17 @@ function talkList(language: Language, group: TalkGroup, except?: Talk): string {
     );
   return items.length > 0 ? `<ul class="talks">${items.join('')}</ul>` : '';
 }
-const filmLink = (language: Language): string =>
-  `<p><a href="${filmPath(language)}">▶ ${escapeHtml(filmText.link[language])}</a></p>`;
+/** 98 seconds is 1:38. */
+const lengthOf = ({ seconds }: Film): string =>
+  `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+
+function filmLinks(language: Language): string {
+  const items = films.map(
+    (film) =>
+      `<li><a href="${filmPath(language)}#${film.key}">▶ ${escapeHtml(film.title[language])} (${lengthOf(film)})</a></li>`,
+  );
+  return `<h2>${escapeHtml(filmTexts.all[language])}</h2><ul class="talks">${items.join('')}</ul>`;
+}
 const allTalksLink = (language: Language): string =>
   `<p><a href="${learnPath(language)}">${pageText.all[language]}</a></p>`;
 
@@ -92,7 +102,7 @@ function renderAbout(language: Language): string {
   return `<section id="about" class="wrap about" lang="${LANGUAGES[language]}">
 <h2>${escapeHtml(pageText.about[language])}</h2>
 <p>${escapeHtml(pageText.aboutText[language])}</p>
-${filmLink(language)}
+${filmLinks(language)}
 <h2>${escapeHtml(pageText.learnTitle[language])}</h2>
 <p>${escapeHtml(pageText.learnIntro[language])}</p>
 ${talkList(language, 'classic')}
@@ -255,7 +265,7 @@ function renderTalkIndex(language: Language, css: string): string {
     language,
     css,
     page,
-    `<h1>${escapeHtml(title)}</h1><p class="answer">${escapeHtml(intro)}</p>${filmLink(language)}${groups.join('\n')}`,
+    `<h1>${escapeHtml(title)}</h1><p class="answer">${escapeHtml(intro)}</p>${filmLinks(language)}${groups.join('\n')}`,
   );
 }
 
@@ -294,6 +304,18 @@ function practiceButton({ kind, story }: Talk, language: Language): string {
     : `<a class="play big" href="${homePath(language)}#${target}" rel="nofollow">${pageText.practise[language]}</a>`;
 }
 
+/** The film about this talk, if we have one. */
+function talkFilm({ slug }: Talk, language: Language): string {
+  const film = films.find(({ talks: slugs }) => slugs.includes(slug));
+  return film
+    ? `<h2>${escapeHtml(filmTexts.watch[language])}</h2>
+<p>${escapeHtml(film.description[language])}</p>
+${filmCover(film, language)}
+<p class="small">${escapeHtml(filmTexts.note[language])}</p>
+${FILM_SCRIPT}`
+    : '';
+}
+
 function renderTalk(talk: Talk, language: Language, css: string): string {
   const question = talk.question[language];
   const answer = talk.answer[language];
@@ -328,6 +350,7 @@ ${lines.join('\n')}
 <h2>${pageText.why[language]}</h2>
 <p>${escapeHtml(talk.why[language])}</p>
 ${practiceButton(talk, language)}
+${talkFilm(talk, language)}
 </article>
 <h2>${pageText.more[language]}</h2>
 ${talkList(language, talk.group, talk)}
@@ -336,13 +359,12 @@ ${allTalksLink(language)}`,
 }
 
 /**
- * Puts YouTube's player in place of the cover. Until then nothing is asked of YouTube, and without
+ * Puts YouTube's player in place of a cover. Until then nothing is asked of YouTube, and without
  * scripts the cover is a link to the film. YouTube refuses to play for a page that hides its
  * address, which the rest of this site does, so the player gets a rule of its own.
  */
 const FILM_SCRIPT = `<script>
-{
-  const cover = document.querySelector('#film');
+for (const cover of document.querySelectorAll('.film')) {
   cover.addEventListener('click', (event) => {
     if (event.ctrlKey || event.metaKey || event.shiftKey) {
       return;
@@ -361,29 +383,47 @@ const FILM_SCRIPT = `<script>
 }
 </script>`;
 
+/** A picture to press. Pictures further down wait until they are nearly on the screen. */
+function filmCover(film: Film, language: Language, isFirst = false): string {
+  const title = escapeHtml(film.title[language]);
+  // English words are part of the picture. The other languages turn their subtitles on.
+  const code = LANGUAGES[language];
+  const subtitles = code === 'en' ? '' : `&amp;cc_load_policy=1&amp;cc_lang_pref=${code}`;
+  const player = `https://www.youtube-nocookie.com/embed/${film.youtubeId}?autoplay=1&amp;rel=0&amp;hl=${code}${subtitles}`;
+  const cover = '/film-' + film.key;
+
+  return `<a class="film" data-film="${film.key}" href="https://www.youtube.com/watch?v=${film.youtubeId}" rel="noopener" data-title="${title}" data-player="${player}">
+<picture>
+<source srcset="${cover}.avif" type="image/avif">
+<img src="${cover}.webp" width="1280" height="720"${isFirst ? '' : ' loading="lazy"'} alt="${escapeHtml(film.coverAlt[language])}">
+</picture>
+<span class="watch">▶ ${escapeHtml(filmTexts.watch[language])} (${lengthOf(film)})</span>
+</a>`;
+}
+
 function filmData(language: Language): object[] {
-  const title = filmText.title[language];
-  const video = {
+  const videos = films.map((film) => ({
     '@type': 'VideoObject',
-    name: title,
-    description: filmText.description[language],
-    thumbnailUrl: ORIGIN + '/film-share.jpg',
-    uploadDate: FILM_DATE,
-    duration: FILM_LENGTH,
-    embedUrl: `https://www.youtube-nocookie.com/embed/${YOUTUBE_ID}`,
+    name: film.title[language],
+    description: film.description[language],
+    thumbnailUrl: `${ORIGIN}/film-${film.key}.webp`,
+    uploadDate: film.date,
+    duration: `PT${Math.floor(film.seconds / 60)}M${film.seconds % 60}S`,
+    embedUrl: `https://www.youtube-nocookie.com/embed/${film.youtubeId}`,
     inLanguage: 'en',
     isFamilyFriendly: true,
     publisher: publisherLink,
-  };
-  return [PUBLISHER, breadcrumbs(language, [[title, filmPath(language)]]), video];
+  }));
+  const trail = breadcrumbs(language, [[filmTexts.all[language], filmPath(language)]]);
+  return [PUBLISHER, trail, ...videos];
 }
 
-/** The film's words, for people who would rather read or don't speak English. */
-function renderStory(language: Language): string {
+/** A film's words, for people who would rather read or don't speak English. */
+function renderWords({ lines }: Film, language: Language): string {
   let html = '';
-  for (const { text, isMaya = false, startsParagraph = false } of filmLines) {
+  for (const { text, isQuote = false, startsParagraph = false } of lines) {
     const line = escapeHtml(text[language]);
-    if (isMaya) {
+    if (isQuote) {
       html += `</p><blockquote>${line}</blockquote><p>`;
     } else {
       html += (startsParagraph ? '</p><p>' : ' ') + line;
@@ -392,38 +432,40 @@ function renderStory(language: Language): string {
   return `<p>${html}</p>`.replaceAll(/<p>\s*<\/p>/g, '');
 }
 
-function renderFilm(language: Language, css: string): string {
-  const title = filmText.title[language];
+const renderShortFilm = (film: Film, language: Language): string =>
+  `<section id="${film.key}">
+<h3>${escapeHtml(film.title[language])}</h3>
+<p>${escapeHtml(film.description[language])}</p>
+${filmCover(film, language)}
+<details><summary>${escapeHtml(filmTexts.words[language])}</summary>
+${renderWords(film, language)}
+</details>
+</section>`;
+
+function renderFilms(language: Language, css: string): string {
+  const [first, ...shorts] = films;
+  const title = first.title[language];
   const page: PageInfo = {
     title: title + ' · Parley',
-    description: filmText.description[language],
+    description: first.description[language],
     path: filmPath,
-    image: { url: ORIGIN + '/film-share.jpg', alt: filmText.coverAlt[language] },
+    image: { url: ORIGIN + '/film-share.jpg', alt: first.coverAlt[language] },
     data: filmData(language),
   };
-  // English words are part of the picture. The other languages turn their subtitles on.
-  const code = LANGUAGES[language];
-  const subtitles = code === 'en' ? '' : `&amp;cc_load_policy=1&amp;cc_lang_pref=${code}`;
-  const player = `https://www.youtube-nocookie.com/embed/${YOUTUBE_ID}?autoplay=1&amp;rel=0&amp;hl=${code}${subtitles}`;
 
   return renderShell(
     language,
     css,
     page,
-    `<h1>${escapeHtml(title)}</h1>
-<p class="answer">${escapeHtml(filmText.description[language])}</p>
-<a class="film" id="film" href="https://www.youtube.com/watch?v=${YOUTUBE_ID}" rel="noopener" data-title="${escapeHtml(title)}" data-player="${player}">
-<picture>
-<source srcset="/film-cover.avif" type="image/avif">
-<img src="/film-cover.webp" width="1280" height="720" alt="${escapeHtml(filmText.coverAlt[language])}">
-</picture>
-<span class="watch">▶ ${escapeHtml(filmText.watch[language])}</span>
-</a>
-<p class="small">${escapeHtml(filmText.note[language])}</p>
-<a class="play big" href="${homePath(language)}">${escapeHtml(filmText.play[language])}</a>
-<h2>${escapeHtml(filmText.story[language])}</h2>
-<p class="small">${escapeHtml(filmText.madeUp[language])}</p>
-${renderStory(language)}
+    `<h1 id="${first.key}">${escapeHtml(title)}</h1>
+<p class="answer">${escapeHtml(first.description[language])}</p>
+${filmCover(first, language, true)}
+<p class="small">${escapeHtml(filmTexts.note[language])} ${escapeHtml(filmTexts.madeUp[language])}</p>
+<a class="play big" href="${homePath(language)}">${escapeHtml(filmTexts.play[language])}</a>
+<h2>${escapeHtml(filmTexts.shorts[language])}</h2>
+${shorts.map((film) => renderShortFilm(film, language)).join('\n')}
+<h2>${escapeHtml(filmTexts.story[language])}: ${escapeHtml(title)}</h2>
+${renderWords(first, language)}
 ${allTalksLink(language)}
 ${FILM_SCRIPT}`,
   );
@@ -535,6 +577,13 @@ function renderLlmsText(): string {
     ({ question, answer }) => `- ${question[ENGLISH]} ${answer[ENGLISH]}`,
   );
 
+  const filmList = films
+    .map(
+      ({ key, title, description }) =>
+        `- [Film: ${title[ENGLISH]}](${ORIGIN}${filmPath(ENGLISH)}#${key}): ${description[ENGLISH]}`,
+    )
+    .join('\n');
+
   return `# Parley
 
 > ${pageText.aboutText[ENGLISH]}
@@ -544,7 +593,7 @@ Available in English, Swedish and Russian. Swap /en for /sv or /ru in any addres
 ## Play
 
 - [Play Parley](${ORIGIN}${homePath(ENGLISH)}): ${pageText.description[ENGLISH]}
-- [${filmText.title[ENGLISH]}](${ORIGIN}${filmPath(ENGLISH)}): ${filmText.description[ENGLISH]}
+${filmList}
 
 ## ${pageText.learnTitle[ENGLISH]}
 
@@ -572,7 +621,7 @@ export function renderPages(
   for (const language of LANGUAGE_IDS) {
     addHtml(homePath(language), renderHome(templateFor(LANGUAGES[language]), language));
     addHtml(learnPath(language), renderTalkIndex(language, css));
-    addHtml(filmPath(language), renderFilm(language, css));
+    addHtml(filmPath(language), renderFilms(language, css));
     addHtml(privacyPath(language), renderPrivacy(language, css));
     for (const talk of talks) {
       addHtml(talkPath(talk)(language), renderTalk(talk, language, css));

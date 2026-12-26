@@ -23,8 +23,8 @@ export interface AnalyticsEventMap {
 	screen_opened: { screen: string };
 	/** The visitor followed a link, on any page */
 	link_clicked: { to: string };
-	/** The visitor started the film */
-	film_played: Record<string, never>;
+	/** The visitor started a film. The film is its key in src/pages/films.ts */
+	film_played: { film: string };
 	/** The player put a result on the leaderboard */
 	score_shared: { with_replay: boolean };
 }
