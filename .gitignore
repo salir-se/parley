@@ -19,3 +19,6 @@ data/
 
 # Large files on their way in, such as films
 .inbox/
+
+# Films made by films/build.sh
+films/out/

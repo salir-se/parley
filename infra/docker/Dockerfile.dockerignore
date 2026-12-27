@@ -2,6 +2,7 @@
 .env*
 data
 dist
+films
 *.zip
 *.sqlite*
 node_modules

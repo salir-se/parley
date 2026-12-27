@@ -1,0 +1,116 @@
+<meta charset=utf-8><style>@font-face{font-family:B;src:url(Fraunces_400Regular.woff)}@font-face{font-family:D;src:url(DMSans_700Bold.woff)}@font-face{font-family:F;src:url(Fraunces_700Bold.woff)}</style>
+<canvas width=1920 height=1080></canvas>
+<script>
+const cv=document.querySelector('canvas'),d=cv.getContext('2d',{alpha:false}),I={},W=1920,H=1080,gold='#ffd184',ink='#081b21',paper='#fff1d2'
+let captions
+const names=['art.png','art2.png','wide.png','logo.png','main.png','atlas.webp','buyer.webp','low.jpg','best.jpg','what.jpg','selected.jpg','hand.jpg',...['0-0','0-4','1-2','1-5','1-6','2-1','2-9','3-8','4-4','4-0','4-2','1-4','0-8','0-3','1-3','1-0','3-6','2-2','1-7'].map(n=>'card-s'+n+'.avif')]
+async function init(){
+await Promise.all(['B','D','F'].map(f=>document.fonts.load('50px '+f)))
+await Promise.all(names.map(async n=>{let i=I[n]=new Image();i.src=n;await i.decode()}))
+captions=[]}
+const sat=x=>Math.max(0,Math.min(1,x)),sm=x=>sat(x)**2*(3-2*sat(x)),out=x=>1-(1-sat(x))**3
+function box(x,y,w,h,r,c,l=0){d.beginPath();d.roundRect(x,y,w,h,r);if(l){d.strokeStyle=c;d.lineWidth=l;d.stroke()}else{d.fillStyle=c;d.fill()}}
+function text(s,x,y,n,col=paper,font='B',max=1700,a='center'){
+d.fillStyle=col;d.textAlign=a;d.textBaseline='middle'
+do{d.font=n--+'px '+font}while(d.measureText(s).width>max)
+d.fillText(s,x,y)}
+function small(s,x,y,align='left'){d.letterSpacing='4px';text(s.toUpperCase(),x,y,29,gold,'D',1100,align);d.letterSpacing='0px'}
+function dim(k){box(0,0,W,H,0,'rgba(4,17,21,'+sat(k)+')')}
+function base(){let g=d.createRadialGradient(1060,400,0,990,500,1300);g.addColorStop(0,'#1c4749');g.addColorStop(1,'#05161c');box(0,0,W,H,0,g)}
+function fade(x,w,alpha=1){let g=d.createLinearGradient(x,0,x+w,0);g.addColorStop(0,'rgba(4,19,24,'+alpha+')');g.addColorStop(.52,'rgba(4,19,24,'+alpha*.83+')');g.addColorStop(1,'rgba(4,19,24,0)');box(0,0,W,H,0,g)}
+function cover(a,x,y,w,h,z=1,px=.5,py=.5){
+let i,sx,sy,sw,sh
+if(typeof a=='number'){i=I[a<4?'art.png':'art2.png'];sx=(a%2)*768+8;sy=(Math.floor(a/2)%2)*512+8;sw=752;sh=496}
+else{i=I[a];sx=sy=1;sw=i.width-2;sh=i.height-2}
+let m=Math.max(w/sw,h/sh)*z;d.drawImage(i,sx+(sw-w/m)*px,sy+(sh-h/m)*py,w/m,h/m,x,y,w,h)}
+function art(a,z=1,px=.5,py=.35){cover(a,0,0,W,H,z,px,py)}
+function emblem(x,y,k=1){
+d.save();d.translate(x,y);d.scale(k,k);d.globalCompositeOperation='lighten';d.drawImage(I['wide.png'],65,36,400,110,0,0,400,110);d.restore()}
+function left(label,title,sub='',size=112){small(label,139,307);box(140,365,110,3,1,gold);title.split('|').forEach((v,j)=>text(v,134,479+j*124,size,paper,'B',850,'left'));if(sub)text(sub,140,738,44,gold,'D',800,'left')}
+function print(a,x,y,w,h,z=1,px=.5,py=.4){
+d.save();box(x-9,y-9,w+18,h+18,24,'#ae854a',3);box(x,y,w,h,17,ink);d.clip();cover(a,x,y,w,h,z,px,py);d.restore()}
+function card(i,x,y,sz,rot,glow=false){
+let [a,b,id]=[['Discount','Price','0-4'],['Show value','Benefit','1-2'],['End the trial','Limit','4-4'],['Ask a question','Ask','0-0'],['More time','Extend','1-3'],['Push harder','Push','2-9'],['Set a date','Sign','4-4']][i]
+d.save();d.translate(x,y);d.rotate(rot);d.scale(sz,sz);d.shadowColor=glow?'#ffcd7699':'#02080bcc';d.shadowBlur=glow?45:24;d.shadowOffsetY=14
+box(-178,-256,356,512,24,'#ba9354');d.shadowBlur=d.shadowOffsetY=0;box(-173,-251,346,502,21,'#2b3630');box(-168,-246,336,492,18,'#fcf0d0')
+d.save();box(-162,-240,324,465,14,ink);d.clip();cover('card-s'+id+'.avif',-162,-240,324,263);d.restore()
+box(-162,23,324,209,0,'#fcf0d0');box(-76,-1,152,45,11,['#7f416f','#3456a3','#ac5e2e','#116564'][i%4]||ink);text(b.toUpperCase(),0,21,21,'#fff','D')
+text(a,0,105,38,ink,'F',300);box(-95,164,190,2,1,'#b19156');text('✦',0,200,30,'#ae7c3e');d.restore()}
+function hand(t,focus=-1){base();small('Negotiation strategies',960,133,'center')
+for(let i=0;i<4;i++){let p=out((t-63.28-i*.14)/.7),v=(i-1.5)
+d.save();d.globalAlpha=p*(focus>=0&&focus!=i?.55:1);card(i,960+v*416*p,530+33*Math.abs(v)-95*(i==focus)+450*(1-p),1.05+(i==focus?.13:0),v*.081*p,i==focus);d.restore()}}
+function path(n,x,y,w,h,sy){d.save();box(x-9,y-9,w+18,h+18,33,'#c69860',2);box(x,y,w,h,26,ink);d.clip();d.drawImage(I[n+'.jpg'],0,sy,1075,h*1075/w,x,y,w,h);d.restore()}
+function star(x,y,r){d.fillStyle=gold;d.beginPath();d.moveTo(x,y-r);for(let i=0;i<4;i++){let a=(i-1)*Math.PI/2,b=a+Math.PI/2;d.quadraticCurveTo(x,y,x+Math.cos(b)*r,y+Math.sin(b)*r)}d.fill()}
+function link(t){for(let j=0;j<17;j++){let v=Math.sin(j*.79+t*3)**2;box(792+j*21,489-v*55,7,22+v*110,4,gold)}}
+function two(t){base();print(3,105,126,595,710,1.05,.48,.42);print(1,1220,126,595,710,1.01,.54,.5);link(t);small('Friday',960,321,'center');text('✦',960,686,50,gold)}
+let V,T,deal,lift;
+async function setup(k){V=k;T=await(await fetch(k+'.json')).json();return T}
+function centered(s,y,size=98,color=paper){text(s,960,y,size,color,'B',1650)}
+function tag(s){small(s,960,127,'center')}
+function quote(a,b,c='Maya'){print(a,1030,129,750,707,1,.53,.27);small(c,125,287);b.split('|').forEach((r,j)=>text(r,120,419+j*100,78,paper,'B',840,'left'))}
+function trio(ids,focus,prompt,sub='Illustrated choices'){
+tag(sub);centered(prompt,245,80)
+ids.forEach((v,i)=>{let diff=i-(ids.length-1)/2;d.save();if(focus>=0&&focus!=i)d.globalAlpha=.52;let q=out((deal-i*.045)/.38);card(v,960+diff*(ids.length==3?495:423)*q,613+380*(1-q)-(focus==i?25*lift:0),focus==i?.94+.15*lift:.94,diff*.05*q,focus==i);d.restore()})}
+function info(k,a,b,c=''){print(k,1020,124,774,707);left(a,b,c,102)}
+function board(n,a,b,c='',sy=450){path(n,938,92,842,785,sy);left(a,b,c,92)}
+function logo(){emblem(130,92,.74)}
+function end(){base();d.drawImage(I['main.png'],100,457,875,651,477,29,966,719);emblem(685,576,1.36);box(595,755,730,95,20,gold);text('parley.salir.one',960,803,63,ink,'D');text('Created by',1497,808,30,whiteColor(),'D');box(1590,771,200,70,12,paper);d.drawImage(I['logo.png'],1608,788,164,39)}
+function whiteColor(){return '#fffaee'}
+function title(a,b,c,v=1){art(a,v,.7,.3);fade(0,1470);logo();left('Parley',b,c,118)}
+function intro(){base();for(let i of [-2,2,-1,1,0])card([0,5,3,1,6][i+2],960+185*i*lift,369+35*Math.abs(i),.94,.21*i*lift);box(0,616,1920,300,0,'#0b2026');emblem(634,642,1.63)}
+function draw(t){
+let j=T.scenes.findLastIndex(e=>e[0]-.12<=t);j=Math.max(j,0);let a=T.scenes[j][0],u=t-a
+deal=((V==='two'&&[5,22,27].includes(j))||(V==='three'&&[8,28].includes(j)))?u+.12:2
+lift=out((u+.12)/.24)
+base()
+if(V=='two'){
+if(j<=1)title(3,'What would|you say?','A conversation with Maya',1.04)
+else if(j===2)info(4,'Product trial','Two trials','Both free.')
+else if(j<=4)quote(1,'“Could we have|another month|to try it?”','Message from Maya')
+else if(j<=11){trio([4,0,2],j>=6&&j<=8?j-6:-1,j===10?'Have you decided?':j===11?'Let’s try one.':'What would you say?');if(j===9){for(let z=0;z<3;z++)box(895+z*55,878,19,19,10,u>z+.35?gold:'#526665')}}
+else if(j===12)intro()
+else if(j===13){if(u<3.8)board('hand','Your situation','A request for|more time','',448);else if(u<5.4)quote(1,'“Another|month?”');else trio([4,0,3],-1,'One card. One reply.')}
+else if(j<=15)board('low','What If?   /   Price','Offer a|discount','An estimate for this hand')
+else if(j<=17)quote(1,'“Could we have|another month|to try it?”','What did she actually ask for?')
+else if(j===18)board(u<2?'what':'best','Parley   /   What If?','Explore another|possibility')
+else if(j===19)quote(3,'“What would|you like to|accomplish?”','Your reply   /   Example')
+else if(j===20)quote(u<2.8?1:6,'“My manager|hasn’t tried|it yet.”','Maya   /   Example')
+else if(j===21)info(6,'What changed?','She needs|approval.')
+else if(j<=23){trio([0,6],j-22,'What makes sense now?','Discount or manager demo?')}
+else if(j<=25)info('card-s0-0.avif','A new clue','Who else|needs to say yes?')
+else if(j===26)board('selected','Parley   /   Your hand','Try another|strategy','',1270)
+else if(j<=28)trio([4,0,2,3],3,'Would you play the same card?','A fourth option')
+else end()
+}else if(V=='three'){
+if(j<=1){tag('Parley   /   A quick challenge');centered('Think you can negotiate?',282,113);for(let z=0;z<5;z++){let k=out((u+.3-z*.06)*2);card([0,3,1,5,4][z],960+(z-2)*310*(j?1:k),615+(z-2)**2*17,.83,.09*(z-2))}}
+else if(j<5)info(4,'Software trial',j===2?'You’re selling|software.':j===3?'Maya likes it.':'Free trials: 2')
+else if(j<7)quote(1,'“Can I have|another one?”')
+else if(j===7){info(5,'Still evaluating…','Trial #'+(u>3.65?'847':Math.min(847,3+Math.floor(Math.max(0,u)*231))),u>2.65?'Happy retirement!':'')}
+else if(j<=12)trio([4,0,5,3],j-9,'What’s your move?')
+else if(j===13)intro()
+else if(j===14){if(u<2.1)board('hand','Round one','The scenario','',471);else if(u<3.5)trio([0,1,3],-1,'Your hand');else quote(1,'What does she|really need?','Your opponent')}
+else if(j<=17)board(j===17?'hand':'selected','Parley   /   Your turn',['Choose.','Play.','Listen.'][j-15],'',j===17?470:j===16?2390:1280)
+else if(j<=19)board('what','Compare your moves','What If?')
+else if(j<=21)board('low','Price   /   Estimated','67 points','Offer a discount')
+else if(j<=23)board('best','Benefit   /   Estimated','93 points','Ask what matters')
+else if(j===24)quote(6,'“My manager|needs to try it.”','Maya   /   Example')
+else if(j<27)info(6,'The decision maker','Her manager.')
+else if(j===27)info('card-s1-6.avif','Parley','Good thing|it’s a game.')
+else if(j<=29)trio([0,3,6],-1,'What’s your next move?','Your turn')
+else end()
+}else{
+const items=[['1-2','A competing quote','Compare|the scope.','What’s included in each offer?'],['3-6','A budget limit','Work in|stages.','What can we deliver first?'],['0-3','Internal approval','Show|the value.','Who should join the demo?']]
+if(j===0||j===5||j===15){tag(j===0?'Three clients':'One objection, three meanings');centered(j===15?'Ask before you discount.':'“That’s too expensive.”',277,94)
+items.forEach(([id,label],n)=>{let x=393+567*n;print('card-s'+id+'.avif',x-242,421,484,293);text(j===15?label:'Client '+(n+1),x,792,44,gold,'D',512)})}
+else if(j===1)quote(1,'“That’s too|expensive.”','Example   /   A client call')
+else if(j===2)info('card-s0-4.avif','Your fee','How much|would you cut?')
+else if(j<=4)info('card-s0-0.avif','Ask the client','Too expensive|compared|to what?')
+else if(j<15){let n=Math.floor((j-6)/3),[id,label,reply,sub]=items[n];let open=(j-6)%3<2;info('card-s'+id+'.avif','Client '+(n+1)+'   /   '+label,open?['“Half that.”','“Only the|first phase.”','“I can’t justify|this to my boss.”'][n]:reply,open?'':sub)}
+else if(j===16){if(u<2.5)intro();else if(u<5.6)board('selected','Parley   /   Your hand','Play a|question.','',1290);else board('best','Parley   /   What If?','Choose your|next move.')}
+else end()
+}
+let grad=d.createLinearGradient(0,846,0,1080);grad.addColorStop(0,'#06171c00');grad.addColorStop(.42,'#06171cec');grad.addColorStop(1,'#06171c');box(0,846,W,234,0,grad)
+let sub=T.sub.find(r=>r[0]<=t&&t<=r[3]);if(sub)text(sub[2]?'“'+sub[1]+'”':sub[1],960,963,50,sub[2]?gold:'#fffaf3','D',1696)
+if(t>T.duration-.66)dim(sm((t-T.duration+.66)/.66))
+}
+</script>

@@ -140,6 +140,7 @@ The [privacy page](https://parley.salir.one/en/privacy) has the full story. In s
 | Deploy to salir's Cloudflare | [Deploying](docs/Deploy.md) |
 | Change the game | [Contributing](.github/CONTRIBUTING.md) |
 | Share a film | [Film page](https://parley.salir.one/en/film) |
+| Make our films again | [Films](films/README.md) |
 
 ## Getting help and taking part
 

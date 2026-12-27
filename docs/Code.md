@@ -13,6 +13,7 @@ Everything is strict TypeScript, checked by Bun's own tools. The screens are Rea
 | `src/web/screens/`, `src/web/dialogs/` | What players see | All of the above |
 | `src/server/` | Rooms, archive, leaderboard and AI requests | Engine |
 | `src/pages/` | Pages for search engines and people without JavaScript | Engine |
+| `films/` | The words, voices, pictures and scripts [our films](../films/README.md) are made from | Nothing else |
 
 Code follows the skills in `.agents/skills/`: `bun-first-elegant-typescript` everywhere, and `thin-react-architecture` for the screens. The workflow in `.claude/workflows/elegant-code.js` applies the first one to the whole project and reviews the result.
 
